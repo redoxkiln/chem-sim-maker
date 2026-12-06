@@ -4,7 +4,7 @@ Done before anything was made public. A fresh reviewer, with no part in building
 
 ## What was looked at
 
-Every source file for the 46 sims, the engine, the build script, the instructions for the AI, the tests, the READMEs and license files. All 46 built pages were rebuilt from source and compared: each is identical to its source build, so the pages hold nothing extra.
+Every source file for the sims, the engine, the build script, the instructions for the AI, the tests, the READMEs and license files. All 46 built pages were rebuilt from source and compared: each is identical to its source build, so the pages hold nothing extra.
 
 ## Findings
 
@@ -22,3 +22,7 @@ Smaller fixes made after the review: a leftover development path in a test file,
 ## Grading
 
 No part of this project grades student work. If a teacher uses AI alongside student work from a sim, the AI only writes a report. The teacher audits the report and decides every grade and mark.
+
+## Second review: six lab sims added
+
+Six sims that each follow one common hands-on lab were added later and reviewed the same way by a fresh reviewer. No school details, handout wording, scoring language or web addresses were found. Unknowns are chosen at random, and worked steps are off until a student switches them on. Fixes made: a safety note in every lab sim (the lighter gas sim says plainly not to try it at home), three accuracy claims in the README corrected, and a few wording changes for accuracy.

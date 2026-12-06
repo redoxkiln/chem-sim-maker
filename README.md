@@ -16,7 +16,7 @@ Everything here is original work. The examples are illustrations of the method, 
 | `SKILL.md` | The instructions the AI follows to build a new sim. |
 | `docs/API.md` | The reference the AI uses while building. |
 | `engine/` | The shared engine every sim is built on. |
-| `src/` | The source for 46 example sims. Read them, change them, or use them as patterns. |
+| `src/` | The source for 52 example sims. Read them, change them, or use them as patterns. |
 | `template/` | A blank starting point. |
 | `tests/` | Checks that the science comes out right and that every sim opens without errors. |
 | `build.py` | Puts the engine and each sim together into one file. |
