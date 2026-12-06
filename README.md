@@ -70,4 +70,4 @@ These are models, not measurements. They are flat, slowed down and use a few hun
 
 ## License
 
-CC BY-NC-SA 4.0. Free to use, share and adapt with credit. Not for sale. See `LICENSE`.
+CC BY-NC-SA 4.0. Teachers may use, share and adapt this with credit to Andrew Irvine. No selling or other commercial use. Adapted versions must use the same license. This covers only Andrew Irvine's own work: bundled third-party libraries keep their own licenses (see NOTICE).

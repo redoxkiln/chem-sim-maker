@@ -1,7 +1,15 @@
 Chem Sim Maker
 Copyright 2026 Andrew Irvine
 
-Licensed under CC BY-NC-SA 4.0 (see LICENSE): free to use, share and adapt with credit, not for sale.
+Andrew Irvine's own work in this repository (the text, prompts, code and designs
+he wrote) is licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA
+4.0). The full license is in LICENSE. In short: you may use, share and adapt it
+if you credit Andrew Irvine, you may not use it for commercial purposes such as
+selling it, and you must share any adapted version under the same license.
+
+This license covers only Andrew Irvine's own work. This repository contains no
+third-party code.
 
 All code, drawings and text in this project are original. No code, layout,
 art or wording was taken from any other simulation site or product.
