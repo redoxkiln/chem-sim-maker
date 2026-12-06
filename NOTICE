@@ -1,0 +1,13 @@
+Chem Sim Maker
+Copyright 2026 Andrew Irvine
+
+Licensed under CC BY-NC-SA 4.0 (see LICENSE): free to use, share and adapt with credit, not for sale.
+
+All code, drawings and text in this project are original. No code, layout,
+art or wording was taken from any other simulation site or product.
+
+Reference data used in the example sims is published scientific data:
+ionization energies and electronegativities (standard tables), calculated
+atomic radii (Clementi, Raimondi and Reinhardt, 1967), ionic radii (Shannon,
+1976), acid and base constants as given in general chemistry textbooks, and
+other standard published reference values.
