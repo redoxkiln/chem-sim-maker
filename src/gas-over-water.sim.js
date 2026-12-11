@@ -45,7 +45,7 @@
     },
     init: function (sim) { sim.state.p = 0; sim.message('Press Play to tip the metal into the acid.'); },
     onControl: function (sim, id) { if (id !== 'show') sim.reset(true); },
-    step: function (sim, dt) { var st = sim.state; if (st.p < 1) { st.p = Math.min(1, st.p + dt / 6); if (st.p >= 1) sim.message(calc(sim).over ? 'Too much gas: the 100 mL tube overflowed. Use less metal.' : 'Reaction finished. Read the volume.'); else sim.message(''); } },
+    step: function (sim, dt) { var st = sim.state; if (st.p < 1) { st.p = Math.min(1, st.p + dt / 6); if (calc(sim).over && st.p * calc(sim).V > 100 && !st.overLogged) { st.overLogged = true; sim.log('Too much gas: the 100 mL tube filled and hydrogen bubbled out of the bottom into the trough (' + sim.get('mass').toFixed(3) + ' g ' + sim.get('metal') + ').'); } if (st.p >= 1) sim.message(calc(sim).over ? 'Too much gas: the tube overflowed and some hydrogen escaped. The reading stops at 100 mL.' : 'Reaction finished. Read the volume.'); else sim.message(''); } },
     update: function (sim) { var c = calc(sim); sim.readout('V', Math.min(100, c.V * sim.state.p)); sim.readout('pw', c.pw); },
     draw: function (sim, ctx) {
       var st = sim.state, c = calc(sim), V = Math.min(100, c.V * st.p), show = sim.get('show'), i;
@@ -64,14 +64,14 @@
       var x = 330, y = 16; function line(t, o) { o = o || {}; y += o.gap || 24; D.text(ctx, t, x, y, { size: o.size || 14, bold: o.bold, color: o.color || '#16202b' }); }
       line(c.m.eq, { bold: true, size: 15.5 });
       if (st.p < 1) { line('Run the reaction, then read the gas volume.', { color: '#51606f', gap: 32 }); return; }
-      if (c.over) { line('The gas overflowed the tube. Use less metal.', { color: C.red, bold: true, gap: 32 }); return; }
+      if (c.over) line('The tube overflowed: hydrogen escaped, so the 100 mL reading is too small.', { color: C.red, bold: true, gap: 28 });
       if (!show) { line('1. P(H₂) = room pressure − water vapor pressure.', { gap: 34 }); line('2. Convert mL to L and °C to K.'); line('3. n = PV ÷ RT   (R = 62.36 L·mmHg/mol·K).'); line('4. Compare with the moles expected from the mass of metal.'); line('5. Molar volume at STP = V(STP) ÷ n.'); return; }
-      var Tk = c.T + 273.15, Vl = c.V / 1000, nexp = Vl * c.ph / (R * Tk), Vstp = Vl * (c.ph / 760) * (273.15 / Tk), nwrong = Vl * c.P / (R * Tk);
+      var Tk = c.T + 273.15, Vl = Math.min(c.V, 100) / 1000, nexp = Vl * c.ph / (R * Tk), Vstp = Vl * (c.ph / 760) * (273.15 / Tk), nwrong = Vl * c.P / (R * Tk);
       line('Dalton’s law:  P(H₂) = ' + c.P + ' − ' + c.pw.toFixed(1) + ' = ' + c.ph.toFixed(1) + ' mmHg', { bold: true, color: C.blue, gap: 32 });
-      line('V = ' + c.V.toFixed(1) + ' mL = ' + Vl.toFixed(4) + ' L       T = ' + c.T + ' + 273.15 = ' + Tk.toFixed(2) + ' K');
-      line('n = PV ÷ RT = (' + c.ph.toFixed(1) + ')(' + Vl.toFixed(4) + ') ÷ (62.36)(' + Tk.toFixed(2) + ')');
+      line('V = ' + (Vl * 1000).toFixed(1) + ' mL = ' + Vl.toFixed(4) + ' L       T = ' + c.T + ' + 273.15 = ' + Tk.toFixed(2) + ' K');
+      line('n = PV ÷ RT = (' + c.ph.toFixed(1) + ' mmHg)(' + Vl.toFixed(4) + ' L) ÷ (62.36 L·mmHg/mol·K)(' + Tk.toFixed(2) + ' K)', { size: 13 });
       line('n(H₂) = ' + f(nexp) + ' mol', { bold: true, size: 16, color: C.red });
-      line('Expected from the metal: ' + c.mass.toFixed(3) + ' g ÷ ' + c.m.M.toFixed(2) + ' g/mol' + (c.m.h !== 1 ? ' × 3/2' : '') + ' = ' + f(c.n) + ' mol H₂  ✓', { size: 13.5 });
+      line('Expected from the metal: ' + c.mass.toFixed(3) + ' g ÷ ' + c.m.M.toFixed(2) + ' g/mol' + (c.m.h !== 1 ? ' × 3/2' : '') + ' = ' + f(c.n) + ' mol H₂' + (c.over ? '  ✗ yours is low' : '  ✓'), { size: 13.5, color: c.over ? C.red : undefined });
       line('At STP the dry gas would fill ' + (Vstp * 1000).toFixed(1) + ' mL:', { gap: 32 }); line('molar volume = ' + (Vstp * 1000).toFixed(1) + ' mL ÷ ' + f(nexp) + ' mol = ' + (Vstp / nexp).toFixed(2) + ' L/mol', { bold: true });
       line('If you forget the water vapor: n = ' + f(nwrong) + ' mol, which is ' + ((nwrong / nexp - 1) * 100).toFixed(1) + '% too high.', { size: 13, color: '#51606f', gap: 32 });
     }

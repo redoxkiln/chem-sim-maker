@@ -45,11 +45,13 @@
   function path(sim) { return Number(sim.get('b')); }
   function absorbance(sim) { return epsAt(sol(sim), sim.get('wl')) * concM(sim) * path(sim); }
 
+  // one unknown concentration per solute per page load, so switching solutes and back does not draw a new one
+  function mysteryFor(sim) { var s = sol(sim); return SimKit.once('beer:' + sim.get('solute'), function () { return Math.round((0.2 + 0.7 * Math.random()) * s.max / s.step) * s.step; }); }
   function setup(sim) {
     var s = sol(sim), st = sim.state;
     sim.setControl('c', { min: 0, max: s.max, step: s.step, value: Math.round(s.max * 0.5 / s.step) * s.step });
     sim.set('wl', Math.min(850, s.peak));
-    st.mystery = sim.get('mystery') ? Math.round((0.2 + 0.7 * Math.random()) * s.max / s.step * 10) / 10 * s.step : null;
+    st.mystery = sim.get('mystery') ? mysteryFor(sim) : null;
     sim.show('c', st.mystery === null);
     sim.graph('cal').setLabels({ x: 'Concentration (' + s.unit + ')' });
     sim.clearRows();
@@ -119,8 +121,8 @@
       if (id === 'solute') { setup(sim); replot(sim); }
       else if (id === 'mystery') {
         var s = sol(sim), st = sim.state;
-        if (v) st.mystery = Math.round((0.2 + 0.7 * Math.random()) * s.max / s.step) * s.step;
-        else { if (st.mystery !== null) sim.set('c', st.mystery); st.mystery = null; }
+        if (v) st.mystery = mysteryFor(sim);   // the same unknown for this solute all session
+        else { if (st.mystery !== null) { sim.set('c', st.mystery); sim.log('Unknown concentration revealed.', 'info'); } st.mystery = null; }
         sim.show('c', st.mystery === null);
       }
     },

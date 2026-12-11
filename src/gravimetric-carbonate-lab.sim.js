@@ -10,7 +10,8 @@
     var st = sim.state, mis = sim.get('mis');
     if (st.stage === 0) { st.V = sim.get('V'); var nC = st.m / st.unk.M, nBa = 0.50 * st.V / 1000; st.nPpt = Math.min(nC, nBa); st.short = nBa < nC * 0.999; st.stage = 1; st.anim = 1; sim.message('A white solid forms at once: barium carbonate. Next, filter it.'); }
     else if (st.stage === 1) { st.stage = 2; st.anim = 1; sim.message(st.short ? 'Filtered. A test drop of BaCl₂ in the clear filtrate turns it cloudy again: some carbonate was never precipitated.' : 'Filtered and rinsed with a little DI water. A test drop of BaCl₂ in the filtrate stays clear. Next, dry and weigh.'); }
-    else if (st.stage === 2) { var ppt = st.nPpt * M_PPT * (mis === 'lost' ? 0.9 : 1) - 0.004; st.final = r2(st.paper + ppt + (mis === 'wet' ? 0.06 + Math.random() * 0.05 : 0) + (Math.random() - 0.5) * 0.008); st.stage = 3;
+    else if (st.stage === 2) { st.mis = mis; if (mis === 'wet') sim.log('Weighed the filter paper before it was fully dry.'); else if (mis === 'lost') sim.log('Some solid was left behind on the beaker wall and the stirring rod.');
+      var ppt = st.nPpt * M_PPT * (mis === 'lost' ? 0.9 : 1) - 0.004; st.final = r2(st.paper + ppt + (mis === 'wet' ? 0.06 + Math.random() * 0.05 : 0) + (Math.random() - 0.5) * 0.008); st.stage = 3;
       sim.message(mis === 'wet' ? 'Weighed while the paper was still damp.' : mis === 'lost' ? 'Dried and weighed, but some solid stayed behind on the beaker wall and the stirring rod.' : 'Dried in the oven at low heat and weighed.'); }
     else sim.message('This run is finished. Record it, then press Reset for a new sample of the same unknown.');
   }
@@ -31,7 +32,7 @@
     readouts: [{ id: 'm', label: 'Unknown', unit: 'g', fixed: 2 }, { id: 'p', label: 'Filter paper', unit: 'g', fixed: 2 }, { id: 'pp', label: 'Paper + dry solid', unit: 'g', fixed: 2 }],
     table: { title: 'Data table', columns: [{ id: 'm', label: 'Unknown', unit: 'g', fixed: 2 }, { id: 'V', label: 'BaCl₂ added', unit: 'mL', fixed: 1 }, { id: 'p', label: 'Filter paper', unit: 'g', fixed: 2 }, { id: 'pp', label: 'Paper + solid', unit: 'g', fixed: 2 }, { id: 'note', label: 'Notes' }],
       emptyText: 'Finish all three steps, then press Record data point.',
-      record: function (sim) { var st = sim.state, mis = sim.get('mis'); if (st.stage < 3) { sim.message('Finish the run first.'); return null; } return { m: st.m, V: st.V, p: st.paper, pp: st.final, note: (st.short ? 'filtrate test cloudy' : 'filtrate test clear') + (mis === 'wet' ? ', damp' : mis === 'lost' ? ', solid left behind' : '') }; } },
+      record: function (sim) { var st = sim.state, mis = st.mis;   /* what actually happened in this run, not what the menu says now */ if (st.stage < 3) { sim.message('Finish the run first.'); return null; } return { m: st.m, V: st.V, p: st.paper, pp: st.final, note: (st.short ? 'filtrate test cloudy' : 'filtrate test clear') + (mis === 'wet' ? ', damp' : mis === 'lost' ? ', solid left behind' : '') }; } },
     about: {
       model: [
         'Net ionic equation: Ba²⁺(aq) + CO₃²⁻(aq) → BaCO₃(s). The cation of the unknown and the chloride ions are spectators.',
@@ -89,8 +90,8 @@
       line('percent CO₃²⁻ = ' + sg(mC, 3) + ' ÷ ' + f2(st.m) + ' × 100 = ' + pct.toFixed(1) + '%', { bold: true, color: C.red });
       if (sim.get('reveal')) { line('theoretical: 60.01 ÷ ' + st.unk.M.toFixed(2) + ' × 100 = ' + th.toFixed(1) + '%', { gap: 28 }); line('percent error = ' + Math.abs((pct - th) / th * 100).toFixed(1) + '% ' + (pct < th ? 'low' : 'high')); } else line('Ask for the identity to find the percent error.', { color: grey, gap: 28 });
       if (st.short) { line('Too little Ba²⁺: carbonate stayed in the filtrate, so the', { size: 12.5, color: C.red, gap: 26 }); line('solid weighs too little and the percent is too low.', { size: 12.5, color: C.red, gap: 17 }); }
-      if (sim.get('mis') === 'wet') { line('Damp paper: the final mass is too high, so the mass of', { size: 12.5, color: C.red, gap: 26 }); line('solid and the percent carbonate are too high.', { size: 12.5, color: C.red, gap: 17 }); }
-      if (sim.get('mis') === 'lost') { line('Solid left behind: the final mass is too low, so the', { size: 12.5, color: C.red, gap: 26 }); line('percent carbonate is too low.', { size: 12.5, color: C.red, gap: 17 }); }
+      if (sim.state.mis === 'wet') { line('Damp paper: the final mass is too high, so the mass of', { size: 12.5, color: C.red, gap: 26 }); line('solid and the percent carbonate are too high.', { size: 12.5, color: C.red, gap: 17 }); }
+      if (sim.state.mis === 'lost') { line('Solid left behind: the final mass is too low, so the', { size: 12.5, color: C.red, gap: 26 }); line('percent carbonate is too low.', { size: 12.5, color: C.red, gap: 17 }); }
     }
   });
 })();

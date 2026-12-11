@@ -26,6 +26,7 @@
     var st = sim.state; if (st.live) { sim.message('A run is already collecting.'); return; } if (st.runs.length >= 4) { sim.message('Four runs are stored. Press Clear all runs to start again.'); return; }
     var pct = sim.get('bleach'), run = { pct: pct, M: BLEACH[pct], drops: sim.get('drops'), delay: sim.get('delay'), finger: sim.get('finger') ? 0.045 : 0, t: 0, pts: [], done: false };
     run.kps = st.k * (1 + 0.012 * gauss()) * run.M; run.A0 = A_PER_DROP * run.drops * (1 + 0.025 * gauss());
+    if (run.finger) sim.log('Run ' + (st.runs.length + 1) + ' started with fingerprints on the cuvette.'); if (run.delay > 12) sim.log('Run ' + (st.runs.length + 1) + ' started ' + run.delay + ' s after mixing: the first part of the fade was missed.');
     st.runs.push(run); st.live = run; sim.set('which', String(st.runs.length)); sample(run); st.dirty = true; sim.play();
     sim.message('Run ' + st.runs.length + ' is collecting at 630 nm. Collect for 200 to 300 s, until the curve flattens.');
   }
@@ -96,7 +97,7 @@
       ]
     },
 
-    init: function (sim) { var st = sim.state; st.runs = []; st.live = null; st.k = K_TYP * (1 + 0.035 * gauss()); st.dirty = true; sim.set('which', '1'); sim.message('Choose the bleach, then press Add dye and Collect.'); },
+    init: function (sim) { var st = sim.state; st.runs = []; st.live = null; st.k = SimKit.once('dyeK', function () { return K_TYP * (1 + 0.035 * gauss()); });   /* same bleach and dye all session */ st.dirty = true; sim.set('which', '1'); sim.message('Choose the bleach, then press Add dye and Collect.'); },
     onControl: function (sim, id) { if (id === 'which' || id === 'window') sim.state.dirty = true; },
     step: function (sim, dt) {
       var st = sim.state, r = st.live; if (!r) return; var t0 = r.t; r.t += dt * 12;

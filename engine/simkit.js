@@ -534,6 +534,7 @@
       ctx.font = (o.bold ? '600 ' : '') + (o.size || 14) + 'px ' + (SimKit._font || 'sans-serif');
       ctx.fillStyle = o.color || '#16202b'; ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.baseline || 'alphabetic';
       ctx.fillText(str, x, y);
+      if (SimKit._cap && ctx === SimKit._capCtx) SimKit._cap.push({ s: String(str), x: x, y: y, a: o.align || 'left' });
     },
     // A container lying on its side with a piston as the right-hand wall, plus a volume ruler along the top.
     // o: {x0, y0, y1, x1 (piston position), xMax (furthest piston position), stageW, wallColor,
@@ -602,6 +603,9 @@
     spLab.appendChild(spSel);
     var clock = el('span', 'sk-clock', '');
     bar.appendChild(bPlay); bar.appendChild(bStep); bar.appendChild(bReset); bar.appendChild(spLab); bar.appendChild(clock);
+    var bCopyCalc = el('button', 'sk-btn sk-copycalc', 'Copy calculations'); bCopyCalc.type = 'button';
+    bCopyCalc.title = 'Copies the worked steps and labels on the picture, the settings, the measurements, the data table and the lab log as plain text';
+    if (def.copyButton !== false) bar.appendChild(bCopyCalc);
     if (def.transport === false) { bPlay.className += ' sk-hide'; bStep.className += ' sk-hide'; spLab.className += ' sk-hide'; }
     sim.canvas = canvas;
 
@@ -687,13 +691,14 @@
       thead.appendChild(hr); table.appendChild(thead); tbody = el('tbody'); table.appendChild(tbody); tw.appendChild(table);
       tableEmpty = el('div', 'sk-empty', def.table.emptyText || 'No data yet. Press “Record data point”.'); tw.appendChild(tableEmpty);
       tCard.appendChild(tw); sim._tableCard = tCard;
-      bRec.addEventListener('click', function () { if (!def.table.record) return; var row = def.table.record(sim); if (row) sim.addRow(row); });
+      bRec.addEventListener('click', function () { if (!def.table.record) return; var row = def.table.record(sim); if (row) { sim.addRow(row); sim._trial++; sim._logStart = SimKit._session.log.length; } });
       bClr.addEventListener('click', function () { sim.clearRows(); });
       var toText = function (sep) {
         var lines = [def.table.columns.map(function (c) { return c.label + (c.unit ? ' (' + c.unit + ')' : ''); }).join(sep)];
         sim.rows.forEach(function (r) { lines.push(def.table.columns.map(function (c) { var v = r[c.id]; return typeof v === 'number' ? String(Number(v.toPrecision(c.sig || 4))) : (v === undefined ? '' : String(v)); }).join(sep)); });
         return lines.join('\r\n');
       };
+      sim._tableText = toText;
       bCopy.addEventListener('click', function () {
         var text = toText('\t'), done = function () { bCopy.textContent = 'Copied'; setTimeout(function () { bCopy.textContent = 'Copy'; }, 1200); };
         var fallback = function () { var ta = el('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} document.body.removeChild(ta); };
@@ -723,6 +728,63 @@
     foot.appendChild(bBig); wrap.appendChild(foot);
     // Credit and license line. The words come from credit.txt, which build.py copies in as SimKit.credit.
     if (SimKit.credit) wrap.appendChild(el('div', 'sk-credit', SimKit.credit));
+
+    /* ---- lab log: every slip is written down the moment it happens, with the clock time and the trial number ---- */
+    var logCard = null, logBody = null, logCount = null;
+    sim._trial = 1; sim._logStart = 0;
+    function logLine(e) { return e.time + '   Trial ' + e.trial + '   ' + (e.kind === 'slip' ? 'SLIP: ' : '') + e.text; }
+    function logText() { var L = SimKit._session.log; return L.length ? L.map(logLine).join('\n') : 'Nothing logged yet.'; }
+    function buildLogCard() {
+      if (logCard) return;
+      logCard = el('div', 'sk-card sk-logcard'); var h2 = el('h2', '', 'Lab log'); logCount = el('span', 'sk-logcount', ''); h2.appendChild(logCount); logCard.appendChild(h2);
+      var row = el('div', 'sk-btnrow'); row.style.marginBottom = '8px'; var bL = el('button', 'sk-btn', 'Copy log'); bL.type = 'button'; row.appendChild(bL); logCard.appendChild(row);
+      bL.addEventListener('click', function () { copyText((def.title || 'Simulation') + ': lab log\n' + logText(), bL); });
+      logBody = el('div', 'sk-log'); logCard.appendChild(logBody);
+      var after = sim._tableCard && sim._tableCard.parentNode ? sim._tableCard : stageCard; after.parentNode.insertBefore(logCard, after.nextSibling);
+    }
+    function renderLogCard() {
+      if (!logCard) return; var L = SimKit._session.log;
+      logBody.textContent = L.length ? L.slice().reverse().map(logLine).join('\n') : 'Nothing logged yet. Every slip shows up here the moment it happens, with the time and the trial number.';
+      var n = L.filter(function (e) { return e.kind === 'slip'; }).length; logCount.textContent = n ? '  (' + n + ' slip' + (n > 1 ? 's' : '') + ')' : '';
+    }
+    sim.log = function (text, kind) {        // kind: 'slip' (a mistake, the default) or 'info' (a step)
+      var e = { time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }), trial: sim._trial, kind: kind || 'slip', text: String(text) };
+      SimKit._session.log.push(e); buildLogCard(); renderLogCard(); return e;
+    };
+    sim.trial = function () { return sim._trial; };
+    sim.newTrial = function () { if (SimKit._session.log.length > sim._logStart || sim.t > 0) { sim._trial++; sim._logStart = SimKit._session.log.length; } return sim._trial; };
+    sim.trialLog = function (kind) { return SimKit._session.log.filter(function (e) { return e.trial === sim._trial && (!kind || e.kind === kind); }); };
+    function copyText(text, btn) {
+      var label = btn.textContent, done = function () { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = label; }, 1200); };
+      var fallback = function () { var ta = el('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} document.body.removeChild(ta); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    }
+    sim._copyText = copyText;
+    // Text drawn on the picture, in reading order. Lines that share a left edge (a worked-analysis column) stay together.
+    function stageText() {
+      var T = (sim._stageText || []).filter(function (t) { return t.s.trim(); }), groups = {}, blocks = [], rest = [];
+      T.forEach(function (t) { var k = t.a + ':' + Math.round(t.x / 3); (groups[k] = groups[k] || []).push(t); });
+      Object.keys(groups).forEach(function (k) { var g = groups[k]; if (g.length >= 3) blocks.push(g); else rest = rest.concat(g); });
+      var top = function (g) { return Math.min.apply(null, g.map(function (t) { return t.y; })); };
+      blocks.sort(function (a, b) { return top(a) - top(b); });
+      function lines(g) { g.sort(function (a, b) { return Math.abs(a.y - b.y) < 4 ? a.x - b.x : a.y - b.y; }); var L = [], cur = null; g.forEach(function (t) { if (cur && Math.abs(t.y - cur.y) < 4) cur.s += '   ' + t.s; else { cur = { y: t.y, s: t.s }; L.push(cur); } }); return L.map(function (l) { return l.s; }); }
+      var out = blocks.map(function (g) { return lines(g).join('\n'); });
+      if (rest.length) out.push(lines(rest).join('\n'));
+      return out.join('\n\n');
+    }
+    sim.stageText = stageText;
+    function readoutText() { var L = []; for (var k in sim._ro) { var r = sim._ro[k]; if (r.box.classList.contains('sk-hide')) continue; L.push(r.label.textContent + ': ' + r.num.textContent + (r.unit.textContent ? ' ' + r.unit.textContent : '')); } return L.join('\n'); }
+    function controlText() { var L = []; (def.controls || []).forEach(function (c) { var C = sim._ctl[c.id]; if (!c.id || !C || C.box.classList.contains('sk-hide') || c.type === 'toggle') return; var v = sim.values[c.id]; if (c.type === 'select') { var o = (c.options || []).filter(function (x) { return String(x.value) === String(v); })[0]; v = o ? o.label : v; } else if (c.format) v = c.format(v, sim); else v = v + (c.unit ? ' ' + c.unit : ''); L.push(c.label + ': ' + v); }); return L.join('\n'); }
+    bCopyCalc.addEventListener('click', function () {
+      sim.render();
+      var parts = [(def.title || 'Simulation') + '   (' + new Date().toLocaleString() + ')'];
+      var ct = controlText(); if (ct) parts.push('Settings\n' + ct);
+      var rt = readoutText(); if (rt) parts.push('Measurements\n' + rt);
+      var st = stageText(); if (st) parts.push('On the picture (worked steps and labels)\n' + st);
+      if (def.table && sim.rows.length) parts.push('Data table\n' + sim._tableText('\t'));
+      if (SimKit._session.log.length) parts.push('Lab log\n' + logText());
+      copyText(parts.join('\n\n'), bCopyCalc);
+    });
 
     /* ---- sim API ---- */
     sim.get = function (id) { return sim.values[id]; };
@@ -765,7 +827,7 @@
 
     bPlay.addEventListener('click', function () { if (sim.running) sim.pause(); else sim.play(); });
     bStep.addEventListener('click', function () { sim.pause(); advance(def.stepSize || 10); sim._redraw = true; });
-    bReset.addEventListener('click', function () { sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); });
+    bReset.addEventListener('click', function () { sim.newTrial(); sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); });
     spSel.addEventListener('change', function () { sim.speed = Number(spSel.value); });
 
     // pointer input on the stage, in stage units
@@ -787,7 +849,9 @@
     var ctx = canvas.getContext('2d'), last = null, acc = 0, lastClock = '';
     function render() {
       var k = sizeCanvas(); ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, W, H);
+      SimKit._cap = []; SimKit._capCtx = ctx;
       if (def.draw) def.draw(sim, ctx);
+      sim._stageText = SimKit._cap; SimKit._cap = null;
       if (def.update) def.update(sim);
       for (var g in sim._graphs) if (sim._graphs[g].dirty) sim._graphs[g].draw();
       var cs = def.clock === false ? '' : (def.clock ? def.clock(sim) : 'Time ' + sim.t.toFixed(1) + ' s');
@@ -807,6 +871,7 @@
     root.addEventListener('resize', function () { for (var g in sim._graphs) sim._graphs[g].dirty = true; sim._redraw = true; });
     sim.advance = advance; sim.render = render; SimKit.last = sim;     // exposed for testing
 
+    if (def.labLog) { buildLogCard(); renderLogCard(); }
     if (def.init) def.init(sim);
     render();
     if (!sim.running) bPlay.textContent = 'Play';
@@ -814,6 +879,9 @@
     return sim;
   };
 
+  // One page load = one lab session. The log lives here so it survives Reset, and SimKit.once keeps an unknown fixed for the session.
+  SimKit._session = { log: [], once: {} };
+  SimKit.once = function (key, make) { var o = SimKit._session.once; if (!(key in o)) o[key] = make(); return o[key]; };
   root.SimKit = SimKit;
   if (typeof module !== 'undefined' && module.exports) module.exports = SimKit;
 })(typeof window !== 'undefined' ? window : globalThis);

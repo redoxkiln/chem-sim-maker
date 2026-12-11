@@ -46,20 +46,31 @@
   function pHnow(sim) { return pHof(sim.get('sys'), Ca(sim), sim.get('Ct'), sim.state.added, sim.get('pKa')); }
 
   function add(sim, mL) {
-    var st = sim.state, room = BURETTE - st.added;
-    if (room <= 1e-9) { sim.message('The burette is empty. Press Reset to refill it.'); return; }
-    st.added = Math.min(BURETTE, Math.round((st.added + Math.min(mL, room)) * 1000) / 1000);
+    var st = sim.state, room = st.left;
+    if (room <= 1e-9) { sim.message('The burette is empty. Refill it and read the new starting volume.'); if (!st.dryLogged) { st.dryLogged = true; sim.log('The burette ran dry at ' + st.added.toFixed(2) + ' mL added. Refill it and record a new initial reading.'); } return; }
+    var take = Math.min(mL, room); if (mL > room + 1e-9 && !st.dryLogged) { st.dryLogged = true; sim.log('The burette ran out partway through an addition: only ' + take.toFixed(2) + ' of ' + mL.toFixed(2) + ' mL went in.'); }
+    st.added = Math.round((st.added + take) * 1000) / 1000; st.left = Math.round((st.left - take) * 1000) / 1000;
     st.dropT = 0.35;
     plotPoint(sim);
   }
   function plotPoint(sim) {
-    var st = sim.state, pH = pHnow(sim);
+    var st = sim.state, pH = pHnow(sim), ind = INDICATORS[sim.get('ind')];
+    if (ind && ind.stops && st.added > 0 && !st.colourLogged) { var mid = (ind.lo + ind.hi) / 2; if ((st.pH0 - mid) * (pH - mid) <= 0) { st.colourLogged = true; sim.log('Indicator (' + ind.label + ') changed colour at ' + st.added.toFixed(2) + ' mL added, burette reading ' + reading(st).toFixed(2) + ' mL.', 'info'); } }
+    if (st.pH0 === undefined) st.pH0 = pH;
     sim.graph('curve').add('pts', st.added, pH);
     if (st.added - st.lastRow >= 0.0499 || st.lastRow < 0) { sim.addRow({ V: st.added, pH: pH }); st.lastRow = st.added; }
   }
+  function reading(st) { return st.v0 + (st.added - st.refillAt); }
+  function refill(sim) {
+    var st = sim.state;
+    if (st.left > BURETTE - st.v0 - 0.3) { sim.message('The burette is still full.'); return; }
+    var before = reading(st); st.v0 = Math.round((0.10 + Math.random() * 1.4) * 100) / 100; st.refillAt = st.added; st.left = BURETTE - st.v0; st.dryLogged = false;
+    sim.log('Burette refilled. Reading before refilling: ' + before.toFixed(2) + ' mL. New initial reading: ' + st.v0.toFixed(2) + ' mL. Total added so far: ' + st.added.toFixed(2) + ' mL.', 'info');
+    sim.message('Refilled. Read the new starting volume: ' + st.v0.toFixed(2) + ' mL. Add the two volumes when you work out the total.');
+  }
   function wholeCurve(sim) {
     var pts = [], show = sim.get('whole');
-    if (show) for (var v = 0; v <= BURETTE + 1e-9; v += 0.05) pts.push([v, pHof(sim.get('sys'), Ca(sim), sim.get('Ct'), v, sim.get('pKa'))]);
+    if (show) for (var v = 0; v <= 2 * BURETTE + 1e-9; v += 0.05) pts.push([v, pHof(sim.get('sys'), Ca(sim), sim.get('Ct'), v, sim.get('pKa'))]);
     sim.graph('curve').set('whole', pts);
   }
 
@@ -79,12 +90,14 @@
       { type: 'button', label: '+ 1.00 mL', primary: true, onClick: function (sim) { add(sim, 1); } },
       { type: 'button', label: '+ 0.10 mL', onClick: function (sim) { add(sim, 0.1); } },
       { type: 'button', label: '+ 1 drop (0.05 mL)', onClick: function (sim) { add(sim, 0.05); } },
+      { type: 'button', label: 'Refill the burette', onClick: function (sim) { sim.set('tap', '0'); refill(sim); } },
       { id: 'tap', type: 'select', label: 'Or open the tap', value: '0', options: [
         { value: '0', label: 'Tap closed' }, { value: '0.1', label: 'Slow drip (0.1 mL each second)' }, { value: '0.5', label: 'Steady flow (0.5 mL each second)' }] },
       { type: 'heading', label: 'Teacher' },
       { id: 'whole', type: 'toggle', label: 'Show the whole titration curve', value: false }
     ],
     readouts: [
+      { id: 'rd', label: 'Burette reading', unit: 'mL', fixed: 2 },
       { id: 'V', label: 'Volume added', unit: 'mL', fixed: 2 },
       { id: 'pH', label: 'pH meter', unit: '', fixed: 2 },
       { id: 'flask', label: 'Volume in the flask', unit: 'mL', fixed: 2 }
@@ -127,7 +140,8 @@
     init: function (sim) {
       var st = sim.state;
       st.added = 0; st.lastRow = -1; st.dropT = 0; st.flowAcc = 0;
-      st.mystery = sim.get('mystery') ? (sim._mystery !== undefined ? sim._mystery : (sim._mystery = 0.05 + 0.005 * Math.floor(Math.random() * 31))) : null;
+      st.v0 = Math.round((0.10 + Math.random() * 1.4) * 100) / 100; st.refillAt = 0; st.left = BURETTE - st.v0;   // a real burette is filled to just below 0 and read
+      st.mystery = sim.get('mystery') ? SimKit.once('titrMystery', function () { return 0.05 + 0.005 * Math.floor(Math.random() * 31); }) : null;
       sim.show('Ca', st.mystery === null);
       sim.show('pKa', sim.get('sys') === 'custom');
       sim.set('tap', '0');
@@ -139,8 +153,7 @@
       if (id === 'whole') { wholeCurve(sim); return; }
       if (id === 'sys') sim.set('Ct', v === 'h3po4' || v === 'carbonate' ? 0.2 : 0.1);   // room in the burette for every equivalence point
       if (id === 'mystery') {
-        if (v) sim._mystery = 0.05 + 0.005 * Math.floor(Math.random() * 31);
-        else if (sim._mystery !== undefined) { sim.set('Ca', sim._mystery); sim._mystery = undefined; }   // reveal
+        if (!v) { sim.set('Ca', SimKit.once('titrMystery', function () { return 0.05 + 0.005 * Math.floor(Math.random() * 31); })); sim.log('Mystery concentration revealed.', 'info'); }   // reveal; turning it back on brings the same sample
       }
       sim.reset(true);
     },
@@ -151,13 +164,13 @@
       if (rate > 0) {
         st.flowAcc += rate * dt;
         if (st.flowAcc >= 0.05 - 1e-9) { var n = Math.floor(st.flowAcc / 0.05 + 1e-9); st.flowAcc -= n * 0.05; add(sim, n * 0.05); }
-        if (st.added >= BURETTE - 1e-9) sim.set('tap', '0');
+        if (st.left <= 1e-9) { sim.set('tap', '0'); sim.message('The burette ran dry with the tap open. Refill it and read the new starting volume.'); }
       }
     },
 
     update: function (sim) {
       var st = sim.state;
-      sim.readout('V', st.added); sim.readout('pH', pHnow(sim)); sim.readout('flask', VA + st.added);
+      sim.readout('rd', reading(st)); sim.readout('V', st.added); sim.readout('pH', pHnow(sim)); sim.readout('flask', VA + st.added);
     },
 
     draw: function (sim, ctx) {
@@ -167,7 +180,7 @@
       // stand
       ctx.fillStyle = '#8a95a3'; ctx.fillRect(120, 20, 8, 450); ctx.fillRect(80, 466, 262, 10); ctx.fillRect(124, 120, 126, 6);
       // burette liquid and glass
-      ctx.fillStyle = 'rgba(120,170,225,0.55)'; ctx.fillRect(bx, yOf(st.added), bw, bBot - yOf(st.added) + 24);
+      var rd = reading(st); ctx.fillStyle = 'rgba(120,170,225,0.55)'; if (st.left > 1e-9) ctx.fillRect(bx, yOf(rd), bw, bBot - yOf(rd) + 24);
       ctx.strokeStyle = '#16202b'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(bx, bTop - 12); ctx.lineTo(bx, bBot + 24); ctx.lineTo(bx + 9, bBot + 40); ctx.lineTo(bx + 9, bBot + 66);
       ctx.moveTo(bx + bw, bTop - 12); ctx.lineTo(bx + bw, bBot + 24); ctx.lineTo(bx + bw - 9, bBot + 40); ctx.lineTo(bx + bw - 9, bBot + 66); ctx.stroke();

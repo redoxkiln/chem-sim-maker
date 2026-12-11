@@ -6,14 +6,18 @@
   function f2(x) { return SimKit.fixed(x, 2); } function sg(x, n) { return SimKit.fmt(x, n); }
   function r2(x) { return Math.round(x * 100) / 100; }
   function veq(sim) { var st = sim.state; return (st.mgFe / 1000 / FE) * (st.tr.aliq / 100) / 5 / st.M * 1000; }   // mL of KMnO4 to the endpoint
-  function reading(sim) { var t = sim.state.tr; return r2(t.v0 + t.added); }
+  function reading(sim) { var t = sim.state.tr; return r2(t.v0 + t.added - (t.fillStart || 0)); }   // t.added is the total for the trial; fillStart is the total when the buret was last refilled
   function newAliquot(sim, first) {
     var st = sim.state, v0 = first ? r2(0.3 + Math.random() * 1.8) : reading(sim);
-    st.tr = { aliq: r2(4.92 + Math.random() * 0.16), v0: v0, added: 0, flash: 0, tau: 0.4 }; st.trial = (st.trial || 0) + 1;
+    st.tr = { aliq: r2(4.92 + Math.random() * 0.16), v0: v0, v00: v0, added: 0, fillStart: 0, refills: [], flash: 0, tau: 0.4 }; st.trial = (st.trial || 0) + 1;
   }
   function add(sim, v) {
-    var st = sim.state, t = st.tr; if (reading(sim) + v > 50) { sim.message('The buret would run past the 50 mL mark. Refill it first.'); return; }
-    v = v < 0.08 ? 0.045 + Math.random() * 0.012 : v + (Math.random() - 0.5) * 0.02; var before = t.added; t.added += v;
+    var st = sim.state, t = st.tr, room = 50.6 - reading(sim);    // a 50 mL buret holds about half a mL below the last mark
+    if (room <= 0.001) { sim.message('The buret is empty. Refill it and read the new starting volume.'); if (!t.dry) { t.dry = true; sim.log('The buret ran dry in trial ' + st.trial + ' (past the 50 mL mark, so that reading cannot be trusted).'); } return; }
+    v = v < 0.08 ? 0.045 + Math.random() * 0.012 : v + (Math.random() - 0.5) * 0.02;
+    if (v > room) { v = room; if (!t.dry) { t.dry = true; sim.log('The buret ran dry partway through an addition in trial ' + st.trial + '.'); } }
+    if (reading(sim) + v > 50 && !t.past) { t.past = true; sim.log('The level went below the 50.00 mL mark in trial ' + st.trial + ': there is no scale there to read.'); }
+    var before = t.added; t.added += v;
     var e = veq(sim), frac = Math.min(1, t.added / e); t.flash = 1; t.tau = 0.35 + 3.2 * Math.pow(frac, 8);
     if (t.added >= e && before < e) sim.message(t.added - e < 0.07 ? 'A faint pink that stays. That is the endpoint. Read the buret and record the trial.' : 'The pink stays, and it is darker than faint: you went past the endpoint. Record it anyway and be more careful on the next trial.');
     else if (t.added < e) sim.message(frac > 0.9 ? 'The pink takes longer to fade now. Go one drop at a time.' : 'Pink where the drop lands, then it fades as you swirl.');
@@ -30,7 +34,12 @@
       { type: 'button', label: 'Add 1 drop', primary: true, onClick: function (sim) { add(sim, 0.05); } },
       { type: 'heading', label: 'Between trials' },
       { type: 'button', label: 'New aliquot (next trial)', onClick: function (sim) { newAliquot(sim, false); sim.message('Fresh aliquot measured: ' + f2(sim.state.tr.aliq) + ' mL of tablet solution, plus acid and water. Record the starting buret reading.'); } },
-      { type: 'button', label: 'Refill the buret', onClick: function (sim) { var t = sim.state.tr; if (t.added > 0) { sim.message('Finish and record this trial before refilling. (In the real lab you may refill mid-trial and add the two volumes.)'); return; } t.v0 = r2(0.3 + Math.random() * 1.5); sim.message('Buret refilled out of the clamp, below eye level. New starting reading: ' + f2(t.v0) + ' mL.'); } },
+      { type: 'button', label: 'Refill the buret', onClick: function (sim) {
+        var t = sim.state.tr, mid = t.added - (t.fillStart || 0) > 0 && !t.saved, rd = reading(sim);
+        if (mid) t.refills.push({ from: t.v0, to: rd });
+        t.fillStart = t.added; t.v0 = r2(0.3 + Math.random() * 1.5); t.dry = false; t.past = false; if (!mid) t.v00 = t.v0;
+        sim.log(mid ? 'Buret refilled in the middle of trial ' + sim.state.trial + ': read ' + f2(rd) + ' mL before refilling, new starting reading ' + f2(t.v0) + ' mL. Add the two volumes.' : 'Buret refilled. New starting reading: ' + f2(t.v0) + ' mL.', 'info');
+        sim.message('Buret refilled out of the clamp, below eye level. New starting reading: ' + f2(t.v0) + ' mL.' + (mid ? ' Add this run to the volume you already used.' : '')); } },
       { type: 'heading', label: 'Help' },
       { id: 'steps', type: 'toggle', label: 'Show the worked analysis', value: false, hint: 'Uses the trials in your data table. Leave off to calculate first.' },
       { id: 'reveal', type: 'toggle', label: 'Reveal the iron actually in this tablet', value: false }
@@ -42,10 +51,11 @@
     ],
     table: {
       title: 'Data table',
-      columns: [{ id: 'n', label: 'Trial' }, { id: 'aliq', label: 'Aliquot', unit: 'mL', fixed: 2 }, { id: 'v0', label: 'Buret before', unit: 'mL', fixed: 2 }, { id: 'v1', label: 'Buret after', unit: 'mL', fixed: 2 }, { id: 'note', label: 'Endpoint' }],
+      columns: [{ id: 'n', label: 'Trial' }, { id: 'aliq', label: 'Aliquot', unit: 'mL', fixed: 2 }, { id: 'v0', label: 'Buret before', unit: 'mL', fixed: 2 }, { id: 'v1', label: 'Buret after', unit: 'mL', fixed: 2 }, { id: 'note', label: 'Endpoint and log' }],
       emptyText: 'Reach a pink that lasts, then press Record data point.',
       record: function (sim) { var st = sim.state, t = st.tr, over = t.added - veq(sim); if (over < 0) { sim.message('No lasting pink yet. Keep adding permanganate.'); return null; } if (t.saved) { sim.message('This trial is already recorded. Start a new aliquot.'); return null; } t.saved = true;
-        return { n: String(st.trial), aliq: t.aliq, v0: t.v0, v1: reading(sim), note: over < 0.07 ? 'faint pink' : over < 0.3 ? 'pink, slightly past' : 'dark, well past' }; }
+        var refl = t.refills.map(function (q) { return f2(q.from) + ' → ' + f2(q.to); }).join(', ');
+        return { n: String(st.trial), aliq: t.aliq, v0: t.v0, v1: reading(sim), vx: t.refills.reduce(function (s2, q) { return s2 + q.to - q.from; }, 0), note: (over < 0.07 ? 'faint pink' : over < 0.3 ? 'pink, slightly past' : 'dark, well past') + (refl ? '; refilled mid-trial, earlier run ' + refl + ' mL' : '') + (t.past ? '; read below the 50 mL mark' : '') }; }
     },
     about: {
       model: [
@@ -75,7 +85,9 @@
     },
 
     init: function (sim) {
-      var st = sim.state; st.mgFe = LABEL_MG * (0.94 + Math.random() * 0.1); st.tablet = Math.round((0.365 + Math.random() * 0.05) * 10000) / 10000; st.M = [0.00198, 0.00200, 0.00201, 0.00203][Math.floor(Math.random() * 4)]; st.trial = 0;
+      // one tablet and one bottle of permanganate for the whole session (kept through Reset)
+      var st = sim.state, U = SimKit.once('ironTablet', function () { return { mgFe: LABEL_MG * (0.94 + Math.random() * 0.1), tablet: Math.round((0.365 + Math.random() * 0.05) * 10000) / 10000, M: [0.00198, 0.00200, 0.00201, 0.00203][Math.floor(Math.random() * 4)] }; });
+      st.mgFe = U.mgFe; st.tablet = U.tablet; st.M = U.M; st.trial = 0;
       newAliquot(sim, true); sim.message('Trial 1: you do not know where the endpoint is. Add permanganate in small portions.');
     },
     update: function (sim) { var t = sim.state.tr; if (t.flash > 0) { t.flash = Math.max(0, t.flash - (1 / 60) / t.tau); sim._redraw = true; } sim.readout('aliq', t.aliq); sim.readout('v0', t.v0); sim.readout('v', reading(sim)); },
@@ -118,8 +130,8 @@
         line('MnO₄⁻ + 5 Fe²⁺ + 8 H⁺ → Mn²⁺ + 5 Fe³⁺ + 4 H₂O', { gap: 30, bold: true, size: 12.5 }); return;
       }
       var rows = sim.rows.filter(function (r) { return typeof r.v1 === 'number'; }); if (!rows.length) { line('Record at least one trial in the data table.', { color: grey }); return; }
-      var sumV = 0, sumA = 0; rows.forEach(function (r) { sumV += r.v1 - r.v0; sumA += r.aliq; }); var V = sumV / rows.length, A = sumA / rows.length, nMn = st.M * V / 1000, nFe = 5 * nMn, scale = 100 / A, nTab = nFe * scale, mg = nTab * FE * 1000, err = (mg - LABEL_MG) / LABEL_MG * 100;
-      line('V used: ' + rows.map(function (r) { return f2(r.v1 - r.v0); }).join(', ') + ' mL     average ' + f2(V) + ' mL');
+      var sumV = 0, sumA = 0; rows.forEach(function (r) { sumV += r.v1 - r.v0 + (r.vx || 0); sumA += r.aliq; }); var V = sumV / rows.length, A = sumA / rows.length, nMn = st.M * V / 1000, nFe = 5 * nMn, scale = 100 / A, nTab = nFe * scale, mg = nTab * FE * 1000, err = (mg - LABEL_MG) / LABEL_MG * 100;
+      line('V used: ' + rows.map(function (r) { return r.vx ? '(' + f2(r.vx) + ' + ' + f2(r.v1 - r.v0) + ')' : f2(r.v1 - r.v0); }).join(', ') + ' mL     average ' + f2(V) + ' mL');
       line('average aliquot: ' + f2(A) + ' mL');
       line('mol MnO₄⁻ = ' + st.M.toFixed(5) + ' M × ' + (V / 1000).toFixed(5) + ' L = ' + sg(nMn, 3) + ' mol', { gap: 28 });
       line('mol Fe²⁺ (aliquot) = 5 × ' + sg(nMn, 3) + ' = ' + sg(nFe, 3) + ' mol');

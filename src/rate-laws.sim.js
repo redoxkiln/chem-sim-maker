@@ -5,6 +5,7 @@
   var C = SimKit.colors, D = SimKit.draw;
   function f(x, n) { return SimKit.fmt(x, n || 3); }
   function params(sim) { var st = sim.state, o = sim.get('order'); return o === 'm' ? { m: st.m, n: st.n, k: st.k, mystery: true } : { m: +o, n: 0, k: sim.get('k'), mystery: false }; }
+  function drawMystery() { var m = Math.floor(Math.random() * 3), n = Math.floor(Math.random() * 3); if (m === 0 && n === 0) m = 1; return { m: m, n: n, k: [0.020, 0.050, 0.12, 0.25][Math.floor(Math.random() * 4)] }; }
   function conc(m, k, A0, t) { return m === 0 ? Math.max(0, A0 - k * t) : (m === 1 ? A0 * Math.exp(-k * t) : 1 / (1 / A0 + k * t)); }
   function half(m, k, A) { return m === 0 ? A / (2 * k) : (m === 1 ? Math.LN2 / k : 1 / (k * A)); }
   function replot(sim) {
@@ -23,7 +24,7 @@
       { id: 'A0', type: 'slider', label: 'Starting [A]', min: 0.1, max: 2, step: 0.1, value: 1, unit: 'M' },
       { id: 'B0', type: 'slider', label: 'Starting [B]', min: 0.1, max: 2, step: 0.1, value: 1, unit: 'M', hint: 'B matters only in the mystery reaction and only for the initial-rate trials.' },
       { type: 'button', label: 'Measure the initial rate', primary: true, onClick: function (sim) { var p = params(sim), A = sim.get('A0'), B = sim.get('B0'); sim.addRow({ A: A, B: B, rate: f(p.k * Math.pow(A, p.m) * Math.pow(B, p.n), 3) }); } },
-      { type: 'button', label: 'New mystery', onClick: function (sim) { sim.set('order', 'm'); sim.reset(true); } },
+      { type: 'button', label: 'New mystery', onClick: function (sim) { SimKit._rateMystery = drawMystery(); sim.log('New mystery reaction drawn.', 'info'); sim.set('order', 'm'); sim.newTrial(); sim.reset(true); } },
       { id: 'reveal', type: 'toggle', label: 'Reveal the rate law', value: true }
     ],
     graphs: [
@@ -54,7 +55,7 @@
         'Why can you not read the orders from the balanced equation?'
       ]
     },
-    init: function (sim) { var st = sim.state; st.m = Math.floor(Math.random() * 3); st.n = Math.floor(Math.random() * 3); if (st.m === 0 && st.n === 0) st.m = 1; st.k = [0.020, 0.050, 0.12, 0.25][Math.floor(Math.random() * 4)]; if (sim.get('order') === 'm') sim.set('reveal', false); replot(sim); },
+    init: function (sim) { var st = sim.state; if (!SimKit._rateMystery) SimKit._rateMystery = drawMystery(); st.m = SimKit._rateMystery.m; st.n = SimKit._rateMystery.n; st.k = SimKit._rateMystery.k;   /* kept through Reset; only New mystery draws another */ if (sim.get('order') === 'm') sim.set('reveal', false); replot(sim); },
     onControl: function (sim, id) { if (id === 'order') { sim.clearRows(); if (sim.get('order') === 'm') sim.set('reveal', false); else sim.set('reveal', true); } replot(sim); },
     draw: function (sim, ctx) {
       var p = params(sim), A0 = sim.get('A0'), rev = sim.get('reveal') || !p.mystery, x = 30, y = 16, tot = p.m + p.n;

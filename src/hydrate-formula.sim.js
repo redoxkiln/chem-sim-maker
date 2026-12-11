@@ -48,9 +48,10 @@
         'Identify the unknown hydrate from its percent water or from the color change.'
       ]
     },
-    init: function (sim) { var st = sim.state, ks = Object.keys(H); st.t = 0; st.lost = 0; st.acc = 0; st.unk = st.unk || ks[Math.floor(Math.random() * ks.length)]; st.weighed = false; st.prev = undefined; st.first = undefined; sim.clearRows(); sim.graph('m').set('m', [[0, CRUC + sim.get('mass')]]); sim.message('Weigh the crucible and hydrate first, then press Play to heat.'); },
-    onControl: function (sim, id) { if (id === 'salt') { var ks = Object.keys(H); sim.state.unk = ks[Math.floor(Math.random() * ks.length)]; } if (id === 'salt' || id === 'mass') sim.reset(true); },
-    step: function (sim, dt) { var st = sim.state; st.t += dt * 20; st.acc += dt; if (sim.get('spatter') && st.t < 240) st.lost += dt * 0.012 * sim.get('mass'); if (st.t > 2) sim.message('');
+    init: function (sim) { var st = sim.state, ks = Object.keys(H); st.t = 0; st.lost = 0; st.acc = 0; st.unk = SimKit.once('hydrateUnk', function () { return ks[Math.floor(Math.random() * ks.length)]; });   /* one unknown per page load */ st.spat = false; st.weighed = false; st.prev = undefined; st.first = undefined; sim.clearRows(); sim.graph('m').set('m', [[0, CRUC + sim.get('mass')]]); sim.message('Weigh the crucible and hydrate first, then press Play to heat.'); },
+    onControl: function (sim, id) { if (id === 'salt' || id === 'mass') { sim.newTrial(); sim.reset(true); } },
+    step: function (sim, dt) { var st = sim.state; st.t += dt * 20; st.acc += dt; var sp = sim.get('spatter') && st.t < 240; if (sp) st.lost += dt * 0.012 * sim.get('mass');
+      if (sp && !st.spat) { st.spat = true; sim.log('Heated too hard at ' + (st.t / 60).toFixed(1) + ' min: solid is spattering out of the crucible.'); } else if (!sp && st.spat && st.t < 240) { st.spat = false; sim.log('Heat turned down at ' + (st.t / 60).toFixed(1) + ' min: spattering stopped (' + (st.lost * 1000).toFixed(0) + ' mg lost so far).', 'info'); } if (st.t > 2) sim.message('');
       if (st.acc > 0.25) { st.acc = 0; sim.graph('m').add('m', st.t / 60, CRUC + masses(sim).now); } },
     update: function (sim) { sim.readout('cr', CRUC); sim.readout('bal', CRUC + masses(sim).now); },
     draw: function (sim, ctx) {

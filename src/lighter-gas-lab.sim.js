@@ -179,7 +179,7 @@
   }
 
   SimKit.create({
-    title: 'Lab: Molar Mass of the Gas in a Lighter',
+    title: 'Lab: Molar Mass of the Gas in a Lighter', copyButton: false,   // this lab has its own Calculations and Error log cards
     tagline: 'Simulation only: the gas is flammable, so never try this outside a supervised lab. You cannot weigh a gas directly. Weigh the lighter before and after, trap the gas over water, and let PV = nRT count the moles.',
     dt: 1 / 60, clock: false, transport: false, resetKeepsControls: true,
     controls: [

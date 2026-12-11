@@ -23,6 +23,7 @@ Everything you need is in this folder:
 3. **The science must be right.** See "Getting the science right" below. If you cannot make a behavior correct, leave it out and say so.
 4. **No real school details.** No school, teacher, student, course or room names anywhere, including comments and file names. No student data. No test questions, answer keys or grading schemes.
 5. **Honest about being a model.** Every sim has an "About this model" panel that says what the model does, what is simplified, and things to try.
+6. **Let students do it wrong.** If a real student could physically do it, the sim allows it and the physics shows the result. Log each mistake as it happens with `sim.log` (time and trial number), keep every unknown fixed for the page load with `SimKit.once`, show units on every constant, and keep worked math copyable (the Copy calculations button does this for text drawn with `SimKit.draw.text`). See "Let students do it wrong" in docs/API.md.
 
 ## Steps
 

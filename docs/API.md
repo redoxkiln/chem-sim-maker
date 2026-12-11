@@ -26,6 +26,8 @@ Read a finished sim alongside this page. `src/half-life.sim.js` is the shortest.
 | `footer` | Line at the bottom of the page. |
 | `clock` | `false` to hide the clock, or `function (sim)` returning the text to show. |
 | `resetKeepsControls` | `true` if Reset should keep the slider settings and only restart the run. |
+| `labLog` | `true` shows the Lab log card from the start (it also appears by itself the first time the sim calls `sim.log`). |
+| `copyButton` | `false` hides the Copy calculations button under the stage (only for a sim that has its own). |
 | `transport` | `false` hides Play, Step and Speed and leaves only Reset. Use it for sims with no animation over time. |
 | `autoplay` | `false` to start paused. |
 | `init(sim)` | Runs at the start and on Reset. Put everything in `sim.state` (it is emptied before each reset). |
@@ -64,6 +66,9 @@ Buttons that follow one another share a row.
 | `sim.t` | Simulated time in seconds. |
 | `sim.state` | Your own data. |
 | `sim.pause()`, `sim.play()`, `sim.reset(keepControls)` | Transport. |
+| `sim.log(text, kind)` | Write a line in the Lab log with the clock time and trial number, the moment it happens. `kind` is `'slip'` (a mistake, the default) or `'info'` (a step). The log lasts for the whole page load, through Reset. |
+| `sim.trial()`, `sim.newTrial()`, `sim.trialLog(kind)` | The current trial number; start the next trial; this trial's log lines. Recording a data row and pressing Reset start the next trial on their own. |
+| `sim.stageText()` | The text drawn on the stage, in reading order. The Copy calculations button uses it. |
 | `sim.W`, `sim.H` | Stage size (800, 500). |
 
 ### Graphs
@@ -170,6 +175,12 @@ The share of collisions with `info.energy` above E is `exp(-E / kT)`. So a rule 
 For a reversible reaction that must settle at a known K, copy the approach in `src/equilibrium.sim.js`: the joining step happens on every meeting, and the splitting rate is set from K. Read the comments there about the speeds of the fragments. Getting those wrong shifts the balance point.
 
 ## Helpers
+
+`SimKit.once(key, make)` returns `make()` the first time and the same value for the rest of the page load. Use it for every unknown (mystery sample, rate constant, tablet), so it stays fixed through Reset and a student's trials all measure the same thing.
+
+### Let students do it wrong
+
+If a real student could physically do it, the sim allows it and the physics decides what happens: a buret runs dry and is refilled with a new initial reading, a tube can leave the water, a funnel can overflow. Do not refuse the action with a message. Log each mistake with `sim.log` when it happens, and have data-table notes and worked analyses read what happened in the run (saved in `sim.state`), never the current position of a switch.
 
 | Helper | Does |
 |---|---|

@@ -12,7 +12,7 @@
   ];
   var SAMPLES = {
     black: { label: 'Black ink', mix: 'YRBT' }, green: { label: 'Green ink', mix: 'YB' }, purple: { label: 'Purple ink', mix: 'RB' },
-    orange: { label: 'Orange ink', mix: 'YR' }, brown: { label: 'Brown ink', mix: 'YRT' }, mystery: { label: 'Mystery ink (new one each reset)', mix: '' }
+    orange: { label: 'Orange ink', mix: 'YR' }, brown: { label: 'Brown ink', mix: 'YRT' }, mystery: { label: 'Mystery ink (same one until the page is reloaded)', mix: '' }
   };
   // s = how polar the moving solvent is (0 to 1). The paper or silica is the polar, stationary phase.
   var SOLV = { salt: { label: 'Salt water (most polar)', s: 0.86 }, mix: { label: 'Water and rubbing alcohol, 50:50', s: 0.62 }, alc: { label: 'Rubbing alcohol', s: 0.42 }, hex: { label: 'Lighter-fluid type solvent (nonpolar)', s: 0.08 } };
@@ -86,13 +86,14 @@
     },
 
     init: function (sim) {
-      var st = sim.state, r = Math.random, m = ''; st.t = 0; st.front = 0; st.out = false; st.pick = null;
-      do { m = ''; DYES.forEach(function (d) { if (r() < 0.55) m += d.id; }); } while (m.length < 2);
-      st.mystery = m; sim.message('Press Play to lower the paper into the solvent.');
+      var st = sim.state; st.t = 0; st.front = 0; st.out = false; st.pick = null;
+      // one mystery ink per page load, kept through every Reset, so a student's data all comes from the same sample
+      st.mystery = SimKit.once('chromMystery', function () { var r = Math.random, m = ''; do { m = ''; DYES.forEach(function (d) { if (r() < 0.55) m += d.id; }); } while (m.length < 2); return m; });
+      sim.message('Press Play to lower the paper into the solvent.');
     },
     onControl: function (sim, id) { if (id === 'sample' || id === 'solvent' || id === 'low') sim.reset(true); },
     step: function (sim, dt) {
-      var st = sim.state; if (st.out) return; st.t += dt * 20;
+      var st = sim.state; if (st.out) return; if (st.t === 0 && sim.get('low')) sim.log('Paper lowered with the spots below the solvent level: the dyes will wash into the solvent.'); st.t += dt * 20;
       var wet = Math.sqrt(Math.min(1, st.t / T_FULL)) * (FRONT_MAX + BASE - LEVEL); // height of wet paper above the solvent level
       st.front = Math.max(0, LEVEL + wet - BASE);
       if (st.front >= FRONT_MAX) { st.front = FRONT_MAX; st.out = true; sim.message('The solvent is near the top, so the paper was taken out. Click a spot to measure it.'); }
