@@ -667,15 +667,22 @@ def cmd_history(args):
     if not root:
         print("Not inside a git repository.")
         return 1
+    # Commits already on GitHub (origin/main) cannot be changed by a push, so their name, email and
+    # message are not re-checked here (Andrew approved 2026-12-11). Everything new is still checked.
+    live = set(git("rev-list", "refs/remotes/origin/main", check=False).decode("utf-8", "replace").split())
     log = git("log", "--all", "--format=%H%x00%an%x00%ae%x00%cn%x00%ce%x00%B%x01", check=False)
     for rec in log.decode("utf-8", "replace").split("\x01"):
         parts = rec.strip("\n").split("\x00")
         if len(parts) < 6:
             continue
         sha, an, ae, cn, ce, body = parts
+        if sha in live:
+            continue
         short = "commit " + sha[:8]
         sc.check_identity(an, ae, short + " author")
-        sc.check_identity(cn, ce, short + " committer")
+        # A pull request merged on github.com is stamped "merged by GitHub" (committer). The author must still be you.
+        if (cn, ce.lower()) != ("GitHub", "noreply@github.com"):
+            sc.check_identity(cn, ce, short + " committer")
         sc.scan_message(body, short + " message")
     objs = git("rev-list", "--objects", "--all").decode("utf-8", "replace").splitlines()
     reader = BlobReader()
