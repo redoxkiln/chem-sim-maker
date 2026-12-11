@@ -667,9 +667,9 @@ def cmd_history(args):
     if not root:
         print("Not inside a git repository.")
         return 1
-    # Commits already on GitHub (origin/main) cannot be changed by a push, so their name, email and
+    # Commits already on GitHub (on any origin/* branch) cannot be changed by a push, so their name, email and
     # message are not re-checked here (Andrew approved 2026-12-11). Everything new is still checked.
-    live = set(git("rev-list", "refs/remotes/origin/main", check=False).decode("utf-8", "replace").split())
+    live = set(git("rev-list", "--remotes=origin", check=False).decode("utf-8", "replace").split())
     log = git("log", "--all", "--format=%H%x00%an%x00%ae%x00%cn%x00%ce%x00%B%x01", check=False)
     for rec in log.decode("utf-8", "replace").split("\x01"):
         parts = rec.strip("\n").split("\x00")
