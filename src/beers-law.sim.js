@@ -60,14 +60,15 @@
 
   SimKit.create({
     title: 'Beer’s Law and the Spectrophotometer',
-    tagline: 'Shine one color of light through a solution and measure how much is absorbed.',
+    tagline: 'Shine colored light through a solution. How much gets through?',
+    tryFirst: 'Drag the wavelength slider across the colors and watch the absorbance.',
     clock: false, transport: false,
     controls: [
       { id: 'solute', type: 'select', label: 'Solution', value: 'blue', options: Object.keys(SOLUTES).map(function (k) { return { value: k, label: SOLUTES[k].label }; }) },
       { id: 'c', type: 'slider', label: 'Concentration', min: 0, max: 12, step: 0.5, value: 6, format: function (v, sim) { var s = SOLUTES[sim.values.solute || 'blue']; return v.toFixed(s.dec) + ' ' + s.unit; } },
-      { id: 'mystery', type: 'toggle', label: 'Unknown sample (hide the concentration)', value: false },
+      { more: true, id: 'mystery', type: 'toggle', label: 'Unknown sample (hide the concentration)', value: false },
       { id: 'wl', type: 'slider', label: 'Wavelength of the light', min: 380, max: 850, step: 5, value: 630, format: function (v) { return v + ' nm  (' + colorName(v) + ')'; } },
-      { id: 'b', type: 'select', label: 'Width of the cuvette (path length)', value: '1', options: [{ value: '0.5', label: '0.50 cm' }, { value: '1', label: '1.00 cm' }, { value: '2', label: '2.00 cm' }] },
+      { more: true, id: 'b', type: 'select', label: 'Width of the cuvette (path length)', value: '1', options: [{ value: '0.5', label: '0.50 cm' }, { value: '1', label: '1.00 cm' }, { value: '2', label: '2.00 cm' }] },
       { type: 'button', label: 'Go to the wavelength absorbed most', onClick: function (sim) { sim.set('wl', Math.min(850, sol(sim).peak)); } }
     ],
     readouts: [

@@ -76,25 +76,26 @@
 
   SimKit.create({
     title: 'Acid-Base Titration',
-    tagline: 'Add solution from the burette, watch the pH and the indicator, and find the equivalence point.',
+    tagline: 'Add base from the burette and catch the color change.',
+    tryFirst: [{ label: 'Add 5.00 mL', press: '+ 5.00 mL' }, { label: 'Add 1 drop', press: '+ 1 drop' }],
     dt: 1 / 60, stepSize: 6, clock: false, resetKeepsControls: true,
     controls: [
       { id: 'sys', type: 'select', label: 'Titration', value: 'strong', options: Object.keys(SYSTEMS).map(function (k) { return { value: k, label: SYSTEMS[k].label }; }) },
-      { id: 'pKa', type: 'slider', label: 'pKa of your weak acid', min: 2, max: 11, step: 0.05, value: 6, format: function (v) { return v.toFixed(2); } },
-      { id: 'Ca', type: 'slider', label: 'Concentration in the flask', min: 0.05, max: 0.2, step: 0.005, value: 0.1, format: function (v) { return v.toFixed(3) + ' mol/L'; } },
-      { id: 'mystery', type: 'toggle', label: 'Mystery sample (hide the flask concentration)', value: false },
-      { id: 'Ct', type: 'slider', label: 'Concentration in the burette', min: 0.05, max: 0.2, step: 0.005, value: 0.1, format: function (v) { return v.toFixed(3) + ' mol/L'; } },
+      { more: true, id: 'pKa', type: 'slider', label: 'pKa of your weak acid', min: 2, max: 11, step: 0.05, value: 6, format: function (v) { return v.toFixed(2); } },
+      { more: true, id: 'Ca', type: 'slider', label: 'Concentration in the flask', min: 0.05, max: 0.2, step: 0.005, value: 0.1, format: function (v) { return v.toFixed(3) + ' mol/L'; } },
+      { more: true, id: 'mystery', type: 'toggle', label: 'Mystery sample (hide the flask concentration)', value: false },
+      { more: true, id: 'Ct', type: 'slider', label: 'Concentration in the burette', min: 0.05, max: 0.2, step: 0.005, value: 0.1, format: function (v) { return v.toFixed(3) + ' mol/L'; } },
       { id: 'ind', type: 'select', label: 'Indicator', value: 'phph', options: Object.keys(INDICATORS).map(function (k) { return { value: k, label: INDICATORS[k].label }; }) },
       { type: 'heading', label: 'Add from the burette' },
       { type: 'button', label: '+ 5.00 mL', onClick: function (sim) { add(sim, 5); } },
       { type: 'button', label: '+ 1.00 mL', primary: true, onClick: function (sim) { add(sim, 1); } },
       { type: 'button', label: '+ 0.10 mL', onClick: function (sim) { add(sim, 0.1); } },
       { type: 'button', label: '+ 1 drop (0.05 mL)', onClick: function (sim) { add(sim, 0.05); } },
-      { type: 'button', label: 'Refill the burette', onClick: function (sim) { sim.set('tap', '0'); refill(sim); } },
+      { more: true, type: 'button', label: 'Refill the burette', onClick: function (sim) { sim.set('tap', '0'); refill(sim); } },
       { id: 'tap', type: 'select', label: 'Or open the tap', value: '0', options: [
         { value: '0', label: 'Tap closed' }, { value: '0.1', label: 'Slow drip (0.1 mL each second)' }, { value: '0.5', label: 'Steady flow (0.5 mL each second)' }] },
-      { type: 'heading', label: 'Teacher' },
-      { id: 'whole', type: 'toggle', label: 'Show the whole titration curve', value: false }
+      { more: true, type: 'heading', label: 'Teacher' },
+      { more: true, id: 'whole', type: 'toggle', label: 'Show the whole titration curve', value: false }
     ],
     readouts: [
       { id: 'rd', label: 'Burette reading', unit: 'mL', fixed: 2 },

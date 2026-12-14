@@ -29,7 +29,8 @@
   function sync(sim) { var e = EQ[+sim.get('eq')], sp = e.l.concat(e.r), i; for (i = 0; i < 4; i++) { sim.show('c' + i, i < sp.length); if (i < sp.length) sim.setControl('c' + i, { label: 'Coefficient of ' + sp[i][0] }); } }
   SimKit.create({
     title: 'Balancing Equations',
-    tagline: 'Atoms are not made or destroyed in a reaction. Change the coefficients, never the subscripts.',
+    tagline: 'Change the big numbers in front until every atom balances.',
+    tryFirst: 'Change only the coefficients (the big numbers in front), never the small ones.',
     transport: false, clock: false, autoplay: true,
     controls: [
       { id: 'eq', type: 'select', label: 'Equation', value: '0', options: EQ.map(function (e, i) { return { value: String(i), label: eqLabel(e) }; }) },

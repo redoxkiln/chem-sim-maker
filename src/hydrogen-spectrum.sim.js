@@ -41,15 +41,17 @@
 
   SimKit.create({
     title: 'Hydrogen Spectrum and Photon Energy',
-    tagline: 'Move the electron between energy levels and see the photon that is given out or taken in.',
+    tagline: 'Move the electron between levels and see the light it gives out.',
+    tryFirst: [{ label: 'Drop from level 3 to 2', set: { hi: 3, lo: 2 }, play: true }, { label: 'Drop from level 2 to 1', set: { hi: 2, lo: 1 }, play: true }],
+    autoplay: false,
     dt: 1 / 60, stepSize: 6, clock: false, resetKeepsControls: false,
     controls: [
       { id: 'mode', type: 'select', label: 'What happens', value: 'emit', options: [
         { value: 'emit', label: 'Emission: the electron falls and gives out light' }, { value: 'absorb', label: 'Absorption: the electron takes in light and rises' }] },
       { id: 'hi', type: 'slider', label: 'Higher energy level', min: 2, max: NMAX, step: 1, value: 3, format: function (v) { return 'n = ' + v; } },
       { id: 'lo', type: 'slider', label: 'Lower energy level', min: 1, max: NMAX - 1, step: 1, value: 2, format: function (v) { return 'n = ' + v; } },
-      { id: 'scale', type: 'toggle', label: 'Draw the energy levels to scale', value: false },
-      { id: 'all', type: 'toggle', label: 'Show every line on the spectrum', value: false, hint: 'Off: the spectrum shows only the jumps you have tried.' }
+      { more: true, id: 'scale', type: 'toggle', label: 'Draw the energy levels to scale', value: false },
+      { more: true, id: 'all', type: 'toggle', label: 'Show every line on the spectrum', value: false, hint: 'Off: the spectrum shows only the jumps you have tried.' }
     ],
     readouts: [
       { id: 'dE', label: 'Energy of the photon', unit: 'J', sig: 4 },

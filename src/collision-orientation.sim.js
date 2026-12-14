@@ -26,7 +26,8 @@
 
   SimKit.create({
     title: 'Collision Orientation',
-    tagline: 'NO₂ + CO → NO + CO₂. Turn the molecules, pick the energy, and launch. Not every collision makes products.',
+    tagline: 'Turn the molecules and launch. Not every hit makes products.',
+    tryFirst: [{ label: 'Launch', press: 'Launch' }],
     dt: 1 / 120, clock: false, transport: false, autoplay: true,
     controls: [
       { id: 'a1', type: 'slider', label: 'Turn NO₂', min: 0, max: 355, step: 5, value: 0, format: function (v) { return v + '°'; }, hint: 'Or drag a molecule on the picture to turn it.' },
@@ -34,8 +35,8 @@
       { id: 'E', type: 'slider', label: 'Collision energy', min: 20, max: 250, step: 2, value: 90, format: function (v) { return v + ' kJ/mol'; } },
       { type: 'button', label: 'Launch', primary: true, onClick: function (sim) { if (sim.state.ph === 'aim') { sim.state.ph = 'go'; sim.message(''); } } },
       { type: 'button', label: 'Random turn', onClick: function (sim) { setup(sim); sim.set('a1', 5 * Math.floor(Math.random() * 72)); sim.set('a2', 5 * Math.floor(Math.random() * 72)); } },
-      { type: 'heading', label: 'Many collisions' },
-      { type: 'button', label: '100 random collisions at this energy', onClick: function (sim) {
+      { more: true, type: 'heading', label: 'Many collisions' },
+      { more: true, type: 'button', label: '100 random collisions at this energy', onClick: function (sim) {
         var n = 0, k, E = sim.get('E'); for (k = 0; k < 100; k++) if (good(firstContact(Math.random() * 360, Math.random() * 360))) n++;
         sim.state.batch = { n: n, E: E, made: E >= EA ? n : 0 }; } }
     ],

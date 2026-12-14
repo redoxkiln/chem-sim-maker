@@ -16,6 +16,22 @@ Everything you need is in this folder:
 - `build.py` turns each sim source into `sims/<name>.html`.
 - `tests/` science checks and a browser check.
 
+## House style: made for a teenager on a phone
+
+The test for every sim: a 15-year-old who did not choose to be here opens it on a phone. Within 10 seconds they know what to tap. Within 30 seconds they have changed something and seen a result they did not expect. It still looks professional, because teachers use the same page.
+
+1. **Small on purpose.** One idea per sim. No level systems, mode switches, big libraries or tabs added to make it "more".
+2. **Short headline.** Title plus a tagline of about 6 to 12 words. Depth goes in "About this model".
+3. **One obvious first action.** One filled (primary) button at most. Everything else is outlined or a quiet link. Give 1 to 3 one-tap starters with `tryFirst`, taken from the first "Things to try" item. The first tap must visibly change the picture.
+4. **Show 2 to 4 controls.** Mark the rest `more: true` so they sit under "More options (n)". Never fold a control the first "Things to try" item uses.
+5. **Start paused when a process runs** (reactions, decays, timers, labs): `autoplay: false`. Gentle particle motion may run, because it is the hook.
+6. **Guess first.** Switches that show an answer, worked steps or a verdict start off, with a hint "Decide first, then turn on to check". Never auto-advance to "Correct!".
+7. **Say what happened.** The engine writes one sentence under the picture after every control change ("Temperature: 300 K → 400 K. Pressure went up: 1.00 → 1.33 atm.") and repeats `sim.message` notes there. Give a control `said(sim, v, old)` when a plain-words result would help more.
+8. **Pictures.** Label particles directly (symbols, charges beside small ions), nothing overlapping or behind a picture, never pop particles in or out. Use `SimKit.draw.text` so words shrink to fit instead of running off the edge. Okabe-Ito yellow, orange and sky blue fail as text on the light stage: write canvas text in ink or a dark version of the color.
+9. **Phones and keyboards.** The engine handles 44 px targets, focus rings and keyboard use of the picture. If a drag is the only way to do something, also give a slider or buttons.
+10. **Private.** Nothing in `localStorage`, no accounts, timers, streaks, scores or outside assets.
+11. **Never** childish (mascots, "Great job, superstar!") or flashy (glows, neon, confetti). One press color: teal, for things you can press.
+
 ## Rules that always apply
 
 1. **Original work only.** Never copy or imitate the code, layout, art or wording of another simulation site or product, even if the teacher points to one as inspiration. Use it only to understand the topic they want. Build from the science up.

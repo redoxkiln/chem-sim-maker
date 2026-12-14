@@ -31,15 +31,16 @@
 
   SimKit.create({
     title: 'Choosing an Indicator',
-    tagline: 'A good indicator changes color on the steep part of the curve, right at the equivalence point.',
+    tagline: 'Pick the indicator that changes color right at the equivalence point.',
+    tryFirst: [{ label: 'Try phenolphthalein', set: { ind: 'phph' } }],
     transport: false, clock: false, autoplay: true,
     controls: [
       { id: 'sys', type: 'select', label: 'Titration (25.00 mL of 0.100 M, titrant 0.100 M)', value: 'wa', options: Object.keys(SYS).map(function (k) { return { value: k, label: SYS[k].label }; }) },
       { id: 'ind', type: 'select', label: 'Indicator', value: 'mo', options: Object.keys(IND).map(function (k) { return { value: k, label: IND[k].n + ' (pH ' + IND[k].lo + ' to ' + IND[k].hi + ')' }; }) },
       { id: 'V', type: 'slider', label: 'Titrant added', min: 0, max: 50, step: 0.05, value: 10, format: function (v) { return v.toFixed(2) + ' mL'; } },
       { type: 'button', label: '− 1 drop', onClick: function (sim) { sim.set('V', Math.max(0, sim.get('V') - 0.05)); } }, { type: 'button', label: '+ 1 drop (0.05 mL)', primary: true, onClick: function (sim) { sim.set('V', Math.min(50, sim.get('V') + 0.05)); } },
-      { id: 'zoom', type: 'toggle', label: 'Zoom the graph in on 24 to 26 mL', value: false },
-      { id: 'verdict', type: 'toggle', label: 'Show the verdict', value: true, hint: 'Turn off to decide for yourself first.' }
+      { more: true, id: 'zoom', type: 'toggle', label: 'Zoom the graph in on 24 to 26 mL', value: false },
+      { id: 'verdict', type: 'toggle', label: 'Show the verdict', value: false, hint: 'Decide for yourself first, then turn on to check.' }
     ],
     readouts: [{ id: 'pH', label: 'pH in the flask', unit: '', fixed: 2 }, { id: 'eq', label: 'pH at equivalence (25.00 mL)', unit: '', fixed: 2 }, { id: 'end', label: 'Indicator is mid-change at', unit: 'mL', fixed: 2 }, { id: 'err', label: 'Endpoint minus equivalence', unit: 'mL', fixed: 2 }],
     graphs: [{ id: 'curve', title: 'Titration curve with the indicator’s range', xLabel: 'Titrant added (mL)', yLabel: 'pH', yMin: 0, yMax: 14, xMin: 0, xMax: 50, height: 300, legend: false, series: [{ id: 'c', label: 'pH', color: '#16202b' }, { id: 'now', label: 'now', color: C.red, style: 'points' }] }],

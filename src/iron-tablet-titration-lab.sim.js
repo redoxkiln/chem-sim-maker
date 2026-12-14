@@ -25,7 +25,8 @@
 
   SimKit.create({
     title: 'Lab: Iron in a Tablet by Permanganate Titration',
-    tagline: 'Purple permanganate turns colorless as it reacts with iron(II). The first faint pink that lasts means all the iron in the flask has reacted.',
+    tagline: 'Add permanganate until the first pink that lasts.',
+    tryFirst: [{ label: 'Add 1 mL', press: 'Add 1 mL' }],
     dt: 1 / 60, clock: false, transport: false, resetKeepsControls: true,
     controls: [
       { type: 'heading', label: 'Buret' },

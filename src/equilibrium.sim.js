@@ -55,7 +55,9 @@
 
   SimKit.create({
     title: 'Equilibrium and Le Chatelier',
-    tagline: 'N₂O₄ (colorless) ⇌ 2 NO₂ (brown). Disturb the balance and watch the system respond.',
+    tagline: 'Colorless N₂O₄ ⇌ brown NO₂. Push it and watch it push back.',
+    tryFirst: [{ label: 'Start the reaction', play: true }, { label: 'Add NO₂', press: 'Add NO₂', play: true }],
+    autoplay: false,
     dt: 1 / 240, stepSize: 24,
     controls: [
       { id: 'T', type: 'slider', label: 'Temperature', min: 273, max: 373, step: 5, value: 298,

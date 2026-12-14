@@ -38,16 +38,18 @@
 
   SimKit.create({
     title: 'Collision Theory and Reaction Rate',
-    tagline: 'A₂ + B₂ → 2 AB. Only collisions with enough energy lead to reaction.',
+    tagline: 'Molecules react only when they hit hard enough.',
+    tryFirst: [{ label: 'Start the reaction', play: true }, { label: 'Heat it to 400 K', set: { T: 400 }, play: true }],
+    autoplay: false,
     dt: 1 / 240, stepSize: 12, resetKeepsControls: true,
     controls: [
       { id: 'T', type: 'slider', label: 'Temperature', min: 200, max: 600, step: 10, value: 300, unit: 'K' },
       { id: 'Ea', type: 'slider', label: 'Activation energy', min: 0, max: 30, step: 1, value: 8, unit: 'kJ/mol' },
       { id: 'cat', type: 'toggle', label: 'Add a catalyst (halves the activation energy)', value: false },
-      { id: 'orient', type: 'toggle', label: 'Molecules must also be lined up correctly (1 collision in 3)', value: false },
-      { type: 'heading', label: 'Starting amounts' },
-      { id: 'A0', type: 'slider', label: 'A₂ molecules', min: 20, max: 160, step: 10, value: 80 },
-      { id: 'B0', type: 'slider', label: 'B₂ molecules', min: 20, max: 160, step: 10, value: 80, hint: 'Changing any setting starts a new run.' }
+      { more: true, id: 'orient', type: 'toggle', label: 'Molecules must also be lined up correctly (1 collision in 3)', value: false },
+      { more: true, type: 'heading', label: 'Starting amounts' },
+      { more: true, id: 'A0', type: 'slider', label: 'A₂ molecules', min: 20, max: 160, step: 10, value: 80 },
+      { more: true, id: 'B0', type: 'slider', label: 'B₂ molecules', min: 20, max: 160, step: 10, value: 80, hint: 'Changing any setting starts a new run.' }
     ],
     readouts: [
       { id: 'A', label: 'A₂ left', unit: '', fixed: 0 },

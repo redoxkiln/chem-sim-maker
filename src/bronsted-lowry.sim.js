@@ -15,12 +15,13 @@
 
   SimKit.create({
     title: 'Brønsted-Lowry Acids and Bases',
-    tagline: 'An acid gives away H⁺. A base takes it. Every acid leaves behind its conjugate base.',
+    tagline: 'An acid gives away H⁺. A base takes it.',
+    tryFirst: 'Pick an acid and a base, then follow the H⁺.',
     dt: 1 / 60, transport: false, clock: false, autoplay: true,
     controls: [
       { id: 'acid', type: 'select', label: 'Acid (the H⁺ donor)', value: '7', options: P.map(function (p, i) { return { value: String(i), label: p.a }; }) },
       { id: 'base', type: 'select', label: 'Base (the H⁺ acceptor)', value: '3', options: P.map(function (p, i) { return { value: String(i), label: p.b }; }) },
-      { id: 'labels', type: 'toggle', label: 'Show the labels and the answer', value: true, hint: 'Turn off, decide for yourself, then turn back on to check.' },
+      { id: 'labels', type: 'toggle', label: 'Show the labels and the answer', value: false, hint: 'Decide for yourself first, then turn on to check.' },
       { type: 'button', label: 'Random pair', primary: true, onClick: function (sim) { var i, j; do { i = Math.floor(Math.random() * P.length); j = Math.floor(Math.random() * P.length); } while (i === j); sim.set('acid', String(i)); sim.set('base', String(j)); sim.set('labels', false); } }
     ],
     about: {

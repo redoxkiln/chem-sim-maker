@@ -14,13 +14,14 @@
   function masses(sim) { var h = hyd(sim), m = sim.get('mass'), n = m / (h.M + h.x * MW), mw = n * h.x * MW, left = Math.exp(-sim.state.t / 110); return { h: h, n: n, anh: n * h.M, water: mw, now: n * h.M + mw * left - sim.state.lost, left: left }; }
   SimKit.create({
     title: 'Formula of a Hydrate',
-    tagline: 'Drive the water out with heat. The mass that leaves tells you how much water was in the crystal.',
+    tagline: 'Heat the crystal. The mass that leaves is the water.',
+    tryFirst: [{ label: 'Start heating', play: true }],
     dt: 1 / 60, autoplay: false, resetKeepsControls: true,
     clock: function (sim) { return 'Heated for ' + (sim.state.t / 60).toFixed(1) + ' min'; },
     controls: [
       { id: 'salt', type: 'select', label: 'Hydrate', value: 'cuso4', options: Object.keys(H).map(function (k) { return { value: k, label: H[k].f + ' · x H₂O' }; }).concat([{ value: 'unk', label: 'Unknown hydrate (one of the above)' }]) },
       { id: 'mass', type: 'slider', label: 'Mass of hydrate put in the crucible', min: 1, max: 6, step: 0.05, value: 3, unit: 'g' },
-      { id: 'spatter', type: 'toggle', label: 'Mistake: heat too hard so that solid spatters out', value: false },
+      { more: true, id: 'spatter', type: 'toggle', label: 'Mistake: heat too hard so that solid spatters out', value: false },
       { type: 'button', label: 'Weigh now', primary: true, onClick: function (sim) { var st = sim.state, m = masses(sim), w = CRUC + m.now; st.last = w; st.weighed = true; sim.addRow({ t: st.t / 60, m: w, note: st.t === 0 ? 'crucible + hydrate, before heating' : (st.prev !== undefined && Math.abs(st.prev - w) < 0.005 ? 'same as last time: constant mass' : 'still losing mass') }); st.prev = w; } },
       { id: 'show', type: 'toggle', label: 'Show the worked steps for my last weighing', value: true }
     ],

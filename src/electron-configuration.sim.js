@@ -86,7 +86,8 @@
 
   SimKit.create({
     title: 'Electron Configuration Builder',
-    tagline: 'Choose an atom or ion from hydrogen to krypton. See its orbital diagram, or build it yourself and check it.',
+    tagline: 'Pick an atom and fill in its orbital diagram.',
+    tryFirst: [{ label: 'Build oxygen yourself', set: { Z: 8, mode: 'build' } }],
     clock: false, transport: false,
     controls: [
       { id: 'Z', type: 'slider', label: 'Element (atomic number)', min: 1, max: 36, step: 1, value: 8, format: function (v) { return v + '  ' + NAME[v - 1]; }, hint: 'You can also click the small periodic table.' },

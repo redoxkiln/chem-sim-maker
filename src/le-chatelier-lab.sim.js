@@ -32,7 +32,8 @@
 
   SimKit.create({
     title: 'Lab: Le Châtelier’s Principle with Two Equilibria',
-    tagline: 'A stress makes Q different from K. The reaction then runs in the direction that brings Q back to K. Predict each change before you test it.',
+    tagline: 'Stress the equilibrium. Predict the color change, then test it.',
+    tryFirst: 'Predict what you will see, then press a tube button.',
     clock: false, transport: false, resetKeepsControls: true,
     controls: [
       { id: 'part', type: 'select', label: 'Part of the lab', value: 'A', options: [{ value: 'A', label: 'Part A: Fe³⁺ + SCN⁻ ⇌ FeSCN²⁺' }, { value: 'B', label: 'Part B: Mg(OH)₂(s) ⇌ Mg²⁺ + 2 OH⁻' }] },

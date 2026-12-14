@@ -25,7 +25,8 @@
 
   SimKit.create({
     title: 'Moles and Conversions',
-    tagline: 'The mole is the bridge. Grams, particles and liters of gas all connect through moles.',
+    tagline: 'Grams, particles and liters of gas all connect through moles.',
+    tryFirst: 'Pick what you start with and what you want to find.',
     transport: false, clock: false, resetKeepsControls: true,
     controls: [
       { id: 'mode', type: 'select', label: 'Activity', value: 'map', options: [{ value: 'map', label: 'Mole map: convert between units' }, { value: 'pct', label: 'Percent composition' }, { value: 'emp', label: 'Empirical formula from percent' }] },
@@ -33,7 +34,7 @@
       { id: 'from', type: 'select', label: 'I am starting with', value: 'g', options: [{ value: 'g', label: 'grams' }, { value: 'mol', label: 'moles' }, { value: 'n', label: 'particles (× 10²³)' }, { value: 'L', label: 'liters of gas at STP' }] },
       { id: 'amt', type: 'slider', label: 'Starting amount', min: 0.1, max: 50, step: 0.1, value: 18, digits: 1 },
       { id: 'to', type: 'select', label: 'I want to find', value: 'n', options: [{ value: 'g', label: 'grams' }, { value: 'mol', label: 'moles' }, { value: 'n', label: 'particles' }, { value: 'L', label: 'liters of gas at STP' }, { value: 'atoms', label: 'atoms of each element' }] },
-      { id: 'work', type: 'toggle', label: 'Show the worked setup', value: true },
+      { id: 'work', type: 'toggle', label: 'Show the worked setup', value: false },
       { id: 'step', type: 'slider', label: 'Steps revealed', min: 0, max: 5, step: 1, value: 0, digits: 0 },
       { id: 'newm', type: 'button', label: 'New mystery compound', primary: true, onClick: function (sim) { newMyst(sim); sim.message('A new compound. Try each step on paper before you reveal it.'); } }
     ],

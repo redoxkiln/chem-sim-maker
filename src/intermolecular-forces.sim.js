@@ -62,13 +62,14 @@
 
   SimKit.create({
     title: 'Intermolecular Forces',
-    tagline: 'Pick two substances. See which attractions act between their molecules and how that sets their boiling points.',
+    tagline: 'Which attractions hold molecules together? Compare boiling points.',
+    tryFirst: 'Pick two substances and compare their boiling points.',
     dt: 1 / 60, clock: false, transport: false, autoplay: true,
     controls: [
       { id: 'a', type: 'select', label: 'Substance A', value: 'etoh', options: KEYS.map(function (k) { return { value: k, label: S[k].f + '  ' + S[k].n }; }) },
       { id: 'b', type: 'select', label: 'Substance B', value: 'dme', options: KEYS.map(function (k) { return { value: k, label: S[k].f + '  ' + S[k].n }; }) },
       { id: 'T', type: 'slider', label: 'Temperature', min: -200, max: 200, step: 5, value: 25, format: function (v) { return v + ' °C'; } },
-      { id: 'fam', type: 'select', label: 'Family shown on the graph', value: 'h2x', options: Object.keys(FAM).map(function (k) { return { value: k, label: FAM[k] || 'None' }; }) },
+      { more: true, id: 'fam', type: 'select', label: 'Family shown on the graph', value: 'h2x', options: Object.keys(FAM).map(function (k) { return { value: k, label: FAM[k] || 'None' }; }) },
       { type: 'heading', label: 'Practice' },
       { type: 'button', label: 'Give me a pair to predict', primary: true, onClick: function (sim) {
         var a = KEYS[Math.floor(Math.random() * KEYS.length)], b; do { b = KEYS[Math.floor(Math.random() * KEYS.length)]; } while (b === a || Math.abs(S[a].bp - S[b].bp) < 8);

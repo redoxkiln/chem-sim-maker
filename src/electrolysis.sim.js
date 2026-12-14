@@ -12,7 +12,8 @@
   function sg(x, n) { return SimKit.fmt(x, n || 3); }
   SimKit.create({
     title: 'Electrolysis and Electroplating',
-    tagline: 'Electrical energy drives a reaction that would not run by itself. The charge that flows sets how much product forms.',
+    tagline: 'Push a current through a solution and plate out metal.',
+    tryFirst: [{ label: 'Plate copper', set: { ion: 'Cu' }, play: true }],
     dt: 1 / 60, resetKeepsControls: true, autoplay: false,
     clock: function (sim) { var t = sim.state.t; return 'Time: ' + Math.floor(t / 60) + ' min ' + Math.floor(t % 60) + ' s'; },
     controls: [

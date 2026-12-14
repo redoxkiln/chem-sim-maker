@@ -83,12 +83,13 @@
 
   SimKit.create({
     title: 'Building Formulas and Naming Compounds',
-    tagline: 'An ionic compound has no overall charge. Collect ions until the positive and negative charges cancel, and the formula writes itself.',
+    tagline: 'Collect ions until the charges cancel, and the formula writes itself.',
+    tryFirst: [{ label: 'Try aluminum oxide', set: { mode: 'ionic', cat: 'Al', an: 'O' } }],
     transport: false, clock: false, resetKeepsControls: true,
     controls: [
       { id: 'mode', type: 'select', label: 'Kind of compound', value: 'ionic', options: [{ value: 'ionic', label: 'Ionic (metal or ammonium + anion)' }, { value: 'mol', label: 'Molecular (two nonmetals, prefixes)' }, { value: 'acid', label: 'Acids (H⁺ + anion)' }] },
-      { id: 'quiz', type: 'select', label: 'Explore or practice', value: 'off', options: [{ value: 'off', label: 'Explore: build anything' }, { value: 'n2f', label: 'Practice: name → formula' }, { value: 'f2n', label: 'Practice: formula → name (ionic)' }] },
-      { id: 'level', type: 'select', label: 'Practice level', value: 'main', options: [{ value: 'main', label: '1: metals with one charge, single-atom anions' }, { value: 'trans', label: '2: add metals that need Roman numerals' }, { value: 'poly', label: '3: add polyatomic ions' }] },
+      { more: true, id: 'quiz', type: 'select', label: 'Explore or practice', value: 'off', options: [{ value: 'off', label: 'Explore: build anything' }, { value: 'n2f', label: 'Practice: name → formula' }, { value: 'f2n', label: 'Practice: formula → name (ionic)' }] },
+      { more: true, id: 'level', type: 'select', label: 'Practice level', value: 'main', options: [{ value: 'main', label: '1: metals with one charge, single-atom anions' }, { value: 'trans', label: '2: add metals that need Roman numerals' }, { value: 'poly', label: '3: add polyatomic ions' }] },
       { id: 'cat', type: 'select', label: 'Cation', value: 'Na', options: CAT.map(function (c) { return { value: c.id, label: catLabel(c, 'both') }; }) },
       { id: 'nc', type: 'slider', label: 'How many cations', min: 1, max: 4, step: 1, value: 1 },
       { id: 'an', type: 'select', label: 'Anion', value: 'Cl', options: AN.map(function (a) { return { value: a.id, label: anLabel(a, 'both') }; }) },

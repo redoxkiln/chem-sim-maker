@@ -24,13 +24,14 @@
 
   SimKit.create({
     title: 'Entropy, Free Energy and Spontaneity',
-    tagline: 'ΔG = ΔH − TΔS. The sign of ΔG tells you which direction is thermodynamically favorable.',
+    tagline: 'ΔG = ΔH − TΔS. Change the temperature and watch the sign of ΔG.',
+    tryFirst: 'Slide the temperature until ΔG° crosses zero.',
     transport: false, clock: false, autoplay: true,
     controls: [
       { id: 'rxn', type: 'select', label: 'Process', value: '2', options: RX.map(function (r, i) { return { value: String(i), label: r.n + ':  ' + r.eq }; }) },
       { id: 'T', type: 'slider', label: 'Temperature', min: 100, max: 2000, step: 5, value: 300, unit: 'K' },
-      { id: 'adv', type: 'toggle', label: 'Advanced: not at standard conditions (use Q)', value: false },
-      { id: 'logQ', type: 'slider', label: 'Reaction quotient Q', min: -10, max: 10, step: 0.25, value: 0, format: function (v) { return 'Q = ' + sciLog(v); } }
+      { more: true, id: 'adv', type: 'toggle', label: 'Advanced: not at standard conditions (use Q)', value: false },
+      { more: true, id: 'logQ', type: 'slider', label: 'Reaction quotient Q', min: -10, max: 10, step: 0.25, value: 0, format: function (v) { return 'Q = ' + sciLog(v); } }
     ],
     readouts: [{ id: 'dG', label: 'ΔG° at this temperature', unit: 'kJ', fixed: 1 }, { id: 'TdS', label: 'TΔS°', unit: 'kJ', fixed: 1 }, { id: 'Tx', label: 'Switch-over temperature', unit: 'K', fixed: 0 }],
     graphs: [{ id: 'G', title: 'ΔG° against temperature', xLabel: 'Temperature (K)', yLabel: 'kJ', zeroY: true, xMin: 100, xMax: 2000, height: 250, series: [{ id: 'g', label: 'ΔG° = ΔH° − TΔS°', color: C.blue }, { id: 'h', label: 'ΔH°', color: C.red, style: 'dashed' }] }],

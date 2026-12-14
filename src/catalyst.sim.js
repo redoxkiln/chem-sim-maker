@@ -25,7 +25,9 @@
 
   SimKit.create({
     title: 'Catalyst',
-    tagline: 'NO₂ + CO → NO + CO₂ with and without a metal catalyst. Same reactants, same products, a lower hill.',
+    tagline: 'The same reaction with and without a catalyst. Which finishes first?',
+    tryFirst: [{ label: 'Start both boxes', play: true }],
+    autoplay: false,
     dt: 1 / 60, resetKeepsControls: true,
     controls: [
       { id: 'T', type: 'slider', label: 'Temperature', min: 300, max: 1500, step: 25, value: 600, unit: 'K' },

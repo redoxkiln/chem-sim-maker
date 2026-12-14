@@ -180,7 +180,8 @@
 
   SimKit.create({
     title: 'Lab: Molar Mass of the Gas in a Lighter', copyButton: false,   // this lab has its own Calculations and Error log cards
-    tagline: 'Simulation only: the gas is flammable, so never try this outside a supervised lab. You cannot weigh a gas directly. Weigh the lighter before and after, trap the gas over water, and let PV = nRT count the moles.',
+    tagline: 'Simulation only: never try this outside a supervised lab. Weigh a lighter, trap its gas, find the molar mass.',
+    tryFirst: [{ label: 'Dry and weigh the lighter', press: 'Dry and weigh the lighter' }],
     dt: 1 / 60, clock: false, transport: false, resetKeepsControls: true,
     controls: [
       { id: 'Tw', type: 'slider', label: 'Water temperature', min: 17, max: 30, step: 1, value: 21, unit: '°C' },
@@ -189,13 +190,13 @@
       { type: 'button', label: 'Release gas (one squeeze)', primary: true, onClick: squeeze },
       { id: 'h', type: 'slider', label: 'Raise or lower the cylinder', min: 3.5, max: 24, step: 0.1, value: 15, format: function (v) { return 'top is ' + Number(v).toFixed(1) + ' cm above the sink water'; }, hint: 'Move it until the water level inside matches the level outside. Nothing stops you from lifting it right out of the water.' },
       { type: 'button', label: 'New trial (refill the cylinder)', onClick: function (sim) { newTrial(sim); sim.set('h', 15); physics(sim); renderCalc(sim); sim.message('Trial ' + sim.state.trialNo + ': cylinder refilled with water, no air bubble. Same lighter. Weigh it.'); } },
-      { id: 'Ru', type: 'select', label: 'Gas constant R for the worked analysis', value: 'atm', options: [{ value: 'atm', label: 'R = 0.08206 L·atm/(mol·K)' }, { value: 'kPa', label: 'R = 8.314 L·kPa/(mol·K)' }, { value: 'torr', label: 'R = 62.36 L·torr/(mol·K)' }], hint: 'One constant, three pressure units (1 atm = 760 torr = 101.325 kPa). Pick the one that matches the pressure unit you use.' },
-      { type: 'heading', label: 'Mistakes to try' },
-      { id: 'damp', type: 'toggle', label: 'Leave the lighter damp for the second weighing', value: false },
-      { id: 'escape', type: 'toggle', label: 'Let some bubbles miss the cylinder', value: false, hint: 'Every mistake is logged the moment it happens, even if you switch this off again.' },
+      { more: true, id: 'Ru', type: 'select', label: 'Gas constant R for the worked analysis', value: 'atm', options: [{ value: 'atm', label: 'R = 0.08206 L·atm/(mol·K)' }, { value: 'kPa', label: 'R = 8.314 L·kPa/(mol·K)' }, { value: 'torr', label: 'R = 62.36 L·torr/(mol·K)' }], hint: 'One constant, three pressure units (1 atm = 760 torr = 101.325 kPa). Pick the one that matches the pressure unit you use.' },
+      { more: true, type: 'heading', label: 'Mistakes to try' },
+      { more: true, id: 'damp', type: 'toggle', label: 'Leave the lighter damp for the second weighing', value: false },
+      { more: true, id: 'escape', type: 'toggle', label: 'Let some bubbles miss the cylinder', value: false, hint: 'Every mistake is logged the moment it happens, even if you switch this off again.' },
       { type: 'heading', label: 'Help' },
       { id: 'steps', type: 'toggle', label: 'Show the worked analysis', value: false, hint: 'Leave off to do the calculations yourself first.' },
-      { id: 'reveal', type: 'toggle', label: 'Reveal what is in this lighter', value: false }
+      { more: true, id: 'reveal', type: 'toggle', label: 'Reveal what is in this lighter', value: false }
     ],
     readouts: [
       { id: 'tn', label: 'Trial', unit: '', fixed: 0 },

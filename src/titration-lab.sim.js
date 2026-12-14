@@ -215,15 +215,16 @@
 
   SimKit.create({
     title: 'Titration Curve Lab',
-    tagline: 'Any acid with any base. See the curve, what controls the pH at each point, and the BCA and ICE tables that get you there.',
+    tagline: 'Any acid with any base: the curve and what controls the pH.',
+    tryFirst: [{ label: 'Key point ▶', press: 'Key point ▶' }],
     clock: false, transport: false,
     controls: [
       { id: 'an', type: 'select', label: 'In the flask (25.00 mL)', value: 'acetic', options: Object.keys(AN).map(function (k) { return { value: k, label: AN[k].label }; }) },
-      { id: 'pK1', type: 'slider', label: 'pKa₁ of your acid', min: 1, max: 11, step: 0.05, value: 4, format: function (v) { return v.toFixed(2); } },
-      { id: 'pK2', type: 'slider', label: 'pKa₂ of your acid', min: 2, max: 13, step: 0.05, value: 8, format: function (v) { return v.toFixed(2); } },
+      { more: true, id: 'pK1', type: 'slider', label: 'pKa₁ of your acid', min: 1, max: 11, step: 0.05, value: 4, format: function (v) { return v.toFixed(2); } },
+      { more: true, id: 'pK2', type: 'slider', label: 'pKa₂ of your acid', min: 2, max: 13, step: 0.05, value: 8, format: function (v) { return v.toFixed(2); } },
       { id: 'tit', type: 'select', label: 'In the burette', value: 'strong', options: [{ value: 'strong', label: 'Strong: NaOH for an acid, HCl for a base' }, { value: 'weak', label: 'Weak: NH₃ for an acid, CH₃COOH for a base' }] },
-      { id: 'Ca', type: 'slider', label: 'Concentration in the flask', min: 0.02, max: 0.2, step: 0.005, value: 0.1, format: function (v) { return v.toFixed(3) + ' mol/L'; } },
-      { id: 'Ct', type: 'slider', label: 'Concentration in the burette', min: 0.02, max: 0.2, step: 0.005, value: 0.1, format: function (v) { return v.toFixed(3) + ' mol/L'; } },
+      { more: true, id: 'Ca', type: 'slider', label: 'Concentration in the flask', min: 0.02, max: 0.2, step: 0.005, value: 0.1, format: function (v) { return v.toFixed(3) + ' mol/L'; } },
+      { more: true, id: 'Ct', type: 'slider', label: 'Concentration in the burette', min: 0.02, max: 0.2, step: 0.005, value: 0.1, format: function (v) { return v.toFixed(3) + ' mol/L'; } },
       { type: 'heading', label: 'Move along the curve' },
       { id: 'V', type: 'slider', label: 'Volume added', min: 0, max: 60, step: 0.05, value: 0, format: function (v) { return v.toFixed(2) + ' mL'; }, hint: 'You can also click or drag on the curve.' },
       { type: 'button', label: '− 0.05 mL', onClick: function (sim) { setV(sim, Math.round((sim.state.V - 0.05) * 20) / 20); } },

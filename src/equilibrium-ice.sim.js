@@ -35,21 +35,23 @@
 
   SimKit.create({
     title: 'Equilibrium, Q and ICE Tables',
-    tagline: 'Compare Q with K to predict the shift, watch the rates become equal, then check the ICE table.',
+    tagline: 'Compare Q with K, predict the shift, then watch it happen.',
+    tryFirst: [{ label: 'Start the reaction', play: true }],
+    autoplay: false,
     dt: 1 / 60, resetKeepsControls: true,
     controls: [
       { id: 'rxn', type: 'select', label: 'Reaction (all gases)', value: '0', options: RX.map(function (r, i) { return { value: String(i), label: r.n }; }) },
       { type: 'heading', label: 'Starting concentrations' },
       { id: 'c0', type: 'slider', label: 'A', min: 0, max: 2, step: 0.05, value: 1, unit: 'M' }, { id: 'c1', type: 'slider', label: 'B', min: 0, max: 2, step: 0.05, value: 0, unit: 'M' },
       { id: 'c2', type: 'slider', label: 'C', min: 0, max: 2, step: 0.05, value: 0, unit: 'M' }, { id: 'c3', type: 'slider', label: 'D', min: 0, max: 2, step: 0.05, value: 0, unit: 'M' },
-      { id: 'solved', type: 'toggle', label: 'Show x and the equilibrium values', value: true, hint: 'Turn off to solve the ICE table yourself first.' },
-      { type: 'heading', label: 'Stress the system (Le Châtelier)' },
-      { id: 'which', type: 'select', label: 'Substance', value: '0', options: [{ value: '0', label: 'A' }, { value: '1', label: 'B' }, { value: '2', label: 'C' }, { value: '3', label: 'D' }] },
-      { type: 'button', label: 'Add 0.50 M of it', onClick: function (sim) { var i = +sim.get('which'); stress(sim, function (c) { c[i] += 0.5; }, 'added ' + rx(sim).sp[i]); } },
-      { type: 'button', label: 'Remove half of it', onClick: function (sim) { var i = +sim.get('which'); stress(sim, function (c) { c[i] /= 2; }, 'removed ' + rx(sim).sp[i]); } },
-      { type: 'button', label: 'Halve the volume', onClick: function (sim) { stress(sim, function (c) { for (var i = 0; i < c.length; i++) c[i] *= 2; }, 'volume halved'); } },
-      { type: 'button', label: 'Double the volume', onClick: function (sim) { stress(sim, function (c) { for (var i = 0; i < c.length; i++) c[i] /= 2; }, 'volume doubled'); } },
-      { id: 'dT', type: 'slider', label: 'Temperature change', min: -100, max: 100, step: 25, value: 0, format: function (v) { return (v > 0 ? '+' : '') + v + ' °C'; }, hint: 'Changing temperature changes K itself.' }
+      { id: 'solved', type: 'toggle', label: 'Show x and the equilibrium values', value: false, hint: 'Solve the ICE table yourself first, then turn on to check.' },
+      { more: true, type: 'heading', label: 'Stress the system (Le Châtelier)' },
+      { more: true, id: 'which', type: 'select', label: 'Substance', value: '0', options: [{ value: '0', label: 'A' }, { value: '1', label: 'B' }, { value: '2', label: 'C' }, { value: '3', label: 'D' }] },
+      { more: true, type: 'button', label: 'Add 0.50 M of it', onClick: function (sim) { var i = +sim.get('which'); stress(sim, function (c) { c[i] += 0.5; }, 'added ' + rx(sim).sp[i]); } },
+      { more: true, type: 'button', label: 'Remove half of it', onClick: function (sim) { var i = +sim.get('which'); stress(sim, function (c) { c[i] /= 2; }, 'removed ' + rx(sim).sp[i]); } },
+      { more: true, type: 'button', label: 'Halve the volume', onClick: function (sim) { stress(sim, function (c) { for (var i = 0; i < c.length; i++) c[i] *= 2; }, 'volume halved'); } },
+      { more: true, type: 'button', label: 'Double the volume', onClick: function (sim) { stress(sim, function (c) { for (var i = 0; i < c.length; i++) c[i] /= 2; }, 'volume doubled'); } },
+      { more: true, id: 'dT', type: 'slider', label: 'Temperature change', min: -100, max: 100, step: 25, value: 0, format: function (v) { return (v > 0 ? '+' : '') + v + ' °C'; }, hint: 'Changing temperature changes K itself.' }
     ],
     readouts: [{ id: 'Q', label: 'Q right now', unit: '', sig: 3 }, { id: 'K', label: 'K at this temperature', unit: '', sig: 3 }, { id: 'rf', label: 'Forward rate', unit: 'M/s', sig: 3 }, { id: 'rr', label: 'Reverse rate', unit: 'M/s', sig: 3 }],
     graphs: [
@@ -72,7 +74,7 @@
       ],
       tryThis: [
         'Start N₂O₄ ⇌ 2 NO₂ with only NO₂. Which way does it shift? Is the final Q the same as when you start with only N₂O₄?',
-        'Turn off the solved values. Fill in the ICE table on paper, solve for x, then check.',
+        'Keep the solved values off. Fill in the ICE table on paper, solve for x, then check.',
         'On the rate graph, what is true at equilibrium? Are the rates zero?',
         'Halve the volume for N₂ + 3 H₂ ⇌ 2 NH₃ and for H₂ + I₂ ⇌ 2 HI. Why does only one of them shift?',
         'Add a reactant. The graph shows a spike and then a partial recovery. Does the added substance return to its old concentration?',

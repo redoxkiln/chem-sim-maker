@@ -39,7 +39,9 @@
 
   SimKit.create({
     title: 'Lab: Entropy Change When Urea Dissolves',
-    tagline: 'Entropy cannot be read off an instrument. Measure a temperature change and a saturated solution, then calculate your way to ΔS.',
+    tagline: 'Measure a temperature change and a saturated solution, then find ΔS.',
+    tryFirst: [{ label: 'Add the urea and swirl', press: 'Add the urea and swirl' }],
+    autoplay: false,
     dt: 1 / 60, resetKeepsControls: true,
     clock: function (sim) { return sim.get('part') === 'p1' ? 'Time since mixing: ' + Math.round(sim.state.p1.t) + ' s' : 'Part 2'; },
     controls: [
@@ -48,7 +50,7 @@
       { type: 'heading', label: 'Part 1' },
       { id: 'Vw', type: 'slider', label: 'Water measured into the cup', min: 40, max: 60, step: 1, value: 50, unit: 'mL', hint: 'The balance gives the exact mass.' },
       { id: 'mu', type: 'slider', label: 'Urea, about', min: 1, max: 4, step: 0.1, value: 2, unit: 'g' },
-      { id: 'cold', type: 'toggle', label: 'What if: the urea came from a refrigerator at 5 °C', value: false },
+      { more: true, id: 'cold', type: 'toggle', label: 'What if: the urea came from a refrigerator at 5 °C', value: false },
       { type: 'button', label: 'Add the urea and swirl', primary: true, onClick: function (sim) { var p = sim.state.p1; if (sim.get('part') !== 'p1') { sim.message('Switch to Part 1 to use the calorimeter.'); return; } if (p.run || p.done) { sim.message('Press Reset for a fresh cup of water.'); return; } p.run = true; sim.play(); sim.message('Swirl the cup gently. Watch for the lowest temperature.'); } },
       { type: 'heading', label: 'Part 2' },
       { id: 'm2', type: 'slider', label: 'Urea in the 10 mL cylinder, about', min: 1, max: 2.5, step: 0.1, value: 1.5, unit: 'g' },

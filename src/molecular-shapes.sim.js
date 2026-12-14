@@ -78,18 +78,19 @@
 
   SimKit.create({
     title: 'Molecular Shapes (VSEPR)',
-    tagline: 'Electron domains stay as far apart as they can. Turn the model, count the domains, and name the shape.',
+    tagline: 'Electron domains spread out. Turn the model and name the shape.',
+    tryFirst: [{ label: 'CH₄', set: { ex: 'ch4' } }, { label: 'NH₃', set: { ex: 'nh3' } }, { label: 'H₂O', set: { ex: 'h2o' } }],
     dt: 1 / 60, clock: false, transport: false, autoplay: true,
     controls: [
       { id: 'level', type: 'select', label: 'Level', value: 'basic', options: [{ value: 'basic', label: 'Up to 4 electron domains' }, { value: 'adv', label: 'Up to 6 electron domains (expanded octets)' }] },
       { id: 'ex', type: 'select', label: 'Molecule or ion', value: 'h2o', options: [{ value: 'own', label: 'Build my own with the sliders' }].concat(KEYS.map(function (k) { return { value: k, label: EX[k].f + '  ' + EX[k].n + (EX[k].adv ? '  (needs 6-domain level)' : '') }; })) },
-      { id: 'b', type: 'slider', label: 'Atoms bonded to the central atom', min: 1, max: 6, step: 1, value: 2 },
-      { id: 'lp', type: 'slider', label: 'Lone pairs on the central atom', min: 0, max: 3, step: 1, value: 2 },
+      { more: true, id: 'b', type: 'slider', label: 'Atoms bonded to the central atom', min: 1, max: 6, step: 1, value: 2 },
+      { more: true, id: 'lp', type: 'slider', label: 'Lone pairs on the central atom', min: 0, max: 3, step: 1, value: 2 },
       { type: 'heading', label: 'Show' },
       { id: 'showLp', type: 'toggle', label: 'Lone pairs', value: true },
       { id: 'showAng', type: 'toggle', label: 'Bond angle', value: true },
       { id: 'showDip', type: 'toggle', label: 'Bond dipoles and polarity', value: false },
-      { id: 'spin', type: 'toggle', label: 'Turn slowly', value: true, hint: 'Drag the model to turn it yourself.' },
+      { more: true, id: 'spin', type: 'toggle', label: 'Turn slowly', value: true, hint: 'Drag the model to turn it yourself.' },
       { type: 'heading', label: 'Practice' },
       { type: 'button', label: 'Give me one to predict', primary: true, onClick: function (sim) {
         var adv = sim.get('level') === 'adv', pool = KEYS.filter(function (k) { return adv || !EX[k].adv; }), pick;

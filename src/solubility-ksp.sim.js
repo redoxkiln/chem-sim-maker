@@ -21,14 +21,15 @@
 
   SimKit.create({
     title: 'Solubility, Ksp and the Common Ion Effect',
-    tagline: 'A slightly soluble salt dissolves until the ion product equals Ksp.',
+    tagline: 'A slightly soluble salt dissolves until Q equals Ksp.',
+    tryFirst: 'Pick a salt, then add a common ion.',
     transport: false, clock: false, autoplay: true,
     controls: [
       { id: 'mode', type: 'select', label: 'Tool', value: 's', options: [{ value: 's', label: 'Molar solubility and the common ion effect' }, { value: 'q', label: 'Will a precipitate form? (Q against Ksp)' }] },
       { id: 'salt', type: 'select', label: 'Salt', value: '0', options: S.map(function (s, i) { return { value: String(i), label: s.f + '   Ksp = ' + sci(s.K) }; }) },
       { id: 'common', type: 'slider', label: 'Common ion', min: -6.25, max: 0, step: 0.25, value: -6.25, format: fmtC },
       { id: 'cc', type: 'slider', label: 'cation', min: -8, max: 0, step: 0.25, value: -4, format: function (v) { return sci(Math.pow(10, v)) + ' M'; } }, { id: 'ca', type: 'slider', label: 'anion', min: -8, max: 0, step: 0.25, value: -4, format: function (v) { return sci(Math.pow(10, v)) + ' M'; } },
-      { id: 'show', type: 'toggle', label: 'Show the worked answer', value: true }
+      { id: 'show', type: 'toggle', label: 'Show the worked answer', value: false }
     ],
     graphs: [{ id: 's', title: 'Solubility against common ion concentration (powers of ten)', xLabel: 'log₁₀ of common ion concentration (M)', yLabel: 'log₁₀ of solubility (M)', zeroY: false, zeroX: false, xMin: -6, xMax: 0, height: 210, legend: false, series: [{ id: 's', label: 'solubility', color: C.blue }, { id: 'now', label: 'now', color: C.red, style: 'points' }] }],
     about: {
@@ -49,7 +50,7 @@
         'Add chloride to the AgCl solution. How does the solubility change for each tenfold increase?',
         'For CaF₂, write the ICE table. Why is [F⁻] equal to 2s, and why is it squared?',
         'In the precipitate tool, find the smallest [Cl⁻] that makes AgCl precipitate when [Ag⁺] is 1.0 × 10⁻⁴ M.',
-        'Turn off the worked answer, solve on paper, then check.'
+        'Keep the worked answer off, solve on paper, then check.'
       ]
     },
     init: function (sim) { sync(sim); },

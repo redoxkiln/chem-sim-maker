@@ -19,7 +19,9 @@
 
   SimKit.create({
     title: 'Radioactive Decay and Half-Life',
-    tagline: 'No one can say when a single atom will decay, yet a large sample follows a precise pattern.',
+    tagline: 'One atom is unpredictable. A big sample follows a pattern.',
+    tryFirst: [{ label: 'Start the decay', play: true }, { label: 'Only 16 atoms', set: { N: '16' }, play: true }],
+    autoplay: false,
     dt: 1 / 120, stepSize: 6, resetKeepsControls: true,
     clock: function (sim) { var h = halfLives(sim), i = iso(sim); return SimKit.fixed(h, 2) + ' half-lives  (' + SimKit.fmt(h * i.half, 3) + ' ' + i.unit + ')'; },
     controls: [

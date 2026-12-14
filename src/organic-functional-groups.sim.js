@@ -46,17 +46,18 @@
 
   SimKit.create({
     title: 'Organic Functional Groups and Naming',
-    tagline: 'A carbon chain sets the stem of the name. The functional group sets the ending, and most of the chemistry.',
+    tagline: 'Build a carbon chain, add a group, and name it.',
+    tryFirst: 'Change the number of carbons and watch the name change.',
     transport: false, clock: false, resetKeepsControls: true,
     controls: [
       { id: 'mode', type: 'select', label: 'Activity', value: 'build', options: [{ value: 'build', label: 'Build and name' }, { value: 'quiz', label: 'Practice: spot the functional group' }] },
       { id: 'fam', type: 'select', label: 'Family', value: 'alkane', options: KEYS.map(function (k) { return { value: k, label: FAM[k].label }; }) },
       { id: 'n', type: 'slider', label: 'Carbons in the chain', min: 1, max: 8, step: 1, value: 3, digits: 0 },
       { id: 'pos', type: 'slider', label: 'Position of the group', min: 1, max: 4, step: 1, value: 1, digits: 0 },
-      { id: 'n2', type: 'slider', label: 'Carbons in the second chain', min: 1, max: 4, step: 1, value: 2, digits: 0 },
+      { more: true, id: 'n2', type: 'slider', label: 'Carbons in the second chain', min: 1, max: 4, step: 1, value: 2, digits: 0 },
       { id: 'name', type: 'toggle', label: 'Show the name', value: true },
-      { id: 'hl', type: 'toggle', label: 'Highlight the functional group', value: true },
-      { id: 'num', type: 'toggle', label: 'Number the carbons', value: false },
+      { more: true, id: 'hl', type: 'toggle', label: 'Highlight the functional group', value: true },
+      { more: true, id: 'num', type: 'toggle', label: 'Number the carbons', value: false },
       { id: 'guess', type: 'select', label: 'My answer: this is', value: 'alkane', options: KEYS.map(function (k) { return { value: k, label: FAM[k].label }; }) },
       { id: 'check', type: 'button', label: 'Check my answer', primary: true, onClick: function (sim) { var st = sim.state; st.tries = (st.tries || 0) + 1; if (sim.get('guess') === st.qf) { st.result = 'right'; st.score = (st.score || 0) + 1; sim.message('Correct.'); } else { st.result = 'wrong'; sim.message('Not yet. Look at which atoms are not C or H, and what they are bonded to.'); } } },
       { id: 'newq', type: 'button', label: 'Next molecule', onClick: function (sim) { newQ(sim); sim.message('Which family does this molecule belong to?'); } }

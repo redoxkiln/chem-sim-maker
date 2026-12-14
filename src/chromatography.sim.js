@@ -34,13 +34,14 @@
 
   SimKit.create({
     title: 'Paper Chromatography and TLC',
-    tagline: 'Separate an ink into its dyes, then measure how far each one moved compared with the solvent.',
+    tagline: 'Separate an ink into its dyes. How far did each one move?',
+    tryFirst: [{ label: 'Run the black ink', set: { sample: 'black' }, play: true }],
     dt: 1 / 60, autoplay: false, resetKeepsControls: true,
     clock: function (sim) { return 'Time: ' + (sim.state.t / 60).toFixed(1) + ' min'; },
     controls: [
       { id: 'sample', type: 'select', label: 'Ink spotted in lane 1', value: 'black', options: Object.keys(SAMPLES).map(function (k) { return { value: k, label: SAMPLES[k].label }; }) },
       { id: 'solvent', type: 'select', label: 'Solvent (the moving phase)', value: 'mix', options: Object.keys(SOLV).map(function (k) { return { value: k, label: SOLV[k].label }; }) },
-      { id: 'low', type: 'toggle', label: 'Mistake: put the spots below the solvent level', value: false },
+      { more: true, id: 'low', type: 'toggle', label: 'Mistake: put the spots below the solvent level', value: false },
       { id: 'showrf', type: 'toggle', label: 'Show the Rf value of the spot I click', value: false, hint: 'Leave off to practice: read the two distances and divide.' },
       { type: 'heading', label: 'How to use' },
       { type: 'button', label: 'Take the paper out now', primary: true, onClick: function (sim) { sim.state.out = true; sim.message('Paper removed. The solvent front is marked. Click a spot to measure it.'); } }

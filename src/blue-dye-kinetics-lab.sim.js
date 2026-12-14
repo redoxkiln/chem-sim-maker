@@ -36,20 +36,22 @@
 
   SimKit.create({
     title: 'Lab: Kinetics of a Blue Dye Fading in Bleach',
-    tagline: 'Bleach is in huge excess, so only the dye concentration changes during a run. One run gives the order in dye. A second run at half the bleach gives the order in hypochlorite.',
+    tagline: 'Bleach fades a blue dye. Time the fading to find the rate law.',
+    tryFirst: [{ label: 'Add dye and collect', press: 'Add dye and Collect' }],
+    autoplay: false,
     dt: 1 / 60, resetKeepsControls: true,
     clock: function (sim) { var st = sim.state; return st.live ? 'Collecting: ' + Math.round(st.live.t) + ' s' : 'Not collecting'; },
     controls: [
       { id: 'bleach', type: 'select', label: 'Bleach in the beaker (50.0 mL)', value: '0.60', options: [{ value: '0.60', label: '0.60% bleach (0.081 M NaOCl)' }, { value: '0.30', label: '0.30% bleach (0.040 M): 25.0 mL diluted to 50.0 mL' }] },
-      { id: 'drops', type: 'slider', label: 'Drops of blue dye', min: 4, max: 8, step: 1, value: 6 },
-      { id: 'delay', type: 'slider', label: 'Seconds between adding dye and pressing Collect', min: 5, max: 30, step: 1, value: 8, unit: 's' },
-      { id: 'finger', type: 'toggle', label: 'Mistake: fingerprints on the cuvette', value: false },
+      { more: true, id: 'drops', type: 'slider', label: 'Drops of blue dye', min: 4, max: 8, step: 1, value: 6 },
+      { more: true, id: 'delay', type: 'slider', label: 'Seconds between adding dye and pressing Collect', min: 5, max: 30, step: 1, value: 8, unit: 's' },
+      { more: true, id: 'finger', type: 'toggle', label: 'Mistake: fingerprints on the cuvette', value: false },
       { type: 'button', label: 'Add dye and Collect', primary: true, onClick: start },
       { type: 'button', label: 'Stop', onClick: stop },
-      { type: 'button', label: 'Clear all runs', onClick: function (sim) { var st = sim.state; st.runs = []; st.live = null; st.dirty = true; sim.set('which', '1'); sim.message('All runs cleared.'); } },
+      { more: true, type: 'button', label: 'Clear all runs', onClick: function (sim) { var st = sim.state; st.runs = []; st.live = null; st.dirty = true; sim.set('which', '1'); sim.message('All runs cleared.'); } },
       { type: 'heading', label: 'Analyze' },
       { id: 'which', type: 'select', label: 'Run shown on the graphs', value: '1', options: [1, 2, 3, 4].map(function (n) { return { value: String(n), label: 'Run ' + n }; }) },
-      { id: 'window', type: 'toggle', label: 'Graphs show only the fit window (0 s to the time at A₀/4)', value: true, hint: 'Two half-lives is enough to see which graph bows. Later points are mostly noise.' },
+      { more: true, id: 'window', type: 'toggle', label: 'Graphs show only the fit window (0 s to the time at A₀/4)', value: true, hint: 'Two half-lives is enough to see which graph bows. Later points are mostly noise.' },
       { id: 'steps', type: 'toggle', label: 'Show the worked analysis', value: false, hint: 'Leave off to do the calculations yourself first.' }
     ],
     readouts: [

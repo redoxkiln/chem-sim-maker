@@ -17,15 +17,16 @@
 
   SimKit.create({
     title: 'Photoelectron Spectra',
-    tagline: 'High-energy light knocks electrons out of atoms. Counting them by how tightly they were held gives a picture of the subshells.',
+    tagline: 'Knock electrons out of atoms. The peaks show the subshells.',
+    tryFirst: 'Look at neon. Which peak is the 1s?',
     transport: false, clock: false, resetKeepsControls: true,
     controls: [
       { id: 'mode', type: 'select', label: 'Activity', value: 'explore', options: [{ value: 'explore', label: 'Explore an element' }, { value: 'compare', label: 'Compare two elements' }, { value: 'mystery', label: 'Mystery element' }] },
       { id: 'el', type: 'select', label: 'Element', value: '10', options: EL.map(function (e, i) { return { value: String(i), label: (i + 1) + '  ' + e[0] + '  ' + e[1] }; }) },
       { id: 'el2', type: 'select', label: 'Compare with', value: '11', options: EL.map(function (e, i) { return { value: String(i), label: (i + 1) + '  ' + e[0] + '  ' + e[1] }; }) },
-      { id: 'lab', type: 'toggle', label: 'Label the subshells', value: true },
-      { id: 'en', type: 'toggle', label: 'Show the energy of each peak', value: true },
-      { id: 'cfg', type: 'toggle', label: 'Show the electron configuration', value: false },
+      { id: 'lab', type: 'toggle', label: 'Label the subshells', value: false },
+      { more: true, id: 'en', type: 'toggle', label: 'Show the energy of each peak', value: true },
+      { more: true, id: 'cfg', type: 'toggle', label: 'Show the electron configuration', value: false },
       { id: 'guess', type: 'select', label: 'My answer', value: '0', options: EL.map(function (e, i) { return { value: String(i), label: (i + 1) + '  ' + e[0] + '  ' + e[1] }; }) },
       { id: 'check', type: 'button', label: 'Check my answer', primary: true, onClick: function (sim) { var st = sim.state, g = Number(sim.get('guess')); st.tries++;
         if (g === st.mi) { st.result = 'right'; sim.message('Correct. It is ' + EL[g][1] + ': ' + config(g) + '.'); } else { st.result = 'wrong'; var tot = g + 1, real = st.mi + 1; sim.message('Not yet. ' + EL[g][1] + ' has ' + tot + ' electrons. Add up the peak heights: ' + (st.tries > 1 ? 'this atom has ' + real + ' electrons.' : 'does the total match?')); } } },

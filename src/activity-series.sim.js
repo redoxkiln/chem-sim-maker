@@ -14,15 +14,16 @@
   function reacts(m, i) { return m !== i && M[m].E < M[i].E; }
   SimKit.create({
     title: 'Activity Series and Single Replacement',
-    tagline: 'A more active metal gives its electrons to the ions of a less active one.',
+    tagline: "Dip a metal into a solution of another metal's ions. Does it react?",
+    tryFirst: [{ label: 'Zinc into copper ions', set: { metal: 'Zn', ion: 'Cu' }, press: 'Dip the metal in' }, { label: 'Copper into zinc ions', set: { metal: 'Cu', ion: 'Zn' }, press: 'Dip the metal in' }],
     dt: 1 / 60, transport: false, clock: false, autoplay: true,
     controls: [
       { id: 'metal', type: 'select', label: 'Metal strip', value: 'Zn', options: METALS.map(function (k) { return { value: k, label: k }; }) },
       { id: 'ion', type: 'select', label: 'Solution', value: 'Cu', options: IONS.map(function (k) { return { value: k, label: k === 'H' ? 'HCl (hydrochloric acid, H⁺ ions)' : k + '(NO₃)' + (M[k].z > 1 ? '₀₁₂₃'.charAt(M[k].z) : '') + '   (' + ion(k) + ' ions)' }; }) },
       { type: 'button', label: 'Dip the metal in', primary: true, onClick: function (sim) { var st = sim.state; st.dip = true; st.t = 0; st.grid[sim.get('metal') + '|' + sim.get('ion')] = reacts(sim.get('metal'), sim.get('ion')) ? 1 : -1; } },
-      { type: 'button', label: 'Test every combination', onClick: function (sim) { METALS.forEach(function (m) { IONS.forEach(function (i) { if (m !== i) sim.state.grid[m + '|' + i] = reacts(m, i) ? 1 : -1; }); }); } },
+      { more: true, type: 'button', label: 'Test every combination', onClick: function (sim) { METALS.forEach(function (m) { IONS.forEach(function (i) { if (m !== i) sim.state.grid[m + '|' + i] = reacts(m, i) ? 1 : -1; }); }); } },
       { id: 'eq', type: 'toggle', label: 'Show the equation and who lost electrons', value: true },
-      { id: 'series', type: 'toggle', label: 'Show the activity series', value: false, hint: 'Leave off and work it out from your grid first.' }
+      { more: true, id: 'series', type: 'toggle', label: 'Show the activity series', value: false, hint: 'Leave off and work it out from your grid first.' }
     ],
     about: {
       model: [

@@ -16,17 +16,18 @@
 
   SimKit.create({
     title: 'Heating Curves and Phase Changes',
-    tagline: 'Energy goes in at a steady rate, but the temperature does not rise steadily. Find out where the energy goes.',
+    tagline: 'Energy goes in steadily. Why does the temperature stall?',
+    tryFirst: [{ label: 'Start heating', play: true }],
     autoplay: false, resetKeepsControls: true,
     clock: function (sim) { return 'Heater time: ' + Math.round(sim.state.time || 0) + ' s'; },
     controls: [
       { id: 'sub', type: 'select', label: 'Substance', value: 'water', options: [{ value: 'water', label: 'Water' }, { value: 'ethanol', label: 'Ethanol' }, { value: 'benzene', label: 'Benzene' }] },
       { id: 'dir', type: 'select', label: 'Direction', value: 'heat', options: [{ value: 'heat', label: 'Heat a cold solid' }, { value: 'cool', label: 'Cool a hot gas' }] },
-      { id: 'm', type: 'slider', label: 'Mass of sample', min: 10, max: 200, step: 10, value: 100, unit: 'g' },
-      { id: 'P', type: 'slider', label: 'Heating or cooling rate', min: 100, max: 1000, step: 50, value: 500, unit: 'J/s' },
+      { more: true, id: 'm', type: 'slider', label: 'Mass of sample', min: 10, max: 200, step: 10, value: 100, unit: 'g' },
+      { more: true, id: 'P', type: 'slider', label: 'Heating or cooling rate', min: 100, max: 1000, step: 50, value: 500, unit: 'J/s' },
       { id: 'lab', type: 'toggle', label: 'Label the stages on the graph', value: true },
-      { id: 'work', type: 'toggle', label: 'Show the energy for each stage', value: true },
-      { id: 'pe', type: 'toggle', label: 'Show kinetic and potential energy', value: false }
+      { more: true, id: 'work', type: 'toggle', label: 'Show the energy for each stage', value: false },
+      { more: true, id: 'pe', type: 'toggle', label: 'Show kinetic and potential energy', value: false }
     ],
     readouts: [{ id: 'T', label: 'Temperature', unit: '°C', fixed: 1 }, { id: 'q', label: 'Energy added', unit: 'kJ', fixed: 1 }],
     table: { title: 'Data', columns: [{ id: 't', label: 'Time (s)' }, { id: 'q', label: 'Energy (kJ)' }, { id: 'T', label: 'Temp (°C)' }, { id: 'p', label: 'Phase' }], emptyText: 'Press Record data point at any moment.',

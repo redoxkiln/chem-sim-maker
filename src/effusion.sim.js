@@ -20,13 +20,15 @@
 
   SimKit.create({
     title: 'Effusion and Graham’s Law',
-    tagline: 'Two gases share a container with a small hole. Which gas escapes faster, and by how much?',
+    tagline: 'Two gases leak through a tiny hole. Which escapes faster?',
+    tryFirst: [{ label: 'Open the hole', play: true }, { label: 'Helium vs methane', set: { a: 'He', b: 'CH4' }, play: true }],
+    autoplay: false,
     dt: 1 / 240, stepSize: 24, resetKeepsControls: true,
     controls: [
       { id: 'a', type: 'select', label: 'Gas A (blue)', value: 'He', options: opts },
       { id: 'b', type: 'select', label: 'Gas B (orange)', value: 'CH4', options: opts },
       { id: 'T', type: 'slider', label: 'Temperature', min: 100, max: 600, step: 10, value: 300, unit: 'K' },
-      { id: 'hole', type: 'slider', label: 'Size of the hole', min: 20, max: 120, step: 10, value: 60, format: function (v) { return (v / 10).toFixed(0) + ' units'; },
+      { more: true, id: 'hole', type: 'slider', label: 'Size of the hole', min: 20, max: 120, step: 10, value: 60, format: function (v) { return (v / 10).toFixed(0) + ' units'; },
         hint: 'Each run starts with 400 particles of each gas. Changing a setting starts a new run.' }
     ],
     readouts: [

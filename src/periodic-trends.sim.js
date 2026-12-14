@@ -54,14 +54,15 @@
 
   SimKit.create({
     title: 'Periodic Trends Explorer',
-    tagline: 'See how atomic size, ionization energy and electronegativity change across the periodic table, using real data.',
+    tagline: 'How size, ionization energy and electronegativity change across the table.',
+    tryFirst: [{ label: 'Highlight period 3', set: { hl: 'p3' } }, { label: 'Highlight group 1', set: { hl: 'g1' } }],
     clock: false, transport: false,
     controls: [
       { id: 'prop', type: 'select', label: 'Property shown on the table', value: 'rad', options: [{ value: 'rad', label: 'Atomic radius' }, { value: 'ie', label: 'First ionization energy' }, { value: 'en', label: 'Electronegativity' }] },
       { id: 'Z', type: 'slider', label: 'Element', min: 1, max: 54, step: 1, value: 11, format: function (v) { return v + '  ' + NAME[v - 1]; }, hint: 'You can also click an element on the table.' },
       { id: 'hl', type: 'select', label: 'Highlight', value: 'none', options: [{ value: 'none', label: 'Nothing' }, { value: 'g1', label: 'Group 1' }, { value: 'g2', label: 'Group 2' }, { value: 'g13', label: 'Group 13' }, { value: 'g14', label: 'Group 14' },
         { value: 'g15', label: 'Group 15' }, { value: 'g16', label: 'Group 16' }, { value: 'g17', label: 'Group 17' }, { value: 'g18', label: 'Group 18' }, { value: 'p2', label: 'Period 2' }, { value: 'p3', label: 'Period 3' }, { value: 'p4', label: 'Period 4' }, { value: 'p5', label: 'Period 5' }] },
-      { id: 'log', type: 'toggle', label: 'Stretch the scale for successive ionization energies', value: true, hint: 'On: each step up the scale is ten times bigger, so small and large values both show.' }
+      { more: true, id: 'log', type: 'toggle', label: 'Stretch the scale for successive ionization energies', value: true, hint: 'On: each step up the scale is ten times bigger, so small and large values both show.' }
     ],
     readoutsTitle: 'Selected element',
     readouts: [

@@ -24,14 +24,15 @@
 
   SimKit.create({
     title: 'Limiting Reactant and BCA Tables',
-    tagline: 'The reactant that runs out first decides how much product you can make.',
+    tagline: 'The reactant that runs out first decides how much you can make.',
+    tryFirst: [{ label: '3 mol H₂ + 3 mol O₂', set: { rxn: '0', a1: 3, a2: 3 } }],
     transport: false, clock: false, autoplay: true,
     controls: [
       { id: 'rxn', type: 'select', label: 'Reaction', value: '0', options: RX.map(function (r, i) { return { value: String(i), label: eq(r) }; }) },
-      { id: 'unit', type: 'select', label: 'Amounts given in', value: 'mol', options: [{ value: 'mol', label: 'moles' }, { value: 'g', label: 'grams' }] },
+      { more: true, id: 'unit', type: 'select', label: 'Amounts given in', value: 'mol', options: [{ value: 'mol', label: 'moles' }, { value: 'g', label: 'grams' }] },
       { id: 'a1', type: 'slider', label: 'A', min: 0, max: 10, step: 0.25, value: 3 }, { id: 'a2', type: 'slider', label: 'B', min: 0, max: 10, step: 0.25, value: 2 },
-      { id: 'pct', type: 'slider', label: 'Percent yield actually obtained', min: 40, max: 100, step: 1, value: 100, unit: '%' },
-      { id: 'show', type: 'toggle', label: 'Show the Change and After rows and the answer', value: true, hint: 'Turn off to fill in the table yourself first.' }
+      { more: true, id: 'pct', type: 'slider', label: 'Percent yield actually obtained', min: 40, max: 100, step: 1, value: 100, unit: '%' },
+      { id: 'show', type: 'toggle', label: 'Show the Change and After rows and the answer', value: false, hint: 'Fill in the table yourself first, then turn on to check.' }
     ],
     table: { title: 'Trials', columns: [{ id: 'rx', label: 'Reaction' }, { id: 'a', label: 'Reactant 1' }, { id: 'b', label: 'Reactant 2' }, { id: 'lim', label: 'Limiting' }, { id: 'y', label: 'Theoretical yield' }],
       record: function (sim) { var c = calc(sim), r = c.r, u = c.g ? ' g ' : ' mol '; return { rx: eq(r), a: c.a[0] + u + r.sp[0], b: c.a[1] + u + r.sp[1], lim: sim.get('show') ? (c.lim < 0 ? 'neither' : r.sp[c.lim]) : '?', y: sim.get('show') ? f(c.A[2] * r.M[2]) + ' g ' + r.sp[2] : '?' }; } },
@@ -53,7 +54,7 @@
         'Find amounts where neither reactant is left over. What is true about their mole ratio?',
         'Switch to grams. Start with 10 g of H₂ and 10 g of O₂. Which is limiting, and by how much?',
         'Double only the excess reactant. What happens to the yield?',
-        'Turn off the answer, fill in the BCA table on paper, then check.'
+        'Keep the answer off, fill in the BCA table on paper, then check.'
       ]
     },
     init: function (sim) { units(sim); },

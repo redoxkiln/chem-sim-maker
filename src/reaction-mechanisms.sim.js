@@ -30,7 +30,8 @@
 
   SimKit.create({
     title: 'Reaction Mechanisms',
-    tagline: 'Most reactions happen in a series of simple steps. The slowest step sets the pace for the whole reaction.',
+    tagline: 'Reactions happen in steps. The slowest step sets the pace.',
+    tryFirst: 'Switch on one idea at a time, starting at the top.',
     transport: false, clock: false, resetKeepsControls: true,
     controls: [
       { id: 'mech', type: 'select', label: 'Reaction', value: '0', options: MECH.map(function (m, i) { return { value: String(i), label: m.name }; }) },
@@ -38,7 +39,7 @@
       { id: 'sum', type: 'toggle', label: 'Add the steps: overall equation', value: false },
       { id: 'mark', type: 'toggle', label: 'Mark intermediates and catalysts', value: false },
       { id: 'law', type: 'toggle', label: 'Slow step and rate law', value: false },
-      { id: 'prof', type: 'toggle', label: 'Energy profile', value: true },
+      { id: 'prof', type: 'toggle', label: 'Energy profile', value: false },
       { type: 'heading', label: 'Test the rate law' },
       { id: 'a', type: 'slider', label: 'Multiply the first concentration by', min: 1, max: 4, step: 1, value: 1, digits: 0 },
       { id: 'b', type: 'slider', label: 'Multiply the second concentration by', min: 1, max: 4, step: 1, value: 1, digits: 0 }

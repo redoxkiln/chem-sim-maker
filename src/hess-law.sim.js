@@ -41,12 +41,13 @@
 
   SimKit.create({
     title: 'Enthalpy Diagrams and Hess’s Law',
-    tagline: 'Enthalpy is a state function: only the start and the end matter, not the path. Use that two ways.',
+    tagline: 'Only the start and the end matter, not the path.',
+    tryFirst: 'Pick a reaction and compare where the reactants and products sit.',
     transport: false, clock: false, autoplay: true,
     controls: [
       { id: 'mode', type: 'select', label: 'Tool', value: 'form', options: [{ value: 'form', label: 'Heats of formation and the enthalpy diagram' }, { value: 'hess', label: 'Hess’s law: add up the steps' }] },
       { id: 'rxn', type: 'select', label: 'Reaction', value: '0', options: RX.map(function (r, i) { return { value: String(i), label: r.n }; }) },
-      { id: 'steps', type: 'toggle', label: 'Show the sums and the answer', value: true, hint: 'Turn off to practice with the table of values.' },
+      { id: 'steps', type: 'toggle', label: 'Show the sums and the answer', value: false, hint: 'Work it out with the table of values first, then turn on to check.' },
       { id: 'prob', type: 'select', label: 'Target reaction', value: '0', options: HESS.map(function (r, i) { return { value: String(i), label: r.n }; }) },
       { id: 'm1', type: 'select', label: 'Step 1', value: '0', options: MULT }, { id: 'm2', type: 'select', label: 'Step 2', value: '0', options: MULT }, { id: 'm3', type: 'select', label: 'Step 3', value: '0', options: MULT }
     ],

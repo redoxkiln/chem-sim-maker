@@ -26,15 +26,16 @@
 
   SimKit.create({
     title: 'Galvanic Cells',
-    tagline: 'Two metals, two solutions, a wire and a salt bridge. Electrons flow from the metal that is oxidized more easily.',
+    tagline: 'Two metals and a wire. Which way do the electrons flow?',
+    tryFirst: [{ label: 'Magnesium and silver', set: { left: 'Mg', right: 'Ag' } }, { label: 'Copper left, zinc right', set: { left: 'Cu', right: 'Zn' } }],
     dt: 1 / 60, transport: false, clock: false, autoplay: true,
     controls: [
       { id: 'level', type: 'select', label: 'Level', value: 'basic', options: [{ value: 'basic', label: 'First-year: standard cells (1.0 M)' }, { value: 'adv', label: 'Advanced: concentrations, Nernst, ΔG and K' }] },
       { id: 'left', type: 'select', label: 'Left electrode', value: 'Zn', options: KEYS.map(function (k) { return { value: k, label: k + ' in ' + ion(k) + '   E° = ' + v2(M[k].E) + ' V' }; }) },
-      { id: 'cl', type: 'select', label: 'Left ion concentration', value: '1', options: CONC.map(function (c, i) { return { value: String(i), label: c + ' M' }; }) },
+      { more: true, id: 'cl', type: 'select', label: 'Left ion concentration', value: '1', options: CONC.map(function (c, i) { return { value: String(i), label: c + ' M' }; }) },
       { id: 'right', type: 'select', label: 'Right electrode', value: 'Cu', options: KEYS.map(function (k) { return { value: k, label: k + ' in ' + ion(k) + '   E° = ' + v2(M[k].E) + ' V' }; }) },
-      { id: 'cr', type: 'select', label: 'Right ion concentration', value: '1', options: CONC.map(function (c, i) { return { value: String(i), label: c + ' M' }; }) },
-      { id: 'labels', type: 'toggle', label: 'Show labels and the worked answer', value: true, hint: 'Turn off, predict the anode, cathode, electron direction and voltage, then check.' }
+      { more: true, id: 'cr', type: 'select', label: 'Right ion concentration', value: '1', options: CONC.map(function (c, i) { return { value: String(i), label: c + ' M' }; }) },
+      { id: 'labels', type: 'toggle', label: 'Show labels and the worked answer', value: false, hint: 'Predict the anode, cathode, electron direction and voltage first, then turn on to check.' }
     ],
     readouts: [{ id: 'E', label: 'Voltmeter', unit: 'V', fixed: 2 }],
     table: { title: 'Cells tried', columns: [{ id: 'an', label: 'Anode' }, { id: 'ca', label: 'Cathode' }, { id: 'E0', label: 'E°cell', unit: 'V', fixed: 2 }, { id: 'E', label: 'Ecell', unit: 'V', fixed: 3 }],

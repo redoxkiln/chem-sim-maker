@@ -452,7 +452,7 @@
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     var fs = Math.max(11, Math.round(parseFloat(getComputedStyle(document.body).fontSize) * 0.78));
-    ctx.font = fs + 'px ' + getComputedStyle(document.body).fontFamily;
+    ctx.font = fs + 'px ' + (SimKit._font || getComputedStyle(document.body).fontFamily);
     var r = this.range(), tx = SimKit.niceTicks(r.x0, r.x1, Math.max(3, Math.floor(W / 90))), ty = SimKit.niceTicks(r.y0, r.y1, 5), i;
     var wl = 0; for (i = 0; i < ty.ticks.length; i++) wl = Math.max(wl, ctx.measureText(tickLabel(ty.ticks[i], ty.step)).width);
     var L = wl + fs + 16, R = 14, T = 8, B = fs * 2 + 16, pw = W - L - R, ph = H - T - B;
@@ -531,9 +531,14 @@
     },
     text: function (ctx, str, x, y, o) {
       o = o || {};
-      ctx.font = (o.bold ? '600 ' : '') + (o.size || 14) + 'px ' + (SimKit._font || 'sans-serif');
+      var size = o.size || 14, font = function (z) { ctx.font = (o.bold ? '600 ' : '') + z + 'px ' + (SimKit._font || 'sans-serif'); };
+      font(size);
       ctx.fillStyle = o.color || '#16202b'; ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.baseline || 'alphabetic';
-      ctx.fillText(str, x, y);
+      // never let words run off the edge of the picture: shrink a little, then squeeze
+      var W = SimKit._W || 800, al = o.align || 'left', room = al === 'center' ? 2 * Math.min(x, W - x) - 8 : al === 'right' || al === 'end' ? x - 4 : W - x - 4;
+      var wd = ctx.measureText(String(str)).width;
+      if (room > 30 && wd > room && x >= 0 && x <= W) { var z2 = Math.max(size * 0.75, size * room / wd); font(z2); ctx.fillText(str, x, y, room); }
+      else ctx.fillText(str, x, y);
       if (SimKit._cap && ctx === SimKit._capCtx) SimKit._cap.push({ s: String(str), x: x, y: y, a: o.align || 'left' });
     },
     // A container lying on its side with a piston as the right-hand wall, plus a volume ruler along the top.
@@ -578,11 +583,12 @@
   SimKit.create = function (def) {
     var sim = { def: def, t: 0, running: def.autoplay !== false, speed: 1, state: {}, values: {}, _ctl: {}, _ro: {}, _graphs: {}, rows: [] };
     var W = (def.stage && def.stage.width) || 800, H = (def.stage && def.stage.height) || 500;
-    sim.W = W; sim.H = H;
+    sim.W = W; sim.H = H; SimKit._W = W;
     var dt = def.dt || 1 / 120;
     sim.dt = dt;
     document.title = def.title || 'Simulation';
-    SimKit._font = getComputedStyle(document.body).fontFamily;
+    // Words drawn on the picture keep the font the pictures were laid out with (the page itself uses Verdana).
+    SimKit._font = 'system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
 
     var wrap = el('div', 'sk-wrap'); document.body.appendChild(wrap);
     var head = el('header', 'sk-head'); head.appendChild(el('h1', '', def.title || 'Simulation'));
@@ -599,7 +605,7 @@
     bPlay.type = bStep.type = bReset.type = 'button';
     var spLab = el('label', '', 'Speed '), spSel = el('select');
     (def.speeds || [0.25, 0.5, 1, 2, 4]).forEach(function (s) { var o = el('option', '', s + '×'); o.value = s; if (s === 1) o.selected = true; spSel.appendChild(o); });
-    spSel.style.font = 'inherit'; spSel.style.padding = '6px'; spSel.style.borderRadius = '8px'; spSel.style.border = '1px solid #d5dbe2';
+    spSel.className = 'sk-sel';
     spLab.appendChild(spSel);
     var clock = el('span', 'sk-clock', '');
     bar.appendChild(bPlay); bar.appendChild(bStep); bar.appendChild(bReset); bar.appendChild(spLab); bar.appendChild(clock);
@@ -608,21 +614,62 @@
     if (def.copyButton !== false) bar.appendChild(bCopyCalc);
     if (def.transport === false) { bPlay.className += ' sk-hide'; bStep.className += ' sk-hide'; spLab.className += ' sk-hide'; }
     sim.canvas = canvas;
+    // "What changed": one plain sentence under the stage after each control change (def.said === false turns it off)
+    var saidEl = el('div', 'sk-said'); saidEl.setAttribute('role', 'status'); saidEl.setAttribute('aria-live', 'polite');
+    if (def.said !== false) stageCard.appendChild(saidEl);
+    // "Try this first": def.tryFirst = [{label, run(sim)}] one-tap starters (1 to 3), or a string; otherwise the first "Things to try" item
+    var tryRow = el('div', 'sk-try');
+    (function () {
+      var tf = def.tryFirst, first = def.about && def.about.tryThis && def.about.tryThis[0];
+      if (tf === false) return;
+      tryRow.appendChild(el('b', '', 'Try this first'));
+      if (tf && typeof tf === 'object' && tf.length) {
+        tf.slice(0, 3).forEach(function (t) {
+          var b = el('button', 'sk-btn', t.label); b.type = 'button';
+          b.addEventListener('click', function () {
+            var ro = roSnap(), heads = [];
+            if (t.set) Object.keys(t.set).forEach(function (k) { var h = sim.change(k, t.set[k], true); if (h) heads.push(h); });
+            if (t.press) { var P = sim._ctl[t.press], B = P && P.input ? P.input : btnByLabel[t.press] || btnByLabel[Object.keys(btnByLabel).filter(function (L) { return L.indexOf(t.press) === 0; })[0]]; if (B) B.click(); }
+            if (t.run) t.run(sim);
+            if (t.play) sim.play();
+            sim._redraw = true; sim._saidPending = { head: heads.join(' '), text: t.said || '', ro: ro, now: true };
+          });
+          tryRow.appendChild(b);
+        });
+      } else if (typeof tf === 'string' || first) tryRow.appendChild(el('span', '', typeof tf === 'string' ? tf : first));
+      else return;
+      stageCard.appendChild(tryRow);
+    })();
+    var turn = el('div', 'sk-turn', 'Tip: turn your phone sideways for a bigger picture.'); stageCard.appendChild(turn);
 
     // controls
     var ctlCard = el('div', 'sk-card'); ctlCard.appendChild(el('h2', '', 'Controls')); right.appendChild(ctlCard);
-    var btnRow = null;
+    var btnRow = null, btnRowIn = null, btnByLabel = {};
+    // Controls marked  more: true  go in one "More options (n)" fold at the bottom of the card.
+    var moreBox = null, moreSum = null, moreBody = null;
+    if ((def.controls || []).some(function (c) { return c.more; })) {
+      moreBox = el('details', 'sk-more'); moreSum = el('summary', '', 'More options'); moreBox.appendChild(moreSum);
+      moreBody = el('div'); moreBox.appendChild(moreBody);
+    }
+    function moreCount() {
+      if (!moreBox) return; var n = 0;
+      (def.controls || []).forEach(function (c) { if (!c.more || c.type === 'heading') return; var C = c.id && sim._ctl[c.id]; if (C && C.box.classList.contains('sk-hide')) return; n++; });
+      var t = 'More options (' + n + ')'; if (moreSum.textContent !== t) moreSum.textContent = t;
+      moreBox.classList.toggle('sk-hide', n === 0);
+    }
     function fmtCtl(c, v) { return c.format ? c.format(v, sim) : (v + (c.unit ? ' ' + c.unit : '')); }
     (def.controls || []).forEach(function (c) {
       var box = el('div', 'sk-ctl'), id = 'sk-' + (c.id || Math.random().toString(36).slice(2));
-      if (c.type !== 'button') btnRow = null;
+      var holder = c.more ? moreBody : ctlCard;
+      if (c.type !== 'button' || btnRowIn !== holder) btnRow = null;
       if (c.type === 'slider') {
         var lab = el('label'); lab.htmlFor = id; lab.appendChild(el('span', '', c.label));
         var out = el('output'); lab.appendChild(out); box.appendChild(lab);
         var inp = el('input'); inp.type = 'range'; inp.id = id; inp.min = c.min; inp.max = c.max; inp.step = c.step || 1; inp.value = c.value;
         box.appendChild(inp);
         var upd = function (fire) { var v = Number(inp.value); sim.values[c.id] = v; out.textContent = fmtCtl(c, v); inp.setAttribute('aria-valuetext', out.textContent); if (fire) changed(c.id, v); };
-        inp.addEventListener('input', function () { upd(true); });
+        inp.addEventListener('input', function () { beginChange(c.id); upd(true); });
+        inp.addEventListener('change', function () { endChange(c.id); });
         sim._ctl[c.id] = { def: c, box: box, set: function (v) { inp.value = v; upd(false); }, input: inp, refresh: function () { upd(false); } };
         sim.values[c.id] = Number(c.value); out.textContent = fmtCtl(c, Number(c.value));
       } else if (c.type === 'select') {
@@ -630,21 +677,21 @@
         var sel = el('select'); sel.id = id;
         c.options.forEach(function (o) { var op = el('option', '', o.label); op.value = o.value; sel.appendChild(op); });
         sel.value = c.value; box.appendChild(sel);
-        sel.addEventListener('change', function () { sim.values[c.id] = sel.value; changed(c.id, sel.value); });
+        sel.addEventListener('change', function () { beginChange(c.id); sim.values[c.id] = sel.value; changed(c.id, sel.value); endChange(c.id); });
         sim._ctl[c.id] = { def: c, box: box, set: function (v) { sel.value = v; sim.values[c.id] = sel.value; }, input: sel, refresh: function () {} };
         sim.values[c.id] = c.value;
       } else if (c.type === 'toggle') {
         box.className += ' sk-check';
         var lab3 = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.id = id; cb.checked = !!c.value; lab3.htmlFor = id;
         lab3.appendChild(cb); lab3.appendChild(el('span', '', ' ' + c.label)); box.appendChild(lab3);
-        cb.addEventListener('change', function () { sim.values[c.id] = cb.checked; changed(c.id, cb.checked); });
+        cb.addEventListener('change', function () { beginChange(c.id); sim.values[c.id] = cb.checked; changed(c.id, cb.checked); endChange(c.id); });
         sim._ctl[c.id] = { def: c, box: box, set: function (v) { cb.checked = !!v; sim.values[c.id] = !!v; }, input: cb, refresh: function () {} };
         sim.values[c.id] = !!c.value;
       } else if (c.type === 'button') {
-        if (!btnRow) { btnRow = el('div', 'sk-ctl sk-btnrow'); ctlCard.appendChild(btnRow); }
+        if (!btnRow) { btnRow = el('div', 'sk-ctl sk-btnrow'); holder.appendChild(btnRow); btnRowIn = holder; }
         var b = el('button', 'sk-btn' + (c.primary ? ' sk-primary' : ''), c.label); b.type = 'button';
-        b.addEventListener('click', function () { if (c.onClick) c.onClick(sim); sim._redraw = true; });
-        btnRow.appendChild(b);
+        b.addEventListener('click', function () { var ro = roSnap(); if (c.onClick) c.onClick(sim); sim._redraw = true; sim._saidPending = { text: c.said ? c.said(sim) : '', ro: ro, now: true, btn: c.label }; });
+        btnRow.appendChild(b); btnByLabel[c.label] = b;
         if (c.id) sim._ctl[c.id] = { def: c, box: b, set: function () {}, input: b, refresh: function () {} };
         return;
       } else if (c.type === 'heading') {
@@ -652,9 +699,82 @@
         if (c.id) sim._ctl[c.id] = { def: c, box: box, set: function () {}, refresh: function () {} };
       }
       if (c.hint) box.appendChild(el('div', 'sk-hint', c.hint));
-      ctlCard.appendChild(box);
+      holder.appendChild(box);
     });
+    if (moreBox) ctlCard.appendChild(moreBox);
     function changed(id, v) { if (def.onControl) def.onControl(sim, id, v); sim._redraw = true; }
+
+    /* ---- "what changed" sentence ---- */
+    var base = {};
+    function roSnap() { var o = { _msg: sim._msgText || '', _rows: sim.rows.length, _st: (sim._stageText || []).map(function (t) { return t.s; }) }; for (var k in sim._ro) { var r = sim._ro[k]; if (!r.box.classList.contains('sk-hide')) o[k] = r.num.textContent; } return o; }
+    function ctlLabel(c) { var C = c.id && sim._ctl[c.id], s = C && C.box.querySelector && C.box.querySelector('label span'); return s && s.textContent.trim() ? s.textContent.trim() : c.label; }
+    function ctlWords(c, v) {
+      if (c.type === 'select') { var o = (c.options || []).filter(function (x) { return String(x.value) === String(v); })[0]; return o ? o.label : String(v); }
+      if (c.type === 'toggle') return v ? 'on' : 'off';
+      return fmtCtl(c, v);
+    }
+    function beginChange(id) { if (!base[id]) base[id] = { v: sim.values[id], ro: roSnap() }; }
+    function endChange(id) {
+      var b = base[id]; if (!b) return; delete base[id];
+      var c = sim._ctl[id] && sim._ctl[id].def; if (!c) return;
+      var oldW = ctlWords(c, b.v), newW = ctlWords(c, sim.values[id]);
+      var head = c.type === 'toggle' ? ctlLabel(c) + ': ' + newW + '.' : (oldW === newW ? '' : ctlLabel(c) + ': ' + oldW + ' → ' + newW + '.');
+      sim._saidPending = { head: head, text: c.said ? c.said(sim, sim.values[id], b.v) : '', ro: b.ro, now: true, skip: ctlLabel(c) };
+    }
+    function num(t) {
+      if (typeof t !== 'string') return NaN;
+      var sup = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5, '⁶': 6, '⁷': 7, '⁸': 8, '⁹': 9 };
+      var m = t.replace(/−/g, '-').replace(/,/g, '').match(/^\s*(-?[0-9]*\.?[0-9]+)\s*(?:×\s*10([⁻-]?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+))?\s*$/);
+      if (!m) return NaN; var v = Number(m[1]);
+      if (m[3]) { var e = 0; m[3].split('').forEach(function (d) { e = e * 10 + sup[d]; }); v *= Math.pow(10, m[2] ? -e : e); }
+      return v;
+    }
+    function composeSaid(p) {
+      var parts = []; if (p.head) parts.push(p.head); if (p.text) parts.push(p.text);
+      // a new note from the sim comes first after the control sentence
+      var newMsg = sim._msgText && sim._msgText !== p.ro._msg; if (newMsg && !p.text) parts.push(sim._msgText);
+      // Readouts that changed, worded plainly. Skipped while a process is running (the numbers move on their own then).
+      var live = sim.running && def.transport !== false;
+      if (live && !p.later && !p.text && def.saidReadouts !== false) sim._saidLater = { at: Date.now() + 2000, p: { head: p.head, text: '', ro: p.ro, later: true } };
+      if (!p.text && !newMsg && (!live || p.later) && def.saidReadouts !== false) {
+        var now = roSnap(), said = 0, more = 0;
+        (def.readouts || []).forEach(function (rd) {
+          var k = rd.id, a = p.ro[k], z = now[k]; if (a === undefined || z === undefined || a === z || z === '—') return;
+          // while a process runs, only report clear changes (numbers wobble a little on their own)
+          if (p.later) { var xa = num(a), xz = num(z); if (!(isFinite(xa) && isFinite(xz)) || Math.abs(xz - xa) <= 0.08 * Math.max(Math.abs(xa), Math.abs(xz))) return; }
+          if (said >= 2) { more++; return; }
+          var r = sim._ro[k], u = r.unit.textContent ? ' ' + r.unit.textContent : '', x = num(a), y = num(z), lab = r.label.textContent;
+          if (p.skip && lab.trim().toLowerCase() === p.skip.toLowerCase()) return;   // same thing as the control just moved
+          if (a === '—' || a === '') parts.push(lab + ': ' + z + u + '.');
+          else if (isFinite(x) && isFinite(y)) parts.push(lab + (y > x ? ' went up: ' : y < x ? ' went down: ' : ': ') + a + ' → ' + z + u + '.');
+          else parts.push(lab + ': ' + a + ' → ' + z + u + '.');
+          said++;
+        });
+      }
+      if (sim.rows.length > p.ro._rows) parts.push('Added row ' + sim.rows.length + ' to the data table.');
+      // still nothing but the control sentence: quote the new words that appeared on the picture
+      if (parts.length <= (p.head ? 1 : 0) && p.ro._st && !p.later) {
+        var old = {}; p.ro._st.forEach(function (x) { old[x] = 1; });
+        var fresh = (sim._stageText || []).map(function (t) { return t.s.trim(); }).filter(function (x) { return !old[x] && x.length >= 12 && /[a-z].* /i.test(x); });
+        var said2 = fresh.slice(0, 2).join(' '); if (said2.length > 170) said2 = said2.slice(0, 168) + '…';
+        if (said2) parts.push(said2);
+      }
+      var t = parts.join(' ');
+      if (t) { saidEl.textContent = t; saidAt = Date.now(); }
+    }
+    var saidAt = 0;
+    sim.said = function (text) { saidEl.textContent = text || ''; };
+    // Set a control as if the student moved it (runs onControl). Used by the Try-this-first starters.
+    sim.change = function (id, v, quiet) {
+      var C = sim._ctl[id]; if (!C) return '';
+      var c = C.def, old = sim.values[id]; C.set(v);
+      if (c.type === 'select') sim.values[id] = C.input.value; else if (c.type === 'toggle') sim.values[id] = !!v; else sim.values[id] = Number(C.input.value);
+      changed(id, sim.values[id]);
+      var oldW = ctlWords(c, old), newW = ctlWords(c, sim.values[id]);
+      var head = oldW === newW ? '' : (c.type === 'toggle' ? ctlLabel(c) + ': ' + newW + '.' : ctlLabel(c) + ': ' + oldW + ' → ' + newW + '.');
+      if (!quiet) sim._saidPending = { head: head, text: '', ro: roSnap(), now: true };
+      return head;
+    };
 
     // readouts
     var msg = null;
@@ -681,7 +801,7 @@
     if (def.table) {
       var tCard = el('div', 'sk-card'); tCard.appendChild(el('h2', '', def.table.title || 'Data table'));
       var tools = el('div', 'sk-btnrow'); tools.style.marginBottom = '8px';
-      var bRec = el('button', 'sk-btn sk-primary', def.table.recordLabel || 'Record data point'), bCopy = el('button', 'sk-btn', 'Copy'), bCsv = el('button', 'sk-btn', 'Save as file'), bClr = el('button', 'sk-btn', 'Clear');
+      var bRec = el('button', 'sk-btn', def.table.recordLabel || 'Record data point'), bCopy = el('button', 'sk-btn', 'Copy'), bCsv = el('button', 'sk-btn', 'Save as file'), bClr = el('button', 'sk-btn', 'Clear');
       [bRec, bCopy, bCsv, bClr].forEach(function (b) { b.type = 'button'; tools.appendChild(b); });
       if (!def.table.record) bRec.className += ' sk-hide';
       tCard.appendChild(tools);
@@ -691,7 +811,7 @@
       thead.appendChild(hr); table.appendChild(thead); tbody = el('tbody'); table.appendChild(tbody); tw.appendChild(table);
       tableEmpty = el('div', 'sk-empty', def.table.emptyText || 'No data yet. Press “Record data point”.'); tw.appendChild(tableEmpty);
       tCard.appendChild(tw); sim._tableCard = tCard;
-      bRec.addEventListener('click', function () { if (!def.table.record) return; var row = def.table.record(sim); if (row) { sim.addRow(row); sim._trial++; sim._logStart = SimKit._session.log.length; } });
+      bRec.addEventListener('click', function () { if (!def.table.record) return; sim._saidPending = { text: '', ro: roSnap(), now: true }; var row = def.table.record(sim); if (row) { sim.addRow(row); sim._trial++; sim._logStart = SimKit._session.log.length; } });
       bClr.addEventListener('click', function () { sim.clearRows(); });
       var toText = function (sep) {
         var lines = [def.table.columns.map(function (c) { return c.label + (c.unit ? ' (' + c.unit + ')' : ''); }).join(sep)];
@@ -804,7 +924,11 @@
     };
     sim.readoutLabel = function (id, label, unit) { var r = sim._ro[id]; if (!r) return; if (label !== undefined) r.label.textContent = label; if (unit !== undefined) r.unit.textContent = unit; };
     sim.showReadout = function (id, on) { var r = sim._ro[id]; if (r) r.box.classList.toggle('sk-hide', !on); };
-    sim.message = function (text) { if (msg && msg.textContent !== (text || '')) msg.textContent = text || ''; };
+    sim.message = function (text) {
+      text = text || ''; if (msg && msg.textContent !== text) msg.textContent = text;
+      // notes also appear in the "what changed" line under the picture, where a student on a phone can see them
+      if (text !== (sim._msgText || '')) { sim._msgText = text; if (text && !sim._saidPending) { saidEl.textContent = text; saidAt = Date.now(); } }
+    };
     sim.graph = function (id) { return sim._graphs[id]; };
     sim.addRow = function (row) {
       sim.rows.push(row); if (!tbody) return;
@@ -815,8 +939,15 @@
     };
     function tw_scroll(tr) { var p = tr.parentNode.parentNode.parentNode; p.scrollTop = p.scrollHeight; }
     sim.clearRows = function () { sim.rows.length = 0; if (tbody) { tbody.textContent = ''; tableEmpty.classList.remove('sk-hide'); } if (def.table && def.table.onChange) def.table.onChange(sim); };
-    sim.pause = function () { sim.running = false; bPlay.textContent = 'Play'; };
-    sim.play = function () { sim.running = true; bPlay.textContent = 'Pause'; };
+    function transportLook() {
+      bPlay.textContent = sim.running ? 'Pause' : 'Play';
+      // Play is the one filled button while paused, unless the sim has its own filled start button
+      var own = ctlCard.querySelector('.sk-btn.sk-primary:not(.sk-hide)');
+      bPlay.classList.toggle('sk-primary', !sim.running && !own);
+      if (def.transport !== false) bStep.classList.toggle('sk-hide', sim.running);   // Step shows only while paused
+    }
+    sim.pause = function () { sim.running = false; transportLook(); };
+    sim.play = function () { sim.running = true; transportLook(); };
     sim.reset = function (keepControls) {
       if (!keepControls) (def.controls || []).forEach(function (c) { if (c.id && c.value !== undefined) sim.set(c.id, c.value); });
       sim.t = 0; sim.state = {}; sim.message('');
@@ -825,19 +956,45 @@
       sim._redraw = true;
     };
 
-    bPlay.addEventListener('click', function () { if (sim.running) sim.pause(); else sim.play(); });
-    bStep.addEventListener('click', function () { sim.pause(); advance(def.stepSize || 10); sim._redraw = true; });
-    bReset.addEventListener('click', function () { sim.newTrial(); sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); });
+    bPlay.addEventListener('click', function () { if (sim.running) { sim.pause(); saidEl.textContent = 'Paused' + (clock.textContent ? ' at ' + clock.textContent.replace(/^Time /, '') : '') + '. Step moves on a little at a time.'; } else { sim.play(); saidEl.textContent = 'Running.'; } saidAt = Date.now(); });
+    bStep.addEventListener('click', function () { sim.pause(); advance(def.stepSize || 10); sim._redraw = true; sim._afterStep = true; });
+    bReset.addEventListener('click', function () { sim.newTrial(); sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); else if (def.transport !== false) sim.pause(); saidEl.textContent = 'Reset: back to the start.'; });
     spSel.addEventListener('change', function () { sim.speed = Number(spSel.value); });
 
     // pointer input on the stage, in stage units
     function stagePoint(e) { var r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
     if (def.onPointer) {
       var down = false;
-      canvas.addEventListener('pointerdown', function (e) { down = true; canvas.setPointerCapture(e.pointerId); def.onPointer(sim, 'down', stagePoint(e)); sim._redraw = true; });
+      canvas.addEventListener('pointerdown', function (e) { down = true; sim._downSnap = roSnap(); canvas.setPointerCapture(e.pointerId); def.onPointer(sim, 'down', stagePoint(e)); sim._redraw = true; });
       canvas.addEventListener('pointermove', function (e) { def.onPointer(sim, down ? 'drag' : 'move', stagePoint(e)); if (down) sim._redraw = true; });
-      canvas.addEventListener('pointerup', function (e) { down = false; def.onPointer(sim, 'up', stagePoint(e)); sim._redraw = true; });
+      canvas.addEventListener('pointerup', function (e) { down = false; def.onPointer(sim, 'up', stagePoint(e)); sim._redraw = true; if (sim._downSnap) sim._saidPending = { text: '', ro: sim._downSnap, now: true }; sim._downSnap = null; });
       canvas.addEventListener('pointercancel', function () { down = false; });
+    }
+    // Keyboard for the picture: def.onKey(sim, key) gets Arrow keys, +, -, Enter, Space; return true if it used the key.
+    if (def.onKey) {
+      canvas.tabIndex = 0;
+      canvas.addEventListener('keydown', function (e) { var ro = roSnap(); if (def.onKey(sim, e.key, e)) { e.preventDefault(); sim._redraw = true; sim._saidPending = { text: '', ro: ro, now: true }; } });
+    } else if (def.onPointer) {
+      // Keyboard stand-in for the mouse or finger: arrow keys move a ring on the picture (Shift = bigger steps),
+      // Enter taps at the ring, Space picks up / puts down (then arrows drag). Escape lets go.
+      canvas.tabIndex = 0;
+      canvas.setAttribute('aria-label', canvas.getAttribute('aria-label') + '. Keyboard: arrow keys move a ring, Enter taps, Space picks up and puts down.');
+      var kc = { x: W / 2, y: H / 2, held: false };
+      sim._kbd = kc;
+      canvas.addEventListener('keydown', function (e) {
+        var d = e.shiftKey ? 40 : 10, k = e.key, used = true, ro = roSnap();
+        if (k === 'ArrowLeft') kc.x -= d; else if (k === 'ArrowRight') kc.x += d; else if (k === 'ArrowUp') kc.y -= d; else if (k === 'ArrowDown') kc.y += d;
+        else if (k === 'Enter') { def.onPointer(sim, 'down', { x: kc.x, y: kc.y }); def.onPointer(sim, 'up', { x: kc.x, y: kc.y }); kc.held = false; }
+        else if (k === ' ') { kc.held = !kc.held; def.onPointer(sim, kc.held ? 'down' : 'up', { x: kc.x, y: kc.y }); }
+        else if (k === 'Escape' && kc.held) { kc.held = false; def.onPointer(sim, 'up', { x: kc.x, y: kc.y }); }
+        else used = false;
+        if (!used) return;
+        kc.x = Math.max(0, Math.min(W, kc.x)); kc.y = Math.max(0, Math.min(H, kc.y));
+        if (/Arrow/.test(k)) def.onPointer(sim, kc.held ? 'drag' : 'move', { x: kc.x, y: kc.y });
+        e.preventDefault(); sim._redraw = true; sim._saidPending = { text: '', ro: ro, now: true };
+      });
+      canvas.addEventListener('focus', function () { sim._redraw = true; });
+      canvas.addEventListener('blur', function () { if (kc.held) { kc.held = false; def.onPointer(sim, 'up', { x: kc.x, y: kc.y }); } sim._redraw = true; });
     }
 
     function advance(steps) { for (var i = 0; i < steps; i++) { if (def.step) def.step(sim, dt); sim.t += dt; } }
@@ -852,8 +1009,17 @@
       SimKit._cap = []; SimKit._capCtx = ctx;
       if (def.draw) def.draw(sim, ctx);
       sim._stageText = SimKit._cap; SimKit._cap = null;
+      if (sim._kbd && document.activeElement === canvas) {      // the keyboard ring
+        var kb = sim._kbd; ctx.save(); ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.beginPath(); ctx.arc(kb.x, kb.y, 13, 0, 2 * Math.PI); ctx.stroke();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#16202b'; ctx.setLineDash(kb.held ? [] : [4, 3]); ctx.beginPath(); ctx.arc(kb.x, kb.y, 13, 0, 2 * Math.PI); ctx.stroke(); ctx.restore();
+      }
       if (def.update) def.update(sim);
       for (var g in sim._graphs) if (sim._graphs[g].dirty) sim._graphs[g].draw();
+      if (sim._afterStep) { sim._afterStep = false; saidEl.textContent = 'Stepped forward' + (clock.textContent ? ' to ' + clock.textContent.replace(/^Time /, '') : '') + '.'; saidAt = Date.now(); }
+      if (sim._saidPending) { var sp = sim._saidPending; sim._saidPending = null; sim._saidLater = null; composeSaid(sp); }
+      else if (sim.running && def.transport !== false && !sim._saidLater && saidAt && Date.now() - saidAt > 8000 && saidEl.textContent && saidEl.textContent !== 'Running.') { saidEl.textContent = ''; }
+      else if (sim._saidLater && Date.now() >= sim._saidLater.at) { var sl = sim._saidLater.p; sim._saidLater = null; if (sim.running) composeSaid(sl); }
+      moreCount();
       var cs = def.clock === false ? '' : (def.clock ? def.clock(sim) : 'Time ' + sim.t.toFixed(1) + ' s');
       if (cs !== lastClock) { clock.textContent = cs; lastClock = cs; }
     }
@@ -874,7 +1040,7 @@
     if (def.labLog) { buildLogCard(); renderLogCard(); }
     if (def.init) def.init(sim);
     render();
-    if (!sim.running) bPlay.textContent = 'Play';
+    transportLook();
     root.requestAnimationFrame(frame);
     return sim;
   };

@@ -18,12 +18,13 @@
 
   SimKit.create({
     title: 'Lab: Gravimetric Analysis of a Carbonate',
-    tagline: 'You never weigh the carbonate itself. You trap every carbonate ion in a solid you can weigh, and stoichiometry does the rest.',
+    tagline: 'Trap the carbonate in a solid, weigh it, and let stoichiometry do the rest.',
+    tryFirst: [{ label: 'Do the next step', press: 'Do the next step' }],
     transport: false, clock: false, resetKeepsControls: true,
     controls: [
       { id: 'm', type: 'slider', label: 'Unknown carbonate, about', min: 0.25, max: 0.40, step: 0.01, value: 0.30, unit: 'g', hint: 'The balance shows the exact mass.' },
       { id: 'V', type: 'slider', label: '0.50 M BaCl₂ to add', min: 2, max: 20, step: 0.5, value: 6, unit: 'mL', hint: 'Do step 1 at right first: the volume needed if the whole sample were carbonate, plus 5 mL.' },
-      { id: 'mis', type: 'select', label: 'Common mistakes to try', value: 'none', options: [{ value: 'none', label: 'None' }, { value: 'wet', label: 'Weigh before the paper is fully dry' }, { value: 'lost', label: 'Leave some solid behind in the beaker' }] },
+      { more: true, id: 'mis', type: 'select', label: 'Common mistakes to try', value: 'none', options: [{ value: 'none', label: 'None' }, { value: 'wet', label: 'Weigh before the paper is fully dry' }, { value: 'lost', label: 'Leave some solid behind in the beaker' }] },
       { type: 'button', label: 'Do the next step', primary: true, onClick: next },
       { type: 'heading', label: 'Help' },
       { id: 'steps', type: 'toggle', label: 'Show the worked analysis', value: false, hint: 'Leave off to do the calculations yourself first.' },

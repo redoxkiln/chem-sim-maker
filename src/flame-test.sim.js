@@ -29,7 +29,8 @@
 
   SimKit.create({
     title: 'Flame Tests',
-    tagline: 'Hot metal atoms give off light of particular colors. Each element has its own set of lines.',
+    tagline: 'Each metal glows its own colors. Read its spectrum.',
+    tryFirst: [{ label: 'Strontium', set: { salt: 'Sr' } }, { label: 'Sodium', set: { salt: 'Na' } }, { label: 'Copper', set: { salt: 'Cu' } }],
     dt: 1 / 60, transport: false, clock: false, autoplay: true,
     controls: [
       { id: 'salt', type: 'select', label: 'Sample on the wire loop', value: 'Li', options: [{ value: 'none', label: 'Clean wire (no sample)' }].concat(KEYS.map(function (k) { return { value: k, label: MET[k].salt + '  (' + MET[k].n + ' chloride)' }; })).concat([{ value: 'mix', label: 'Mixture of NaCl and KCl' }, { value: 'unk', label: 'Unknown salt' }]) },

@@ -9,14 +9,15 @@
   function calc(sim) { var m = MET[sim.get('metal')], mass = sim.get('mass'), T = sim.get('T'), P = sim.get('P'), n = mass / m.M * m.h, pw = VP[T], ph = P - pw, V = n * R * (T + 273.15) / ph * 1000; return { m: m, mass: mass, T: T, P: P, n: n, pw: pw, ph: ph, V: V, over: V > 100 }; }
   SimKit.create({
     title: 'Gas Collected over Water',
-    tagline: 'The gas in the tube is hydrogen plus water vapor. Subtract the water vapor before you use PV = nRT.',
+    tagline: 'Collect hydrogen over water, then subtract the water vapor.',
+    tryFirst: [{ label: 'React the metal', play: true }],
     dt: 1 / 60, autoplay: false, resetKeepsControls: true, clock: false,
     controls: [
       { id: 'metal', type: 'select', label: 'Metal', value: 'Mg', options: Object.keys(MET).map(function (k) { return { value: k, label: k }; }) },
       { id: 'mass', type: 'slider', label: 'Mass of metal', min: 0.010, max: 0.200, step: 0.002, value: 0.040, format: function (v) { return v.toFixed(3) + ' g'; } },
       { id: 'T', type: 'slider', label: 'Temperature of the water and gas', min: 15, max: 30, step: 1, value: 22, unit: '°C' },
-      { id: 'P', type: 'slider', label: 'Air pressure in the room', min: 735, max: 775, step: 1, value: 760, unit: 'mmHg' },
-      { id: 'show', type: 'toggle', label: 'Show the worked steps', value: true }
+      { more: true, id: 'P', type: 'slider', label: 'Air pressure in the room', min: 735, max: 775, step: 1, value: 760, unit: 'mmHg' },
+      { id: 'show', type: 'toggle', label: 'Show the worked steps', value: false }
     ],
     readouts: [{ id: 'V', label: 'Gas volume in the tube', unit: 'mL', fixed: 1 }, { id: 'pw', label: 'Water vapor pressure at this temperature', unit: 'mmHg', fixed: 1 }],
     table: { title: 'Data table', columns: [{ id: 'metal', label: 'Metal' }, { id: 'mass', label: 'Mass', unit: 'g', fixed: 3 }, { id: 'V', label: 'Gas volume', unit: 'mL', fixed: 1 }, { id: 'T', label: 'Temperature', unit: '°C', fixed: 0 }, { id: 'P', label: 'Room pressure', unit: 'mmHg', fixed: 0 }, { id: 'pw', label: 'Water vapor', unit: 'mmHg', fixed: 1 }],

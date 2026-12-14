@@ -16,11 +16,12 @@
   var UNITS = ['M/s', '1/s', '1/(M·s)', '1/(M²·s)', '1/(M³·s)'];
   SimKit.create({
     title: 'Rate Laws',
-    tagline: 'The rate law has to come from data. Two classic ways to get it.',
+    tagline: 'The rate law has to come from data.',
+    tryFirst: [{ label: 'Measure the initial rate', press: 'Measure the initial rate' }],
     transport: false, clock: false, autoplay: true,
     controls: [
       { id: 'order', type: 'select', label: 'Reaction: A (+ B) → products', value: '1', options: [{ value: '0', label: 'Zero order in A' }, { value: '1', label: 'First order in A' }, { value: '2', label: 'Second order in A' }, { value: 'm', label: 'Mystery reaction (find the orders)' }] },
-      { id: 'k', type: 'slider', label: 'Rate constant k', min: 0.01, max: 0.5, step: 0.01, value: 0.10 },
+      { more: true, id: 'k', type: 'slider', label: 'Rate constant k', min: 0.01, max: 0.5, step: 0.01, value: 0.10 },
       { id: 'A0', type: 'slider', label: 'Starting [A]', min: 0.1, max: 2, step: 0.1, value: 1, unit: 'M' },
       { id: 'B0', type: 'slider', label: 'Starting [B]', min: 0.1, max: 2, step: 0.1, value: 1, unit: 'M', hint: 'B matters only in the mystery reaction and only for the initial-rate trials.' },
       { type: 'button', label: 'Measure the initial rate', primary: true, onClick: function (sim) { var p = params(sim), A = sim.get('A0'), B = sim.get('B0'); sim.addRow({ A: A, B: B, rate: f(p.k * Math.pow(A, p.m) * Math.pow(B, p.n), 3) }); } },

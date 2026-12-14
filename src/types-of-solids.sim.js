@@ -42,7 +42,8 @@
 
   SimKit.create({
     title: 'Types of Solids',
-    tagline: 'What holds a solid together decides how it melts, conducts, dissolves and breaks.',
+    tagline: 'What holds a solid together decides how it behaves.',
+    tryFirst: 'Pick a solid and a test, then change the temperature.',
     transport: false, clock: false, resetKeepsControls: true,
     controls: [
       { id: 'mode', type: 'select', label: 'Activity', value: 'explore', options: [{ value: 'explore', label: 'Explore known solids' }, { value: 'mystery', label: 'Identify an unknown solid' }] },
@@ -51,7 +52,7 @@
       { id: 'T', type: 'slider', label: 'Temperature (°C)', min: -20, max: 3600, step: 2, value: 20, digits: 0 },
       { id: 'hit', type: 'button', label: 'Strike', primary: true, onClick: function (sim) { if (molten(sim)) { sim.message('It is a liquid at this temperature. Cool it down first.'); return; } sim.state.hit = 0.001; } },
       { id: 'part', type: 'toggle', label: 'Show the particles', value: true },
-      { id: 'why', type: 'toggle', label: 'Explain what I see', value: true },
+      { more: true, id: 'why', type: 'toggle', label: 'Explain what I see', value: true },
       { id: 'guess', type: 'select', label: 'My answer: this solid is', value: 'ionic', options: Object.keys(TYPES).map(function (k) { return { value: k, label: TYPES[k] }; }) },
       { id: 'check', type: 'button', label: 'Check my answer', onClick: function (sim) { var st = sim.state, s = SOL[st.mi]; if (sim.get('guess') === s.type) { st.result = 'right'; sim.message('Correct. It is ' + s.name + ', a ' + TYPES[s.type].toLowerCase() + ' solid.'); } else { st.result = 'wrong'; sim.message('Not yet. Which tests would tell those two types apart?'); } } },
       { id: 'newm', type: 'button', label: 'New unknown', onClick: function (sim) { newMyst(sim); sim.set('T', 20); sim.message('A new unknown. Run the tests and decide what type of solid it is.'); } }

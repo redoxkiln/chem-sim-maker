@@ -49,7 +49,8 @@
 
   SimKit.create({
     title: 'Precipitation and Net Ionic Equations',
-    tagline: 'Dissolved salts are separate ions. When two solutions meet, a solid forms only if some pair of ions cannot stay dissolved together.',
+    tagline: 'Mix two solutions. Does a solid form?',
+    tryFirst: [{ label: 'Mix them', press: 'Mix them' }, { label: 'Surprise me', press: 'Surprise me' }],
     transport: false, clock: false, resetKeepsControls: true,
     controls: [
       { id: 'A', type: 'select', label: 'Solution 1', value: '0', options: SALTS.map(function (s, i) { return { value: String(i), label: formula(s[0], s[1]) + '   ' + s[2] }; }) },
@@ -57,10 +58,10 @@
       { type: 'button', label: 'Mix them', primary: true, onClick: function (sim) { sim.state.mixed = true; sim.state.t = 0; var r = solve(saltOf(sim, 'A'), saltOf(sim, 'B')); sim.message(r.same ? 'These two solutions share an ion. Nothing new can form.' : r.any ? 'A solid forms.' : 'The mixture stays clear. No reaction: every ion is still dissolved.'); } },
       { type: 'button', label: 'Surprise me', onClick: function (sim) { var a, b, r; do { a = Math.floor(Math.random() * SALTS.length); b = Math.floor(Math.random() * SALTS.length); r = solve(SALTS[a], SALTS[b]); } while (r.same || (!r.any && Math.random() < 0.75)); sim.set('A', String(a)); sim.set('B', String(b)); sim.state.mixed = false; sim.message('Predict first: will a solid form? Then press Mix them.'); } },
       { type: 'heading', label: 'Show the equations' },
-      { id: 'e1', type: 'toggle', label: 'Balanced molecular equation', value: true },
-      { id: 'e2', type: 'toggle', label: 'Complete ionic equation (spectators crossed out)', value: false },
+      { more: true, id: 'e1', type: 'toggle', label: 'Balanced molecular equation', value: true },
+      { more: true, id: 'e2', type: 'toggle', label: 'Complete ionic equation (spectators crossed out)', value: false },
       { id: 'e3', type: 'toggle', label: 'Net ionic equation', value: false },
-      { id: 'rules', type: 'toggle', label: 'Show the solubility rules used', value: false }
+      { more: true, id: 'rules', type: 'toggle', label: 'Show the solubility rules used', value: false }
     ],
     table: { title: 'Results log', columns: [{ id: 'a', label: 'Solution 1' }, { id: 'b', label: 'Solution 2' }, { id: 'res', label: 'What you see' }, { id: 'ppt', label: 'Solid' }], emptyText: 'Mix two solutions, then press Record data point.',
       record: function (sim) { var st = sim.state; if (!st.mixed) { sim.message('Mix the solutions first.'); return null; } var s1 = saltOf(sim, 'A'), s2 = saltOf(sim, 'B'), r = solve(s1, s2), names = [];

@@ -80,7 +80,8 @@
 
   SimKit.create({
     title: 'Gas Laws',
-    tagline: 'Change the temperature, volume or amount of a gas and measure what happens to the pressure.',
+    tagline: 'Squeeze, heat or add gas. What happens to the pressure?',
+    tryFirst: [{ label: 'Heat it to 600 K', set: { T: 600 } }, { label: 'Squeeze it to 10 L', set: { V: 10 } }],
     dt: 1 / 240, stepSize: 24,
     controls: [
       { id: 'mode', type: 'select', label: 'Container', value: 'fixed', options: [
@@ -91,13 +92,13 @@
       { id: 'V', type: 'slider', label: 'Volume', min: VMIN, max: VMAX, step: 0.5, value: 25, format: function (v) { return v.toFixed(1) + ' L'; }, hint: 'You can also drag the piston.' },
       { id: 'Pext', type: 'slider', label: 'Pressure on the piston', min: 40, max: 400, step: 5, value: 100, unit: 'kPa' },
       { id: 'n', type: 'slider', label: 'Amount of gas', min: 0.2, max: 2, step: 0.1, value: 1, format: function (v) { return v.toFixed(1) + ' mol'; } },
-      { id: 'gas', type: 'select', label: 'Gas', value: 'N2', options: Object.keys(GASES).map(function (k) { return { value: k, label: GASES[k].label }; }) },
-      { type: 'heading', label: 'Options' },
-      { id: 'size', type: 'toggle', label: 'Particles have real size and bounce off each other', value: false, hint: 'Off: an ideal gas. On: a real-gas effect appears when the gas is squeezed.' },
-      { id: 'track', type: 'toggle', label: 'Follow one particle', value: false },
-      { type: 'heading', label: 'Graph of recorded data' },
-      { id: 'gy', type: 'select', label: 'Up the side (y)', value: 'P', options: Object.keys(YOPTS).map(function (k) { return { value: k, label: YOPTS[k].label }; }) },
-      { id: 'gx', type: 'select', label: 'Along the bottom (x)', value: 'V', options: Object.keys(XOPTS).map(function (k) { return { value: k, label: XOPTS[k].label }; }) }
+      { more: true, id: 'gas', type: 'select', label: 'Gas', value: 'N2', options: Object.keys(GASES).map(function (k) { return { value: k, label: GASES[k].label }; }) },
+      { more: true, type: 'heading', label: 'Options' },
+      { more: true, id: 'size', type: 'toggle', label: 'Particles have real size and bounce off each other', value: false, hint: 'Off: an ideal gas. On: a real-gas effect appears when the gas is squeezed.' },
+      { more: true, id: 'track', type: 'toggle', label: 'Follow one particle', value: false },
+      { more: true, type: 'heading', label: 'Graph of recorded data' },
+      { more: true, id: 'gy', type: 'select', label: 'Up the side (y)', value: 'P', options: Object.keys(YOPTS).map(function (k) { return { value: k, label: YOPTS[k].label }; }) },
+      { more: true, id: 'gx', type: 'select', label: 'Along the bottom (x)', value: 'V', options: Object.keys(XOPTS).map(function (k) { return { value: k, label: XOPTS[k].label }; }) }
     ],
     readouts: [
       { id: 'P', label: 'Pressure (from wall hits)', unit: 'kPa', sig: 3 },

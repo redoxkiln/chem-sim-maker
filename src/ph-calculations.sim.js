@@ -14,16 +14,17 @@
 
   SimKit.create({
     title: 'pH, Ka, Kb and Kw Calculations',
-    tagline: 'See every step of the standard acid-base calculations, with real constants.',
+    tagline: 'Every step of the pH calculations, with real constants.',
+    tryFirst: 'In the pH square, raise the pH by exactly 1.',
     transport: false, clock: false, autoplay: true,
     controls: [
       { id: 'mode', type: 'select', label: 'Tool', value: 'sq', options: [{ value: 'sq', label: 'The pH square: pH, pOH, [H₃O⁺], [OH⁻]' }, { value: 'wa', label: 'Weak acid: pH from Ka' }, { value: 'wb', label: 'Weak base: pH from Kb' }, { value: 'ka', label: 'Find Ka from a measured pH' }] },
       { id: 'pH', type: 'slider', label: 'pH', min: 0, max: 14, step: 0.05, value: 3, format: function (v) { return v.toFixed(2); } },
-      { id: 'temp', type: 'select', label: 'Temperature (changes Kw)', value: '25', options: Object.keys(KW).map(function (t) { return { value: t, label: t + ' °C   Kw = ' + sci(KW[t], 3) }; }) },
+      { more: true, id: 'temp', type: 'select', label: 'Temperature (changes Kw)', value: '25', options: Object.keys(KW).map(function (t) { return { value: t, label: t + ' °C   Kw = ' + sci(KW[t], 3) }; }) },
       { id: 'acid', type: 'select', label: 'Weak acid', value: '4', options: ACIDS.map(function (a, i) { return { value: String(i), label: a.f + '   Ka = ' + sci(a.Ka) }; }) },
       { id: 'base', type: 'select', label: 'Weak base', value: '0', options: BASES.map(function (b, i) { return { value: String(i), label: b.f + (b.Kb ? '   Kb = ' + sci(b.Kb) : '   (conjugate base of ' + b.a + ')') }; }) },
       { id: 'conc', type: 'select', label: 'Starting concentration', value: '3', options: CONC.map(function (c, i) { return { value: String(i), label: c + ' M' }; }) },
-      { id: 'show', type: 'toggle', label: 'Show the worked solution', value: true },
+      { id: 'show', type: 'toggle', label: 'Show the worked solution', value: false },
       { type: 'button', label: 'New random problem', primary: true, onClick: function (sim) { var m = ['wa', 'wb', 'ka'][Math.floor(Math.random() * 3)]; sim.set('mode', m); sim.set('acid', String(Math.floor(Math.random() * ACIDS.length))); sim.set('base', String(Math.floor(Math.random() * BASES.length))); sim.set('conc', String(Math.floor(Math.random() * CONC.length))); sim.set('show', false); sync(sim); } }
     ],
     about: {

@@ -17,7 +17,8 @@
   }
   SimKit.create({
     title: 'Molarity and Dilution',
-    tagline: 'Molarity is moles of solute per liter of solution. Diluting adds water, not solute.',
+    tagline: 'Make a solution, then dilute it. Count the particles.',
+    tryFirst: 'Weigh out the solute, then move some into a bigger flask.',
     transport: false, clock: false, autoplay: true,
     controls: [
       { type: 'heading', label: 'Step 1: make the stock solution' },
@@ -27,7 +28,7 @@
       { type: 'heading', label: 'Step 2: dilute it' },
       { id: 'pip', type: 'select', label: 'Pipet: volume of stock moved', value: '2', options: PIP.map(function (v, i) { return { value: String(i), label: v + ' mL' }; }) },
       { id: 'v2', type: 'select', label: 'Volumetric flask for the dilute solution', value: '1', options: FLASK2.map(function (v, i) { return { value: String(i), label: v + ' mL' }; }) },
-      { id: 'show', type: 'toggle', label: 'Show the worked steps', value: true }
+      { id: 'show', type: 'toggle', label: 'Show the worked steps', value: false }
     ],
     table: { title: 'Solutions made', columns: [{ id: 's', label: 'Solute' }, { id: 'm', label: 'Mass', unit: 'g', fixed: 1 }, { id: 'v1', label: 'Stock volume', unit: 'mL', fixed: 0 }, { id: 'vp', label: 'Pipet', unit: 'mL', fixed: 0 }, { id: 'v2', label: 'Final volume', unit: 'mL', fixed: 0 }, { id: 'M2', label: 'Final molarity' }],
       record: function (sim) { var c = calc(sim); return { s: c.s.f, m: c.m, v1: c.V1, vp: c.Vp, v2: c.V2, M2: sim.get('show') ? f(c.M2) + ' M' : 'you calculate' }; } },

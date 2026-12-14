@@ -41,7 +41,8 @@
 
   SimKit.create({
     title: 'Buffers',
-    tagline: 'Make a buffer, add strong acid or strong base, and see how well it holds its pH compared with pure water.',
+    tagline: 'Add strong acid or base. Which holds its pH: the buffer or plain water?',
+    tryFirst: 'Slide the amount of strong acid or base and compare the two beakers.',
     clock: false, transport: false,
     controls: [
       { id: 'pair', type: 'select', label: 'Buffer pair', value: 'acetic', options: Object.keys(PAIRS).map(function (k) { return { value: k, label: PAIRS[k].label }; }) },

@@ -76,13 +76,14 @@
 
   SimKit.create({
     title: 'pH of Acids, Bases and Salts',
-    tagline: 'Dissolve a strong or weak acid, a base or a salt in water and see what is really in the solution.',
+    tagline: 'Dissolve an acid, base or salt and see what is really in the water.',
+    tryFirst: [{ label: 'Strong acid: HCl', set: { solute: 'hcl' } }, { label: 'Strong base: NaOH', set: { solute: 'naoh' } }],
     clock: false, transport: false,
     controls: [
       { id: 'solute', type: 'select', label: 'What is dissolved', value: 'acetic', options: Object.keys(S).map(function (k) { return { value: k, label: S[k].label }; }) },
-      { id: 'pKa', type: 'slider', label: 'pKa of your weak acid', min: 1, max: 12, step: 0.05, value: 5, format: function (v) { return v.toFixed(2); } },
+      { more: true, id: 'pKa', type: 'slider', label: 'pKa of your weak acid', min: 1, max: 12, step: 0.05, value: 5, format: function (v) { return v.toFixed(2); } },
       { id: 'c', type: 'slider', label: 'Concentration', min: 0, max: CONC.length - 1, step: 1, value: 9, format: function (v) { return SimKit.fmt(CONC[v], 2) + ' mol/L'; } },
-      { id: 'short', type: 'toggle', label: 'Also show the pH from the shortcut x = √(K × C)', value: false, hint: 'Compare it with the exact pH. The shortcut assumes very little of the solute reacts.' }
+      { more: true, id: 'short', type: 'toggle', label: 'Also show the pH from the shortcut x = √(K × C)', value: false, hint: 'Compare it with the exact pH. The shortcut assumes very little of the solute reacts.' }
     ],
     readouts: [
       { id: 'pH', label: 'pH', unit: '', fixed: 2 }, { id: 'pOH', label: 'pOH', unit: '', fixed: 2 },

@@ -122,7 +122,8 @@
 
   SimKit.create({
     title: 'Lewis Structure Builder',
-    tagline: 'Click a bond to make it single, double or triple. Click an atom to add lone pairs. Then check your structure.',
+    tagline: 'Tap bonds and atoms to build a structure, then check it.',
+    tryFirst: [{ label: 'Build nitrate, NO₃⁻', set: { mol: 'no3' } }],
     clock: false, transport: false,
     controls: [
       { id: 'level', type: 'select', label: 'Level', value: 'basic', options: [{ value: 'basic', label: 'Octet rule (only B and H hold fewer)' }, { value: 'adv', label: 'Expanded octets allowed' }] },
@@ -131,10 +132,10 @@
       { type: 'button', label: 'Start over', onClick: function (sim) { load(sim); sim.message(''); } },
       { type: 'heading', label: 'Help while building' },
       { id: 'coach', type: 'toggle', label: 'Show the electron count and rule checklist', value: true },
-      { id: 'showE', type: 'toggle', label: 'Show electrons around each atom', value: true },
-      { id: 'showFC', type: 'toggle', label: 'Show formal charges', value: false },
-      { type: 'heading', label: 'Answers' },
-      { type: 'button', label: 'Show a best structure', onClick: function (sim) { var st = sim.state; st.shown = (st.shown + 1) % st.answers.length; var a = st.answers[st.shown]; st.orders = a.orders.slice(); st.lps = a.lps.slice(); st.verdict = null;
+      { more: true, id: 'showE', type: 'toggle', label: 'Show electrons around each atom', value: true },
+      { more: true, id: 'showFC', type: 'toggle', label: 'Show formal charges', value: false },
+      { more: true, type: 'heading', label: 'Answers' },
+      { more: true, type: 'button', label: 'Show a best structure', onClick: function (sim) { var st = sim.state; st.shown = (st.shown + 1) % st.answers.length; var a = st.answers[st.shown]; st.orders = a.orders.slice(); st.lps = a.lps.slice(); st.verdict = null;
         sim.message(st.answers.length > 1 ? 'Structure ' + (st.shown + 1) + ' of ' + st.answers.length + '. Press again for the next one.' : 'This species has one best structure.'); } }
     ],
     about: {

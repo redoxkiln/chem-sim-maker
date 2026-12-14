@@ -36,6 +36,10 @@ Read a finished sim alongside this page. `src/half-life.sim.js` is the shortest.
 | `draw(sim, ctx)` | Runs once per frame. Draw on a stage that is always 800 by 500 units. `ctx` is a normal canvas 2D context. |
 | `onControl(sim, id, value)` | Runs when the user changes a control. |
 | `onPointer(sim, kind, point)` | Optional. `kind` is `down`, `drag`, `move` or `up`. `point` is `{x, y}` in stage units. |
+| `onKey(sim, key, event)` | Optional. Keyboard for the picture (the stage takes focus). Return `true` if the key was used. Without it, a sim with `onPointer` gets a ring the arrow keys move, Enter taps and Space picks up and puts down. |
+| `tryFirst` | 1 to 3 one-tap starters under the picture: `[{ label, set: { controlId: value }, press: 'button id or label', play: true, run(sim) }]`, or one short string. Without it, the first "Things to try" item is shown. `false` hides the line. |
+| `said` | `false` turns off the "what changed" sentence under the picture. |
+| `saidReadouts` | `false` stops that sentence from listing readouts that changed. |
 
 ### Controls
 
@@ -48,6 +52,8 @@ Read a finished sim alongside this page. `src/half-life.sim.js` is the shortest.
 { type: 'heading', label: 'Options' }
 ```
 
+Any control can take `more: true` to sit in the "More options (n)" fold at the bottom of the Controls card, and `said: function (sim, value, old) { return 'Plain-words result.'; }` to add a sentence after it changes.
+
 Buttons that follow one another share a row.
 
 ### The sim object
@@ -58,6 +64,8 @@ Buttons that follow one another share a row.
 | `sim.set(id, value)` | Sets a control. Does not call `onControl`. |
 | `sim.show(id, bool)`, `sim.enable(id, bool)` | Show, hide or grey out a control. |
 | `sim.setControl(id, {min, max, step, label, value})` | Change a slider after the page is built. |
+| `sim.change(id, value)` | Set a control as if the student moved it (runs `onControl` and the "what changed" sentence). |
+| `sim.said(text)` | Write the sentence under the picture yourself. |
 | `sim.readout(id, number)` | Show a number. `NaN` shows a dash. |
 | `sim.readoutLabel(id, label, unit)`, `sim.showReadout(id, bool)` | Change or hide a readout. |
 | `sim.message(text)` | Short notice under the readouts. Empty text clears it. |
