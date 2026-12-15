@@ -853,6 +853,14 @@
       var aLang = el('a', 'sk-lang', SimKit.altLang.label); aLang.href = SimKit.altLang.href; aLang.lang = SimKit.altLang.lang || ''; aLang.hreflang = SimKit.altLang.lang || '';
       foot.appendChild(aLang);
     }
+    // Report or fix: a plain link to the author's private form, filled in with this sim's name.
+    // The sim never goes online by itself; the form opens in a new tab only when the person taps the link.
+    var REPORT_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSf9Pk2d0bp2u9gBeHOFCuAM-cdHEJsuQ-UM4BMmCMJnjIrF5g/viewform';
+    var aRep = el('a', 'sk-lang sk-report', 'Report or fix');
+    aRep.href = REPORT_FORM + '?usp=pp_url&entry.1661402189=' + encodeURIComponent('Sim: ' + (def.title || document.title || '')) +
+      '&entry.998049596=' + encodeURIComponent((location.pathname.split('/').pop() || '') + ' · ' + (document.documentElement.lang || 'en'));
+    aRep.target = '_blank'; aRep.rel = 'noopener noreferrer'; aRep.title = 'Something wrong, or a better wording? Tell the author. Opens a short form in a new tab.';
+    foot.appendChild(aRep);
     wrap.appendChild(foot);
     // Credit and license line. The words come from credit.txt, which build.py copies in as SimKit.credit.
     if (SimKit.credit) wrap.appendChild(el('div', 'sk-credit', SimKit.credit));
