@@ -601,6 +601,7 @@
     canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', def.stageLabel || ((def.title || 'Simulation') + ' animation'));
     stageCard.appendChild(canvas); left.appendChild(stageCard);
     var bar = el('div', 'sk-transport'); stageCard.appendChild(bar);
+    var TIME_WORD = 'Time ';
     var bPlay = el('button', 'sk-btn sk-primary', 'Pause'), bStep = el('button', 'sk-btn', 'Step'), bReset = el('button', 'sk-btn', 'Reset');
     bPlay.type = bStep.type = bReset.type = 'button';
     var spLab = el('label', '', 'Speed '), spSel = el('select');
@@ -845,7 +846,14 @@
     var foot = el('div', 'sk-foot'); foot.appendChild(el('span', '', def.footer || 'Runs on this computer only. Nothing is sent anywhere.'));
     var bBig = el('button', '', 'Larger text'); bBig.type = 'button';
     bBig.addEventListener('click', function () { var on = document.body.classList.toggle('sk-big'); bBig.textContent = on ? 'Normal text' : 'Larger text'; for (var k in sim._graphs) sim._graphs[k].dirty = true; });
-    foot.appendChild(bBig); wrap.appendChild(foot);
+    foot.appendChild(bBig);
+    // Language switch. build.py sets SimKit.altLang for sims that also come in another language.
+    // It is shown only on the website, because a saved copy of one sim has no other-language file beside it.
+    if (SimKit.altLang && /^https?:$/.test(location.protocol)) {
+      var aLang = el('a', 'sk-lang', SimKit.altLang.label); aLang.href = SimKit.altLang.href; aLang.lang = SimKit.altLang.lang || ''; aLang.hreflang = SimKit.altLang.lang || '';
+      foot.appendChild(aLang);
+    }
+    wrap.appendChild(foot);
     // Credit and license line. The words come from credit.txt, which build.py copies in as SimKit.credit.
     if (SimKit.credit) wrap.appendChild(el('div', 'sk-credit', SimKit.credit));
 
@@ -956,7 +964,7 @@
       sim._redraw = true;
     };
 
-    bPlay.addEventListener('click', function () { if (sim.running) { sim.pause(); saidEl.textContent = 'Paused' + (clock.textContent ? ' at ' + clock.textContent.replace(/^Time /, '') : '') + '. Step moves on a little at a time.'; } else { sim.play(); saidEl.textContent = 'Running.'; } saidAt = Date.now(); });
+    bPlay.addEventListener('click', function () { if (sim.running) { sim.pause(); saidEl.textContent = 'Paused' + (clock.textContent ? ' at ' + clock.textContent.replace(TIME_WORD, '') : '') + '. Step moves on a little at a time.'; } else { sim.play(); saidEl.textContent = 'Running.'; } saidAt = Date.now(); });
     bStep.addEventListener('click', function () { sim.pause(); advance(def.stepSize || 10); sim._redraw = true; sim._afterStep = true; });
     bReset.addEventListener('click', function () { sim.newTrial(); sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); else if (def.transport !== false) sim.pause(); saidEl.textContent = 'Reset: back to the start.'; });
     spSel.addEventListener('change', function () { sim.speed = Number(spSel.value); });
@@ -1015,12 +1023,12 @@
       }
       if (def.update) def.update(sim);
       for (var g in sim._graphs) if (sim._graphs[g].dirty) sim._graphs[g].draw();
-      if (sim._afterStep) { sim._afterStep = false; saidEl.textContent = 'Stepped forward' + (clock.textContent ? ' to ' + clock.textContent.replace(/^Time /, '') : '') + '.'; saidAt = Date.now(); }
+      if (sim._afterStep) { sim._afterStep = false; saidEl.textContent = 'Stepped forward' + (clock.textContent ? ' to ' + clock.textContent.replace(TIME_WORD, '') : '') + '.'; saidAt = Date.now(); }
       if (sim._saidPending) { var sp = sim._saidPending; sim._saidPending = null; sim._saidLater = null; composeSaid(sp); }
       else if (sim.running && def.transport !== false && !sim._saidLater && saidAt && Date.now() - saidAt > 8000 && saidEl.textContent && saidEl.textContent !== 'Running.') { saidEl.textContent = ''; }
       else if (sim._saidLater && Date.now() >= sim._saidLater.at) { var sl = sim._saidLater.p; sim._saidLater = null; if (sim.running) composeSaid(sl); }
       moreCount();
-      var cs = def.clock === false ? '' : (def.clock ? def.clock(sim) : 'Time ' + sim.t.toFixed(1) + ' s');
+      var cs = def.clock === false ? '' : (def.clock ? def.clock(sim) : TIME_WORD + sim.t.toFixed(1) + ' s');
       if (cs !== lastClock) { clock.textContent = cs; lastClock = cs; }
     }
     function frame(now) {

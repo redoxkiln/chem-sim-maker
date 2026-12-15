@@ -4,6 +4,8 @@
   'use strict';
   var C = SimKit.colors, D = SimKit.draw, grey = '#51606f', RED = '#c0392b';
   var PRE = ['', 'meth', 'eth', 'prop', 'but', 'pent', 'hex', 'hept', 'oct'];
+  // Word order of two-part names lives in one string, so a translation can reorder it.
+  function nameFrom(t, a, b) { return t.replace('{a}', a).replace('{b}', b || ''); }
   var FAM = {
     alkane: { label: 'Alkane (single bonds only)', min: 1, group: 'C–C single bonds only', gen: 'CₙH₂ₙ₊₂', note: 'Saturated: every carbon holds as many hydrogens as it can. Nonpolar, so only London dispersion forces. Boiling point rises with chain length.' },
     alkene: { label: 'Alkene (C=C double bond)', min: 2, pos: 1, group: 'C=C double bond', gen: 'CₙH₂ₙ', note: 'Unsaturated: the double bond means two fewer hydrogens. The carbons of the double bond are flat (trigonal planar, 120°).' },
@@ -25,7 +27,7 @@
     var F = FAM[fam], i, nodes = [], bonds = [], name, p; n = Math.max(n, F.min);
     function chain(k) { for (var j = 0; j < k; j++) { if (nodes.length) bonds.push(1); nodes.push({ el: 'C', subs: [] }); } }
     if (fam === 'ether') { n = Math.min(n, 4); n2 = Math.min(n2, 4); chain(n); bonds.push(1); nodes.push({ el: 'O', subs: [], fg: 1 }); chain(n2); var a = PRE[n] + 'yl', b = PRE[n2] + 'yl'; name = n === n2 ? 'di' + a + ' ether' : [a, b].sort().join(' ') + ' ether'; return { nodes: nodes, bonds: bonds, name: name, n: n }; }
-    if (fam === 'ester') { n = Math.min(n, 6); n2 = Math.min(n2, 4); chain(n); nodes[n - 1].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[n - 1].fgc = 1; bonds.push(1); nodes.push({ el: 'O', subs: [], fg: 1 }); chain(n2); return { nodes: nodes, bonds: bonds, name: PRE[n2] + 'yl ' + PRE[n] + 'anoate', n: n }; }
+    if (fam === 'ester') { n = Math.min(n, 6); n2 = Math.min(n2, 4); chain(n); nodes[n - 1].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[n - 1].fgc = 1; bonds.push(1); nodes.push({ el: 'O', subs: [], fg: 1 }); chain(n2); return { nodes: nodes, bonds: bonds, name: nameFrom('{b}yl {a}anoate', PRE[n], PRE[n2]), n: n }; }
     chain(n); var pmax = fam === 'ketone' ? Math.max(2, Math.ceil(n / 2)) : fam === 'alkene' || fam === 'alkyne' ? Math.max(1, Math.floor(n / 2)) : Math.ceil(n / 2); p = SimKit.clamp(pos, F.pos || 1, pmax);
     if (fam === 'alkane') name = PRE[n] + 'ane';
     else if (fam === 'alkene' || fam === 'alkyne') { bonds[p - 1] = fam === 'alkene' ? 2 : 3; name = (n > 3 ? p + '-' : '') + PRE[n] + (fam === 'alkene' ? 'ene' : 'yne'); }
@@ -34,7 +36,7 @@
     else if (fam === 'amine') { nodes[p - 1].subs.push({ t: 'NH₂', o: 1, fg: 1 }); name = (n > 2 ? p + '-' : '') + PRE[n] + 'anamine'; }
     else if (fam === 'aldehyde') { nodes[0].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[0].fgc = 1; name = PRE[n] + 'anal'; p = 1; }
     else if (fam === 'ketone') { nodes[p - 1].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[p - 1].fgc = 1; name = (n > 4 ? p + '-' : '') + PRE[n] + 'anone'; }
-    else if (fam === 'acid') { nodes[0].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[0].subs.push({ t: 'OH', o: 1, fg: 1 }); nodes[0].fgc = 1; name = PRE[n] + 'anoic acid'; p = 1; }
+    else if (fam === 'acid') { nodes[0].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[0].subs.push({ t: 'OH', o: 1, fg: 1 }); nodes[0].fgc = 1; name = nameFrom('{a}anoic acid', PRE[n]); p = 1; }
     else if (fam === 'amide') { nodes[0].subs.push({ t: 'O', o: 2, fg: 1 }); nodes[0].subs.push({ t: 'NH₂', o: 1, fg: 1 }); nodes[0].fgc = 1; name = PRE[n] + 'anamide'; p = 1; }
     return { nodes: nodes, bonds: bonds, name: name, n: n, p: p, pmax: pmax };
   }

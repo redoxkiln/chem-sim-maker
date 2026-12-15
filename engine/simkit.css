@@ -72,6 +72,7 @@ details.sk-about summary{cursor:pointer;font-weight:700;min-height:var(--sk-tap)
 .sk-foot{color:var(--sk-soft);font-size:.875rem;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
 .sk-credit{color:var(--sk-soft);font-size:.875rem;margin-top:6px}
 .sk-foot button{font:inherit;background:none;border:none;color:var(--sk-accent-text);cursor:pointer;text-decoration:underline;padding:0 4px;min-height:var(--sk-tap)}
+.sk-foot .sk-lang{font-weight:600;color:var(--sk-accent-text);padding:0 4px;min-height:var(--sk-tap);display:inline-flex;align-items:center}
 .sk-hide{display:none !important}
 @media (max-width:860px){.sk-main{grid-template-columns:minmax(0,1fr)}.sk-col{display:contents}.sk-col>*{order:3;min-width:0}.sk-col>.sk-stagecard{order:1}.sk-right>*{order:2}.sk-wrap{padding:8px 10px 24px}.sk-stagecard{padding:6px}.sk-head h1{font-size:1.3em}.sk-card{padding:12px}}
 @media print{.sk-transport,.sk-foot button{display:none}}

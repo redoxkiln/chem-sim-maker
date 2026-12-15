@@ -30,6 +30,7 @@
     nh3: { name: 'NH₃', strong: false, dir: 1, pair: ['NH₄⁺', 'NH₃'], Ka: KW / 1.8e-5, z0: 1 },
     hac: { name: 'CH₃COOH', strong: false, dir: -1, pair: ['CH₃COOH', 'CH₃COO⁻'], Ka: 1.8e-5, z0: 0 }
   };
+  var TYPE_WORD = { acid: 'acid', base: 'base' };   // display words for A.type (A.type itself is an id)
   var IND = [['methyl orange', 3.1, 4.4], ['bromocresol green', 3.8, 5.4], ['methyl red', 4.4, 6.2], ['bromothymol blue', 6.0, 7.6], ['phenolphthalein', 8.2, 10.0], ['thymolphthalein', 9.3, 10.5]];
 
   function analyte(sim) {
@@ -91,8 +92,8 @@
       if (T.strong) out.bca = { eq: 'H₃O⁺ + OH⁻ → 2 H₂O', cols: [flaskIon, T.ion], B: [nA, nT], Cc: [-done, -done], A: [nA - done, nT - done] };
       else { var prod = T.dir > 0 ? T.pair[0] : T.pair[1]; out.bca = { eq: flaskIon + ' + ' + T.name + ' → ' + prod + ' + H₂O', cols: [flaskIon, T.name, prod], B: [nA, nT, 0], Cc: [-done, -done, done], A: [nA - done, nT - done, done] }; }
       if (same(nT, 0) || left > tol) {
-        out.title = same(nT, 0) ? 'Start: strong ' + A.type + ' alone' : 'Before the equivalence point'; out.control = [flaskIon];
-        out.why = [same(nT, 0) ? A.name + ' is completely ionized.' : flaskIon + ' left over from the strong ' + A.type + ' sets the pH.', 'Just divide the moles left by the total volume.'];
+        out.title = same(nT, 0) ? 'Start: strong ' + TYPE_WORD[A.type] + ' alone' : 'Before the equivalence point'; out.control = [flaskIon];
+        out.why = [same(nT, 0) ? A.name + ' is completely ionized.' : flaskIon + ' left over from the strong ' + TYPE_WORD[A.type] + ' sets the pH.', 'Just divide the moles left by the total volume.'];
         out.route = A.type === 'acid' ? -Math.log10(left / Vt) : 14 + Math.log10(left / Vt);
         out.iceNone = ['No ICE table is needed.', flaskIon + ' left: ' + f3(left) + ' mmol ÷ ' + Vt.toFixed(2) + ' mL = ' + f3(left / Vt) + ' mol/L', (A.type === 'acid' ? 'pH = ' : 'pOH = ' + (-Math.log10(left / Vt)).toFixed(2) + ', so pH = ') + out.route.toFixed(2)];
         if (same(nT, 0)) out.bca = null;

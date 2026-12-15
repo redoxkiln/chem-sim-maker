@@ -44,7 +44,10 @@
   function gcd(a, b) { return b ? gcd(b, a % b) : a; }
   function ionic(c, a, nc, na) { return (c.poly && nc > 1 ? '(' + c.f + ')' : c.f) + sub(nc) + (a.poly && na > 1 ? '(' + a.f + ')' : a.f) + sub(na); }
   function lowest(c, a) { var g = gcd(c.z, a.z); return { nc: a.z / g, na: c.z / g }; }
-  function molName(e1, n1, e2, n2) { var second = PRE[n2] + EL[e2].ide; second = second.replace(/[ao]oxide$/, 'oxide'); return (n1 > 1 ? PRE[n1] : '') + EL[e1].n + ' ' + second; }
+  function molName(e1, n1, e2, n2) { var second = (PRE[n2] + EL[e2].ide).replace(/[ao](?=(oxide|óxido)$)/, ''); return NAME_MOL.replace('{1}', (n1 > 1 ? PRE[n1] : '') + EL[e1].n).replace('{2}', second); }
+  // Word order of compound names lives in these two strings, so a translation can reorder them.
+  var NAME_IONIC = '{cation} {anion}', NAME_MOL = '{1} {2}';
+  function ionName(c, a) { return NAME_IONIC.replace('{cation}', c.name).replace('{anion}', a.name); }
   function isReal(e1, n1, e2, n2) { return REAL.some(function (r) { return r[0] === e1 && r[1] === n1 && r[2] === e2 && r[3] === n2; }); }
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
   function relabel(sim, id, fn) { var el = sim._ctl[id].input, i; for (i = 0; i < el.options.length; i++) el.options[i].textContent = fn(el.options[i].value); }
@@ -70,9 +73,9 @@
   function check(sim) {
     var st = sim.state, q = st.q, mode = sim.get('mode'), quiz = sim.get('quiz'), ok, hint = '', yours, asked; if (!q) return; if (q.done) { sim.message('Already correct. Press New question.'); return; } q.tries++; st.tries++;
     if (mode === 'ionic') { var c = byId(CAT, sim.get('cat')), a = byId(AN, sim.get('an')), nc = sim.get('nc'), na = sim.get('na');
-      if (quiz === 'n2f') { asked = q.c.name + ' ' + q.a.name; yours = ionic(c, a, nc, na); ok = c === q.c && a === q.a && nc === q.n.nc && na === q.n.na;
+      if (quiz === 'n2f') { asked = ionName(q.c, q.a); yours = ionic(c, a, nc, na); ok = c === q.c && a === q.a && nc === q.n.nc && na === q.n.na;
         if (!ok) hint = c.f !== q.c.f ? 'Check the metal (or ammonium) you chose.' : c !== q.c ? 'Right metal, wrong charge. The Roman numeral in the name is the charge of the metal ion.' : a !== q.a ? 'Check the anion. Endings matter: -ide, -ite and -ate are different ions.' : nc * c.z !== na * a.z ? 'The charges do not cancel yet. Total positive must equal total negative.' : 'The charges cancel, but reduce the numbers to the simplest whole-number ratio.'; }
-      else { asked = ionic(q.c, q.a, q.n.nc, q.n.na); yours = c.name + ' ' + a.name; ok = c === q.c && a === q.a;
+      else { asked = ionic(q.c, q.a, q.n.nc, q.n.na); yours = ionName(c, a); ok = c === q.c && a === q.a;
         if (!ok) hint = c.f !== q.c.f ? 'Check the cation. It is written first in the formula.' : c !== q.c ? 'Right metal, wrong charge. Work back from the anion: the total negative charge tells you the charge on each metal ion.' : 'Check the anion. Is it one atom (-ide) or a polyatomic ion with its own name?'; } }
     else { var e1 = sim.get('e1'), e2 = sim.get('e2'), n1 = sim.get('n1'), n2 = sim.get('n2'); asked = molName(q.e1, q.n1, q.e2, q.n2); yours = e1 + sub(n1) + e2 + sub(n2); ok = e1 === q.e1 && e2 === q.e2 && n1 === q.n1 && n2 === q.n2;
       if (!ok) hint = e1 !== q.e1 || e2 !== q.e2 ? 'Check the two elements and their order. The first word is the first element.' : 'The prefixes give the numbers of atoms: mono 1, di 2, tri 3, tetra 4, penta 5, hexa 6, hepta 7. No prefix on the first element means one.'; }
@@ -150,19 +153,19 @@
         var c = byId(CAT, sim.get('cat')), a = byId(AN, sim.get('an')), nc = sim.get('nc'), na = sim.get('na');
         if (quiz === 'f2n' && q) {
           D.text(ctx, 'Name this compound:', 40, 40, { size: 16, color: grey }); D.text(ctx, ionic(q.c, q.a, q.n.nc, q.n.na), 40, 100, { size: 46, bold: true });
-          D.text(ctx, 'Your answer:', 40, 160, { size: 14, color: grey }); D.text(ctx, c.name + ' ' + a.name, 40, 196, { size: 28, bold: true, color: C.blue });
+          D.text(ctx, 'Your answer:', 40, 160, { size: 14, color: grey }); D.text(ctx, ionName(c, a), 40, 196, { size: 28, bold: true, color: C.blue });
           if (q.done) { D.text(ctx, 'Why: ' + q.n.nc + ' × ' + q.c.f + SUP[q.c.z] + ' and ' + q.n.na + ' × ' + q.a.f + SUPN[q.a.z], 40, 250, { size: 14 }); bars(q.c, q.a, q.n.nc, q.n.na, 270);
-            if (q.c.multi) D.text(ctx, 'The anions carry ' + q.n.na * q.a.z + '− in total, shared by ' + q.n.nc + ' ' + q.c.multi + ' ion' + (q.n.nc > 1 ? 's' : '') + ': each is ' + q.c.z + '+, so the name needs (' + ['', 'I', 'II', 'III', 'IV'][q.c.z] + ').', 40, 370, { size: 13.5 }); }
+            if (q.c.multi) D.text(ctx, 'The anions carry {neg}− in total, shared by {n} {metal} ion{s}: each is {z}+, so the name needs ({r}).'.replace('{neg}', q.n.na * q.a.z).replace('{n}', q.n.nc).replace('{metal}', q.c.multi).replace('{s}', q.n.nc > 1 ? 's' : '').replace('{z}', q.c.z).replace('{r}', ['', 'I', 'II', 'III', 'IV'][q.c.z]), 40, 370, { size: 13.5 }); }
           else { D.text(ctx, 'Find the two ions. Choose the name of each from the lists, then check.', 40, 260, { size: 14, color: grey }); D.text(ctx, 'If the metal can have more than one charge, work back from the anion to find it.', 40, 284, { size: 14, color: grey }); }
           return;
         }
-        if (q) { D.text(ctx, 'Write the formula for:', 40, 34, { size: 15, color: grey }); D.text(ctx, q.c.name + ' ' + q.a.name, 230, 36, { size: 22, bold: true }); }
+        if (q) { D.text(ctx, 'Write the formula for:', 40, 34, { size: 15, color: grey }); D.text(ctx, ionName(q.c, q.a), 230, 36, { size: 22, bold: true }); }
         else D.text(ctx, 'Collect ions until the charges cancel', 40, 36, { size: 17, bold: true });
         x = 40; for (i = 0; i < nc; i++) { tile(x, 60, 84, c.f + SUP[c.z], C.blue, '#e8f1fb'); x += 92; } x += 14; for (i = 0; i < na; i++) { tile(x, 60, 84, a.f + SUPN[a.z], C.red, '#fdeee6'); x += 92; }
         var net = bars(c, a, nc, na, 150), g = gcd(nc, na), bal = net === 0, simple = bal && g === 1;
         D.text(ctx, !bal ? 'Not neutral yet: net charge ' + (net > 0 ? '+' : '−') + Math.abs(net) : simple ? 'The charges cancel: a neutral compound' : 'The charges cancel, but ' + nc + ' : ' + na + ' is not the simplest ratio. Reduce it.', 40, 256, { size: 16, bold: true, color: simple ? C.green : C.orange });
         D.text(ctx, q ? 'Your formula:' : 'Formula:', 40, 318, { size: 14, color: grey }); D.text(ctx, ionic(c, a, nc, na), 150, 328, { size: 42, bold: true, color: simple || q ? '#16202b' : '#9aa5b1' });
-        if (!q) { D.text(ctx, 'Name:', 40, 384, { size: 14, color: grey }); D.text(ctx, !simple ? 'balance the charges first' : showName ? c.name + ' ' + a.name : 'name it yourself, then turn on Show the name', 150, 388, { size: simple && showName ? 26 : 15, bold: simple && showName, color: simple && showName ? C.blue : grey });
+        if (!q) { D.text(ctx, 'Name:', 40, 384, { size: 14, color: grey }); D.text(ctx, !simple ? 'balance the charges first' : showName ? ionName(c, a) : 'name it yourself, then turn on Show the name', 150, 388, { size: simple && showName ? 26 : 15, bold: simple && showName, color: simple && showName ? C.blue : grey });
           var yy = 428; if (c.multi) { D.text(ctx, c.multi.charAt(0).toUpperCase() + c.multi.slice(1) + ' forms more than one ion, so the name needs a Roman numeral: (' + ['', 'I', 'II', 'III', 'IV'][c.z] + ') means ' + c.z + '+.', 40, yy, { size: 13.5 }); yy += 21; }
           else if (!c.poly) { D.text(ctx, c.name.charAt(0).toUpperCase() + c.name.slice(1) + ' forms only ' + c.f + SUP[c.z] + ', so no Roman numeral is needed.', 40, yy, { size: 13.5 }); yy += 21; }
           if (a.poly || c.poly) { D.text(ctx, 'A polyatomic ion stays together as a unit. Use parentheses only when there is more than one of it.', 40, yy, { size: 13.5 }); yy += 21; }
@@ -192,7 +195,7 @@
       D.text(ctx, 'Name:', 40, 258, { size: 14, color: grey });
       if (!an.acid) { D.text(ctx, an.id === 'OH' ? 'H⁺ and OH⁻ make water, H₂O, not an acid.' : an.id === 'O' ? 'This is water, H₂O, not an acid.' : an.id === 'N' ? 'This is ammonia, NH₃, usually written that way. It is a base.' : an.id === 'P' ? 'This is phosphine, PH₃. It is not named as an acid.' : 'Adding H⁺ to hydrogen carbonate gives carbonic acid, H₂CO₃.', 150, 262, { size: 16, color: C.orange, bold: true }); }
       else { D.text(ctx, sim.get('names') ? an.acid : 'name it yourself, then turn on Show the name', 150, 262, { size: sim.get('names') ? 26 : 15, bold: sim.get('names'), color: sim.get('names') ? C.blue : grey });
-        var rule = /ide$/.test(an.name) ? '-ide  →  hydro…ic acid' : /ate$/.test(an.name) ? '-ate  →  …ic acid' : '-ite  →  …ous acid';
+        var rule = /(ide|uro)$/.test(an.name) ? '-ide  →  hydro…ic acid' : /(ate|ato)$/.test(an.name) ? '-ate  →  …ic acid' : '-ite  →  …ous acid';
         if (sim.get('names')) D.text(ctx, 'Anion: ' + an.name + '.   Rule: ' + rule, 40, 312, { size: 15 }); }
       D.text(ctx, 'The three rules', 40, 372, { size: 14, bold: true }); D.text(ctx, 'anion ends in -ide   →   hydro + stem + ic acid      (chloride → hydrochloric acid)', 40, 396, { size: 13.5 });
       D.text(ctx, 'anion ends in -ate   →   stem + ic acid                 (nitrate → nitric acid)', 40, 418, { size: 13.5 }); D.text(ctx, 'anion ends in -ite    →   stem + ous acid              (nitrite → nitrous acid)', 40, 440, { size: 13.5 });
