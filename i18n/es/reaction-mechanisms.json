@@ -14,7 +14,7 @@
  "rate = k[Cl][O₃]": "rapidez = k[Cl][O₃]",
  "The slow step is step 1: rate = k[Cl][O₃]. A catalyst can appear in the rate law, because it is there from the start.": "El paso lento es el paso 1: rapidez = k[Cl][O₃]. Un catalizador sí puede aparecer en la ley de rapidez, porque está ahí desde el inicio.",
  "Cl is used in step 1 and made again in step 2, so one Cl atom can destroy many ozone molecules.": "El Cl se usa en el paso 1 y se vuelve a formar en el paso 2, así que un átomo de Cl puede destruir muchas moléculas de ozono.",
- "H₂O₂ breaking down with iodide": "H₂O₂ descomponiéndose con yoduro",
+ "H₂O₂ breaking down with iodide": "Descomposición del H₂O₂ con yoduro",
  "rate = k[H₂O₂][I⁻]": "rapidez = k[H₂O₂][I⁻]",
  "The slow step is step 1: rate = k[H₂O₂][I⁻]. The overall equation has 2 H₂O₂, but the order is 1, not 2.": "El paso lento es el paso 1: rapidez = k[H₂O₂][I⁻]. La ecuación global tiene 2 H₂O₂, pero el orden es 1, no 2.",
  "Orders come from the slow step of the mechanism, never from the coefficients of the overall equation.": "Los órdenes vienen del paso lento del mecanismo, nunca de los coeficientes de la ecuación global.",
