@@ -25,7 +25,9 @@ Read a finished sim alongside this page. `src/half-life.sim.js` is the shortest.
 | `about` | `{model: [...], limits: [...], tryThis: [...]}`. Plain sentences. Always fill in all three. |
 | `footer` | Line at the bottom of the page. |
 | `clock` | `false` to hide the clock, or `function (sim)` returning the text to show. |
-| `resetKeepsControls` | `true` if Reset should keep the slider settings and only restart the run. |
+| `runAgain` | `true` adds a "New run" button that restarts the run and keeps the settings. "Reset" always puts every setting back. |
+| `onReset(sim)` | Runs after a full Reset, for anything outside the controls that must also go back to the start. |
+| `copyExtra(sim)` | Text to add near the top of "Copy calculations", such as a best-fit line or a drawn structure. |
 | `labLog` | `true` shows the Lab log card from the start (it also appears by itself the first time the sim calls `sim.log`). |
 | `copyButton` | `false` hides the Copy calculations button under the stage (only for a sim that has its own). |
 | `transport` | `false` hides Play, Step and Speed and leaves only Reset. Use it for sims with no animation over time. |

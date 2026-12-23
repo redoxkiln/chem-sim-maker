@@ -20,7 +20,6 @@
  "E°cell": "E°cell",
  "Ecell": "Ecell",
  "Each half-cell is a metal in a solution of its own ions. Standard reduction potentials are measured values at 25 °C.": "Cada semicelda es un metal en una solución de sus propios iones. Los potenciales estándar de reducción son valores medidos a 25 °C.",
- "The half-cell with the lower (more negative) reduction potential is the anode: its metal is oxidized and the electrode loses mass. The other is the cathode: its ions are reduced and metal plates on.": "La semicelda con el potencial de reducción más bajo (más negativo) es el ánodo: su metal se oxida y el electrodo pierde masa. La otra es el cátodo: sus iones se reducen y se deposita metal.",
  "Electrons leave the anode through the wire. In the salt bridge, anions move toward the anode and cations toward the cathode, keeping both solutions neutral.": "Los electrones salen del ánodo por el alambre. En el puente salino, los aniones se mueven hacia el ánodo y los cationes hacia el cátodo, manteniendo neutras las dos soluciones.",
  "E°cell = E°cathode − E°anode. Potentials are never multiplied by the coefficients used to balance the electrons.": "E°celda = E°cátodo − E°ánodo. Los potenciales nunca se multiplican por los coeficientes usados para balancear los electrones.",
  "Advanced: Ecell = E°cell − (0.0592 V ÷ n) log Q at 25 °C, ΔG° = −nFE°cell, and log K = nE°cell ÷ 0.0592.": "Avanzado: Ecelda = E°celda − (0.0592 V ÷ n) log Q a 25 °C, ΔG° = −nFE°celda y log K = nE°celda ÷ 0.0592.",
@@ -57,5 +56,11 @@
  " to ": " al ",
  ". The ": ". El electrodo de ",
  " electrode loses mass and the ": " pierde masa y el electrodo de ",
- " electrode gains mass.": " gana masa."
+ " electrode gains mass.": " gana masa.",
+ " M) and ": " M) y ",
+ "Left and right": "Izquierda y derecha",
+ "you predict": "tú predices",
+ "you calculate": "tú calculas",
+ "The half-cell with the lower (more negative) reduction potential is the anode: its metal is oxidized and the electrode loses mass. The other is the cathode: its ions are reduced and metal plates on. Away from 1 M, compare E at the actual concentrations, not E°: when two E° values are close, the concentrations can swap the anode and the cathode.": "La semicelda con el potencial de reducción más bajo (más negativo) es el ánodo: su metal se oxida y el electrodo pierde masa. La otra es el cátodo: sus iones se reducen y se deposita metal. Lejos de 1 M, compara E a las concentraciones reales, no E°: cuando dos valores de E° son cercanos, las concentraciones pueden intercambiar el ánodo y el cátodo.",
+ "Work out E for each half-cell at its own concentration: E = E° + (0.0592 ÷ z) log [ion], where z is the charge of the ion. The lower one is oxidized.": "Calcula E de cada semicelda a su propia concentración: E = E° + (0.0592 ÷ z) log [ion], donde z es la carga del ion. La más baja se oxida."
 }

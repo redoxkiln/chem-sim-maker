@@ -5,7 +5,7 @@
   var C = SimKit.colors, D = SimKit.draw, COL = [C.blue, C.orange, C.green, C.purple];
   // Kc values at the stated temperature and reaction enthalpies in kJ (measured, rounded as in common data tables).
   var RX = [
-    { n: 'N₂O₄ ⇌ 2 NO₂', sp: ['N₂O₄', 'NO₂'], nu: [-1, 2], K: 0.212, T: 100, dH: 57.2, init: [1.0, 0] },
+    { n: 'N₂O₄ ⇌ 2 NO₂', sp: ['N₂O₄', 'NO₂'], nu: [-1, 2], K: 0.500, T: 100, dH: 57.2, init: [1.0, 0] },
     { n: 'H₂ + I₂ ⇌ 2 HI', sp: ['H₂', 'I₂', 'HI'], nu: [-1, -1, 2], K: 50.5, T: 448, dH: -9.4, init: [1.0, 1.0, 0] },
     { n: 'PCl₅ ⇌ PCl₃ + Cl₂', sp: ['PCl₅', 'PCl₃', 'Cl₂'], nu: [-1, 1, 1], K: 0.0245, T: 250, dH: 87.9, init: [1.0, 0, 0] },
     { n: 'CO + H₂O ⇌ CO₂ + H₂', sp: ['CO', 'H₂O', 'CO₂', 'H₂'], nu: [-1, -1, 1, 1], K: 5.10, T: 527, dH: -41.2, init: [1.0, 1.0, 0, 0] },
@@ -14,7 +14,8 @@
   ];
   var SUP = { 2: '²', 3: '³' };
   function rx(sim) { return RX[+sim.get('rxn')]; }
-  function Kat(sim) { var r = rx(sim), T1 = r.T + 273.15, T2 = T1 + sim.get('dT'); return r.K * Math.exp(-r.dH * 1000 / 8.314 * (1 / T2 - 1 / T1)); }
+  // Kc from the van 't Hoff equation for Kp, with (T1/T2)^(change in moles of gas) to turn Kp back into Kc
+  function Kat(sim) { var r = rx(sim), T1 = r.T + 273.15, T2 = T1 + sim.get('dT'), dn = r.nu.reduce(function (a, b) { return a + b; }, 0); return r.K * Math.pow(T1 / T2, dn) * Math.exp(-r.dH * 1000 / 8.314 * (1 / T2 - 1 / T1)); }
   function parts(r, c) { var F = 1, B = 1, i; for (i = 0; i < c.length; i++) { if (r.nu[i] < 0) F *= Math.pow(c[i], -r.nu[i]); else B *= Math.pow(c[i], r.nu[i]); } return { F: F, B: B }; }
   function Qof(r, c) { var p = parts(r, c); return p.F > 0 ? p.B / p.F : (p.B > 0 ? Infinity : NaN); }
   function solve(r, c, K) { // signed extent that takes c to equilibrium
@@ -38,7 +39,7 @@
     tagline: 'Compare Q with K, predict the shift, then watch it happen.',
     tryFirst: [{ label: 'Start the reaction', play: true }],
     autoplay: false,
-    dt: 1 / 60, resetKeepsControls: true,
+    dt: 1 / 60, runAgain: true,
     controls: [
       { id: 'rxn', type: 'select', label: 'Reaction (all gases)', value: '0', options: RX.map(function (r, i) { return { value: String(i), label: r.n }; }) },
       { type: 'heading', label: 'Starting concentrations' },

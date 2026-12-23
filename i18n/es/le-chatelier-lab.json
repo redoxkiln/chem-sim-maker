@@ -1,15 +1,12 @@
 {
  "That belongs to Part ": "Eso pertenece a la Parte ",
  ". Switch parts first.": ". Primero cambia de parte.",
- "Tube 2 already has extra KSCN. Press Reset for fresh tubes.": "El tubo 2 ya tiene KSCN extra. Presiona Reiniciar para tener tubos nuevos.",
  "KSCN crystals dissolved in tube 2. Compare it with tube 1.": "Se disolvieron cristales de KSCN en el tubo 2. Compáralo con el tubo 1.",
- "Tube 3 already has AgNO₃. Press Reset for fresh tubes.": "El tubo 3 ya tiene AgNO₃. Presiona Reiniciar para tener tubos nuevos.",
  "A white solid, AgSCN, forms in tube 3. Compare the liquid with tube 1.": "Se forma un sólido blanco, AgSCN, en el tubo 3. Compara el líquido con el tubo 1.",
  "Tube 4 is in the hot bath. Compare it with tube 1.": "El tubo 4 está en el baño caliente. Compáralo con el tubo 1.",
  "Tube 4 is in the ice bath. Compare it with tube 1.": "El tubo 4 está en el baño de hielo. Compáralo con el tubo 1.",
  "Tube 1 already has its 20 drops of water.": "El tubo 1 ya tiene sus 20 gotas de agua.",
  "20 drops of water added to tube 1, the control.": "Se agregaron 20 gotas de agua al tubo 1, el control.",
- "Tube 2 already has MgCl₂. Press Reset for fresh tubes.": "El tubo 2 ya tiene MgCl₂. Presiona Reiniciar para tener tubos nuevos.",
  "20 drops of 1.0 M MgCl₂ added to tube 2. Wait, then compare with tube 1.": "Se agregaron 20 gotas de MgCl₂ 1.0 M al tubo 2. Espera y luego compara con el tubo 1.",
  "Drop ": "Gota ",
  " of 0.10 M HCl added to tube 3. Watch for 10 seconds.": " de HCl 0.10 M agregada al tubo 3. Observa durante 10 segundos.",
@@ -158,5 +155,8 @@
  "[OH⁻] = ": "[OH⁻] = ",
  " M     [Mg²⁺] = ": " M     [Mg²⁺] = ",
  "Ksp": "Ksp",
- "@ctx (pk>0.5?|pink": "rosa"
+ "@ctx (pk>0.5?|pink": "rosa",
+ "Tube 2 already has extra KSCN. Press New run for fresh tubes.": "El tubo 2 ya tiene KSCN extra. Presiona Nueva corrida para tener tubos nuevos.",
+ "Tube 3 already has AgNO₃. Press New run for fresh tubes.": "El tubo 3 ya tiene AgNO₃. Presiona Nueva corrida para tener tubos nuevos.",
+ "Tube 2 already has MgCl₂. Press New run for fresh tubes.": "El tubo 2 ya tiene MgCl₂. Presiona Nueva corrida para tener tubos nuevos."
 }

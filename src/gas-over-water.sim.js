@@ -11,7 +11,7 @@
     title: 'Gas Collected over Water',
     tagline: 'Collect hydrogen over water, then subtract the water vapor.',
     tryFirst: [{ label: 'React the metal', play: true }],
-    dt: 1 / 60, autoplay: false, resetKeepsControls: true, clock: false,
+    dt: 1 / 60, autoplay: false, runAgain: true, clock: false,
     controls: [
       { id: 'metal', type: 'select', label: 'Metal', value: 'Mg', options: Object.keys(MET).map(function (k) { return { value: k, label: k }; }) },
       { id: 'mass', type: 'slider', label: 'Mass of metal', min: 0.010, max: 0.200, step: 0.002, value: 0.040, format: function (v) { return v.toFixed(3) + ' g'; } },

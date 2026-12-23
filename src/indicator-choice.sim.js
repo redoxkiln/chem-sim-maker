@@ -68,7 +68,7 @@
     },
     init: function (sim) { analyze(sim); },
     onControl: function (sim, id) { if (id !== 'V' && id !== 'verdict') analyze(sim); },
-    update: function (sim) { var st = sim.state, sys = SYS[sim.get('sys')], V = sim.get('V'), pH = sys.pH(V); st.pH = pH; sim.readout('pH', pH); sim.readout('eq', st.pHeq); sim.readout('end', st.vMid === null ? NaN : st.vMid); sim.readout('err', st.err === null ? NaN : st.err); sim.graph('curve').set('now', [[V, pH]]); },
+    update: function (sim) { var st = sim.state, sys = SYS[sim.get('sys')], V = sim.get('V'), pH = sys.pH(V); st.pH = pH; sim.readout('pH', pH); sim.readout('eq', st.pHeq); var vd = sim.get('verdict'); sim.readout('end', !vd || st.vMid === null ? NaN : st.vMid); sim.readout('err', !vd || st.err === null ? NaN : st.err); sim.graph('curve').set('now', [[V, pH]]); },
     draw: function (sim, ctx) {
       var st = sim.state, sys = SYS[sim.get('sys')], ind = IND[sim.get('ind')], V = sim.get('V'), pH = st.pH === undefined ? sys.pH(V) : st.pH, col = color(ind, pH), i;
       // burette

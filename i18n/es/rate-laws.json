@@ -74,5 +74,6 @@
  "Reading the trials table": "Cómo leer la tabla de ensayos",
  "Pick two trials where only one concentration changed.  rate₂ ÷ rate₁ = (conc₂ ÷ conc₁)^order": "Elige dos ensayos donde solo cambió una concentración.  rapidez₂ ÷ rapidez₁ = (conc₂ ÷ conc₁)^orden",
  "Doubling: rate ×1 → order 0,   rate ×2 → order 1,   rate ×4 → order 2.   Then k = rate ÷ ([A]^m[B]^n).": "Al duplicar: rapidez ×1 → orden 0,   rapidez ×2 → orden 1,   rapidez ×4 → orden 2.   Luego k = rapidez ÷ ([A]^m[B]^n).",
- "Half-life": "Vida media"
+ "Half-life": "Vida media",
+ "New mystery reaction. The old trials were cleared.": "Nueva reacción misteriosa. Se borraron los ensayos anteriores."
 }

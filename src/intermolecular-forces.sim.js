@@ -83,7 +83,7 @@
     table: {
       title: 'Data table',
       columns: [{ id: 'f', label: 'Substance' }, { id: 'M', label: 'Molar mass', unit: 'g/mol', fixed: 2 }, { id: 'e', label: 'Electrons', fixed: 0 }, { id: 'mu', label: 'Dipole moment', unit: 'D', fixed: 2 }, { id: 'imf', label: 'Forces' }, { id: 'mp', label: 'Melting point', unit: '°C', fixed: 1 }, { id: 'bp', label: 'Boiling point', unit: '°C', fixed: 1 }],
-      record: function (sim) { var a = S[sim.get('a')]; return { f: a.f, M: a.M, e: a.e, mu: a.mu, imf: forces(a).join(', '), mp: a.mp, bp: a.bp }; }
+      record: function (sim) { var a = S[sim.get('a')]; if (sim.state.hidden) return { f: a.f, M: a.M, e: a.e, mu: '?', imf: 'you predict', mp: '?', bp: '?' }; return { f: a.f, M: a.M, e: a.e, mu: a.mu, imf: forces(a).join(', '), mp: a.mp, bp: a.bp }; }
     },
     about: {
       model: [

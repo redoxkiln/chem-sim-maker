@@ -52,7 +52,6 @@
  "Up to 6 electron domains (expanded octets)": "Hasta 6 dominios de electrones (octetos expandidos)",
  "Molecule or ion": "Molécula o ion",
  "Build my own with the sliders": "Armar la mía con los deslizadores",
- "  (needs 6-domain level)": "  (requiere el nivel de 6 dominios)",
  "Atoms bonded to the central atom": "Átomos enlazados al átomo central",
  "Lone pairs on the central atom": "Pares libres en el átomo central",
  "Show": "Mostrar",
@@ -89,7 +88,6 @@
  " lone pair": " par",
  "Electron-domain geometry": "Geometría de dominios de electrones",
  "Molecular shape": "Forma molecular",
- "Ideal bond angle": "Ángulo de enlace ideal",
  "Measured bond angle": "Ángulo de enlace medido",
  "Polar molecule?": "¿Molécula polar?",
  "Yes: dipoles do not cancel": "Sí: los dipolos no se cancelan",
@@ -100,5 +98,9 @@
  "seesaw": "balancín",
  "T-shaped": "forma de T",
  "@ctx (m.lp===1?|": " libre",
- "@ctx (m.lp===1?'':|s": "es libres"
+ "@ctx (m.lp===1?'':|s": "es libres",
+ "  (needs the up-to-6 level)": "  (requiere el nivel de hasta 6)",
+ ") has more than four electron domains. Set Level to “Up to 6 electron domains” to see it.": ") tiene más de cuatro dominios de electrones. Cambia Nivel a “Hasta 6 dominios de electrones” para verla.",
+ "ideal ": "ideal ",
+ "Predicted bond angle": "Ángulo de enlace predicho"
 }

@@ -44,7 +44,7 @@
     tagline: 'Move the electron between levels and see the light it gives out.',
     tryFirst: [{ label: 'Drop from level 3 to 2', set: { hi: 3, lo: 2 }, play: true }, { label: 'Drop from level 2 to 1', set: { hi: 2, lo: 1 }, play: true }],
     autoplay: false,
-    dt: 1 / 60, stepSize: 6, clock: false, resetKeepsControls: false,
+    dt: 1 / 60, stepSize: 6, clock: false,
     controls: [
       { id: 'mode', type: 'select', label: 'What happens', value: 'emit', options: [
         { value: 'emit', label: 'Emission: the electron falls and gives out light' }, { value: 'absorb', label: 'Absorption: the electron takes in light and rises' }] },

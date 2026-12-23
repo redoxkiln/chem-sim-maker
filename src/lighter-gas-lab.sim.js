@@ -139,7 +139,7 @@
   function renderLog(sim) { buildUI(sim); if (ui) ui.log.textContent = logText(); }
 
   // Worked analysis for one trial, written with the R the student picked.
-  function trialCalc(d, ru) {
+  function trialCalc(d, ru, own) {
     var u = RU[ru], mg = d.mb - d.ma, pw = VP[d.T], pg = d.P - pw, Pu = u.conv(pg), V = d.V, T = d.T + 273.15, n = Pu * (V / 1000) / (u.R * T), M = mg / n, out = [];
     out.push('Trial ' + d.trial + (d.recorded ? '' : ' (not recorded yet)'));
     out.push('  mass of gas = ' + f3(d.mb) + ' g − ' + f3(d.ma) + ' g = ' + f3(mg) + ' g');
@@ -148,7 +148,8 @@
     out.push('  V = ' + f1(V) + ' mL = ' + (V / 1000).toFixed(4) + ' L      T = ' + d.T + ' °C + 273.15 = ' + T.toFixed(2) + ' K');
     out.push('  n = PV ÷ RT = (' + Pu.toFixed(u.dp) + ' ' + u.unit + ')(' + (V / 1000).toFixed(4) + ' L) ÷ (' + u.Rtext + ' × ' + T.toFixed(2) + ' K) = ' + sg(n, 3) + ' mol');
     out.push('  M = mass ÷ n = ' + f3(mg) + ' g ÷ ' + sg(n, 3) + ' mol = ' + M.toFixed(1) + ' g/mol');
-    var err = (M - M_BUT) / M_BUT * 100; out.push('  Against butane, 58.12 g/mol: ' + Math.abs(err).toFixed(1) + '% ' + (err < 0 ? 'low' : 'high'));
+    if (own) { var err = (M - own) / own * 100; out.push('  Against this lighter, ' + own.toFixed(2) + ' g/mol: ' + Math.abs(err).toFixed(1) + '% ' + (err < 0 ? 'low' : 'high')); }
+    else out.push('  Compare with butane, 58.12 g/mol, and propane, 44.10 g/mol. Turn on “Reveal what is in this lighter” to get the percent error.');
     if (M < M_BUT && M > M_PRO) out.push('  If it is a blend: X(propane) = (58.12 − ' + M.toFixed(1) + ') ÷ 14.02 = ' + ((M_BUT - M) / 14.02).toFixed(2));
     var k = d.kinds;
     if (Math.abs(d.dh) > 0.3) out.push('  ! Levels not matched (inside ' + f1(Math.abs(d.dh)) + ' cm ' + (d.dh > 0 ? 'higher' : 'lower') + '): the gas was not at barometric pressure, so the volume is ' + (d.dh > 0 ? 'too large and M comes out too low.' : 'too small and M comes out too high.'));
@@ -161,10 +162,10 @@
   }
   function kindsOf(events) { var k = {}; events.forEach(function (e) { k[e.kind] = true; }); return k; }
   function calcText(sim) {
-    var ru = sim.get('Ru'), parts = [];
+    var ru = sim.get('Ru'), parts = [], own = sim.get('reveal') ? session().M : 0;
     parts.push('R = ' + RU[ru].Rtext + '. It is the same constant as 0.08206 L·atm/(mol·K) = 8.314 L·kPa/(mol·K) = 62.36 L·torr/(mol·K), because 1 atm = 760 torr = 101.325 kPa. Use the R whose pressure unit matches your P.');
-    sim.rows.forEach(function (r) { if (r.calc) parts.push(trialCalc(r.calc, ru)); });
-    var cur = currentData(sim); if (cur && !sim.state.tr.recorded) parts.push(trialCalc(cur, ru));
+    sim.rows.forEach(function (r) { if (r.calc) parts.push(trialCalc(r.calc, ru, own)); });
+    var cur = currentData(sim); if (cur && !sim.state.tr.recorded) parts.push(trialCalc(cur, ru, own));
     if (parts.length === 1) parts.push('Finish a trial (weigh, collect, match the levels, weigh again) and the steps appear here with your numbers.');
     return parts.join('\n\n');
   }
@@ -182,7 +183,7 @@
     title: 'Lab: Molar Mass of the Gas in a Lighter', copyButton: false,   // this lab has its own Calculations and Error log cards
     tagline: 'Simulation only: never try this outside a supervised lab. Weigh a lighter, trap its gas, find the molar mass.',
     tryFirst: [{ label: 'Dry and weigh the lighter', press: 'Dry and weigh the lighter' }],
-    dt: 1 / 60, clock: false, transport: false, resetKeepsControls: true,
+    dt: 1 / 60, clock: false, transport: false,
     controls: [
       { id: 'Tw', type: 'slider', label: 'Water temperature', min: 17, max: 30, step: 1, value: 21, unit: '°C' },
       { id: 'Pb', type: 'slider', label: 'Barometric pressure posted', min: 745, max: 770, step: 1, value: 758, unit: 'torr' },

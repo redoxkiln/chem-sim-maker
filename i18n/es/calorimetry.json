@@ -162,5 +162,17 @@
  "exothermic": "exotérmica",
  "endothermic": "endotérmica",
  "The sign flips: what the solution gains, the reaction lost.": "El signo cambia: lo que gana la solución, lo perdió la reacción.",
- "@ctx n:|silver": "plata"
+ "@ctx n:|silver": "plata",
+ "Choose a metal first.": "Primero elige un metal.",
+ "Run the experiment first, then decide.": "Primero haz el experimento y luego decide.",
+ "Answer checked: ": "Respuesta revisada: ",
+ "correct": "correcta",
+ "not correct": "incorrecta",
+ "Correct. It is ": "Correcto. Es ",
+ "Not yet. Check your ΔT for the metal and for the water, then divide again.": "Todavía no. Revisa tu ΔT del metal y del agua, y luego divide otra vez.",
+ "My answer: the unknown is": "Mi respuesta: el metal desconocido es",
+ "Choose a metal": "Elige un metal",
+ "Check my answer": "Revisar mi respuesta",
+ "Specific heats to compare with (J/g·°C)": "Calores específicos para comparar (J/g·°C)",
+ "Then choose your answer and press Check my answer.": "Luego elige tu respuesta y presiona Revisar mi respuesta."
 }

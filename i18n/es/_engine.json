@@ -58,7 +58,6 @@
  " at ": " en ",
  ". Step moves on a little at a time.": ". Paso avanza un poco a la vez.",
  "Running.": "En marcha.",
- "Reset: back to the start.": "Reiniciar: de vuelta al inicio.",
  ". Keyboard: arrow keys move a ring, Enter taps, Space picks up and puts down.": ". Teclado: las flechas mueven un anillo, Enter toca, la barra espaciadora toma y suelta.",
  "Enter": "Enter",
  "Escape": "Escape",
@@ -67,5 +66,14 @@
  "on": "sí",
  "@credit": "Creado por Andrew Irvine. Libre para usar, compartir y adaptar dando crédito. Prohibida su venta. Licencia: PolyForm Noncommercial 1.0.0.",
  "Report or fix": "Reportar o corregir",
- "Something wrong, or a better wording? Tell the author. Opens a short form in a new tab.": "¿Algo está mal o tienes una mejor traducción? Avísale al autor. Abre un formulario corto en otra pestaña."
+ "Something wrong, or a better wording? Tell the author. Opens a short form in a new tab.": "¿Algo está mal o tienes una mejor traducción? Avísale al autor. Abre un formulario corto en otra pestaña.",
+ "New run": "Nueva corrida",
+ "Starts the experiment again with the same settings": "Empieza el experimento otra vez con los mismos ajustes",
+ "Puts every setting back to the way the page opened and hides the answers. Your data table and lab log stay.": "Regresa todos los ajustes a como estaban al abrir la página y oculta las respuestas. Tu tabla de datos y tu bitácora de laboratorio se quedan.",
+ "A new run started with this setting.": "Empezó una corrida nueva con este ajuste.",
+ "Switched on: ": "Activado: ",
+ "Name:\\nMy answer:": "Nombre:\\nMi respuesta:",
+ "New run, same settings.": "Corrida nueva, mismos ajustes.",
+ "Reset: every setting is back to the way the page opened.": "Reiniciar: todos los ajustes están como al abrir la página.",
+ " Your data table is still here. Press Clear to empty it.": " Tu tabla de datos sigue aquí. Presiona Borrar para vaciarla."
 }

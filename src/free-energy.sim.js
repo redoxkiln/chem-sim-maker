@@ -70,7 +70,7 @@
       vals.forEach(function (v, k) { var h = SimKit.clamp(v[1] * sc, -130, 130), x = bx + 20 + k * 105; ctx.fillStyle = v[2]; ctx.fillRect(x, h > 0 ? zy - h : zy, 64, Math.abs(h)); D.text(ctx, v[0], x + 32, zy + (h > 0 ? 18 : -8), { size: 14, bold: true, align: 'center' }); D.text(ctx, sg(v[1]) + ' kJ', x + 32, h > 0 ? zy - h - 6 : zy - h + 16, { size: 13, align: 'center' }); if (k < 2) D.text(ctx, k === 0 ? '+' : '=', x + 84, zy + 5, { size: 18, bold: true, align: 'center' }); });
       // worked line
       var y = 392; D.text(ctx, 'ΔG° = ΔH° − TΔS° = (' + sg(r.dH) + ' kJ) − (' + T + ' K)(' + sg(r.dS / 1000, 4) + ' kJ/K) = ' + sg(dG) + ' kJ', 30, y, { size: 14.5, bold: true });
-      var fav = Math.abs(dG) < 0.05 ? 'At equilibrium under standard conditions.' : (dG < 0 ? 'Thermodynamically favorable (spontaneous) at ' + T + ' K.' : 'Not favorable at ' + T + ' K. The reverse process is.');
+      var fav = Math.abs(dG) < 0.05 ? 'At equilibrium under standard conditions.' : adv ? (dG < 0 ? 'At standard conditions (Q = 1): favorable at ' + T + ' K.' : 'At standard conditions (Q = 1): not favorable at ' + T + ' K.') : (dG < 0 ? 'Thermodynamically favorable (spontaneous) at ' + T + ' K.' : 'Not favorable at ' + T + ' K. The reverse process is.');
       D.text(ctx, fav, 30, y + 26, { size: 15.5, bold: true, color: dG < 0 ? C.green : C.red });
       var lnK = -dG * 1000 / (R * T), l10 = lnK / Math.LN10;
       if (!adv) { D.text(ctx, 'K = e^(−ΔG°/RT) = ' + sciLog(l10) + (dG < 0 ? '   (K > 1: products favored)' : '   (K < 1: reactants favored)'), 30, y + 52, { size: 14 });
@@ -78,7 +78,7 @@
         else D.text(ctx, 'No switch-over: ΔH° and ΔS° push the same way at every temperature.', 30, y + 76, { size: 14 }); }
       else { var lq = sim.get('logQ'), dGq = dG + R * T * lq * Math.LN10 / 1000;
         D.text(ctx, 'K = ' + sciLog(l10) + '     Q = ' + sciLog(lq) + '     ' + (Math.abs(lq - l10) < 0.13 ? 'Q ≈ K' : (lq < l10 ? 'Q < K' : 'Q > K')), 30, y + 52, { size: 14 });
-        D.text(ctx, 'ΔG = ΔG° + RT ln Q = ' + sg(dG) + ' + ' + sg(R * T * lq * Math.LN10 / 1000).replace('+', '') + ' = ' + sg(dGq) + ' kJ:  ' + (Math.abs(dGq) < 0.5 ? 'at equilibrium' : (dGq < 0 ? 'runs forward' : 'runs in reverse')), 30, y + 76, { size: 14, bold: true, color: dGq < 0 ? C.green : C.red }); }
+        D.text(ctx, 'ΔG = ΔG° + RT ln Q = ' + sg(dG) + ' + ' + sg(R * T * lq * Math.LN10 / 1000).replace('+', '') + ' = ' + sg(dGq) + ' kJ:  ' + (Math.abs(dGq) < 0.5 ? 'at equilibrium' : (dGq < 0 ? 'at this Q it runs forward' : 'at this Q it runs in reverse')), 30, y + 76, { size: 14, bold: true, color: dGq < 0 ? C.green : C.red }); }
       // 2 x 2 sign table
       var tx = 440, ty = 96, cw = 165, ch = 62; D.text(ctx, 'The four sign cases', tx, ty - 10, { size: 14, bold: true });
       var cases = [[-1, 1, 'Always favorable'], [-1, -1, 'Favorable at LOW T'], [1, 1, 'Favorable at HIGH T'], [1, -1, 'Never favorable']];

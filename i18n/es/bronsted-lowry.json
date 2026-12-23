@@ -55,5 +55,7 @@
  "→ reactants favored": "→ se favorecen los reactivos",
  "@ctx [|acid": "ácido",
  "@ctx ['acid',|base": "base",
- "ACIDS": "ÁCIDOS"
+ "ACIDS": "ÁCIDOS",
+ "First reactant": "Primer reactivo",
+ "Second reactant": "Segundo reactivo"
 }

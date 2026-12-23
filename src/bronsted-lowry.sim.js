@@ -19,8 +19,8 @@
     tryFirst: 'Pick an acid and a base, then follow the H⁺.',
     dt: 1 / 60, transport: false, clock: false, autoplay: true,
     controls: [
-      { id: 'acid', type: 'select', label: 'Acid (the H⁺ donor)', value: '7', options: P.map(function (p, i) { return { value: String(i), label: p.a }; }) },
-      { id: 'base', type: 'select', label: 'Base (the H⁺ acceptor)', value: '3', options: P.map(function (p, i) { return { value: String(i), label: p.b }; }) },
+      { id: 'acid', type: 'select', label: 'First reactant', value: '7', options: P.map(function (p, i) { return { value: String(i), label: p.a }; }) },
+      { id: 'base', type: 'select', label: 'Second reactant', value: '3', options: P.map(function (p, i) { return { value: String(i), label: p.b }; }) },
       { id: 'labels', type: 'toggle', label: 'Show the labels and the answer', value: false, hint: 'Decide for yourself first, then turn on to check.' },
       { type: 'button', label: 'Random pair', primary: true, onClick: function (sim) { var i, j; do { i = Math.floor(Math.random() * P.length); j = Math.floor(Math.random() * P.length); } while (i === j); sim.set('acid', String(i)); sim.set('base', String(j)); sim.set('labels', false); } }
     ],
@@ -49,6 +49,10 @@
       ]
     },
     init: function (sim) { sim.state.t = 0; },
+    update: function (sim) {       // the menus only say which one is the acid once the labels are on
+      var show = sim.get('labels'); if (sim.state.lab === show) return; sim.state.lab = show;
+      sim.setControl('acid', { label: show ? 'Acid (the H⁺ donor)' : 'First reactant' }); sim.setControl('base', { label: show ? 'Base (the H⁺ acceptor)' : 'Second reactant' });
+    },
     step: function (sim, dt) { sim.state.t += dt; },
     draw: function (sim, ctx) {
       var st = sim.state, s = pick(sim), show = sim.get('labels'), xs = [110, 300, 500, 690], y0 = 62, i;
@@ -79,9 +83,10 @@
       D.text(ctx, 'ACIDS', ax, cy, { size: 12.5, bold: true, align: 'center', color: C.red }); D.text(ctx, 'pKa', 330, cy, { size: 12.5, bold: true, align: 'center' }); D.text(ctx, 'CONJUGATE BASES', bx, cy, { size: 12.5, bold: true, align: 'center', color: C.blue });
       D.text(ctx, 'strongest acid', 30, cy + rh, { size: 11, color: '#51606f' }); D.text(ctx, 'weakest acid', 30, cy + rh * P.length, { size: 11, color: '#51606f' });
       D.text(ctx, 'weakest base', 560, cy + rh, { size: 11, color: '#51606f' }); D.text(ctx, 'strongest base', 560, cy + rh * P.length, { size: 11, color: '#51606f' });
-      P.forEach(function (p, k) { var yy = cy + rh * (k + 1), isA = k === s.i, isB = k === s.j;
+      P.forEach(function (p, k) { var yy = cy + rh * (k + 1), isA = show && k === s.i, isB = show && k === s.j;
         if (isA) { ctx.fillStyle = '#fde8df'; D.roundRect(ctx, ax - 70, yy - 13, 140, 17, 4); ctx.fill(); } if (isB) { ctx.fillStyle = '#dcebf7'; D.roundRect(ctx, bx - 70, yy - 13, 140, 17, 4); ctx.fill(); }
         D.text(ctx, p.a, ax, yy, { size: 13, align: 'center', bold: isA }); D.text(ctx, p.pKa.toFixed(p.strong ? 0 : 2).replace('-', '−') + (p.strong ? ' (strong)' : ''), 330, yy, { size: 12, align: 'center', color: '#51606f' }); D.text(ctx, p.b, bx, yy, { size: 13, align: 'center', bold: isB }); });
+      if (!show) return;
       if (s.i !== s.j) { var ya = cy + rh * (s.i + 1) - 4, yb = cy + rh * (s.j + 1) - 4; ctx.strokeStyle = C.orange; ctx.fillStyle = C.orange; ctx.lineWidth = 2; D.arrow(ctx, ax + 74, ya, bx - 74, yb, 8); }
       D.text(ctx, 'Rule of thumb:', 650, 300, { size: 12.5, bold: true }); D.text(ctx, 'arrow slopes DOWN', 650, 320, { size: 12.5 }); D.text(ctx, '→ products favored', 650, 337, { size: 12.5, color: C.green });
       D.text(ctx, 'arrow slopes UP', 650, 362, { size: 12.5 }); D.text(ctx, '→ reactants favored', 650, 379, { size: 12.5, color: C.red });

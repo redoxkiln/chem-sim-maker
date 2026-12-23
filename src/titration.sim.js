@@ -78,12 +78,13 @@
     title: 'Acid-Base Titration',
     tagline: 'Add base from the burette and catch the color change.',
     tryFirst: [{ label: 'Add 5.00 mL', press: '+ 5.00 mL' }, { label: 'Add 1 drop', press: '+ 1 drop' }],
-    dt: 1 / 60, stepSize: 6, clock: false, resetKeepsControls: true,
+    dt: 1 / 60, stepSize: 6, clock: false, runAgain: true,
     controls: [
       { id: 'sys', type: 'select', label: 'Titration', value: 'strong', options: Object.keys(SYSTEMS).map(function (k) { return { value: k, label: SYSTEMS[k].label }; }) },
       { more: true, id: 'pKa', type: 'slider', label: 'pKa of your weak acid', min: 2, max: 11, step: 0.05, value: 6, format: function (v) { return v.toFixed(2); } },
       { more: true, id: 'Ca', type: 'slider', label: 'Concentration in the flask', min: 0.05, max: 0.2, step: 0.005, value: 0.1, format: function (v) { return v.toFixed(3) + ' mol/L'; } },
-      { more: true, id: 'mystery', type: 'toggle', label: 'Mystery sample (hide the flask concentration)', value: false },
+      { more: true, id: 'mystery', type: 'toggle', label: 'Mystery sample (hide the flask concentration)', value: false, hint: 'Switching this on or off starts the titration over.' },
+      { more: true, id: 'reveal', type: 'button', label: 'Reveal the concentration', onClick: function (sim) { var st = sim.state; if (st.mystery === null) return; if (!st.revealed) sim.log('Mystery concentration revealed.', 'info'); st.revealed = true; sim.message('The flask held ' + st.mystery.toFixed(3) + ' mol/L. Your readings are still here.'); } },
       { more: true, id: 'Ct', type: 'slider', label: 'Concentration in the burette', min: 0.05, max: 0.2, step: 0.005, value: 0.1, format: function (v) { return v.toFixed(3) + ' mol/L'; } },
       { id: 'ind', type: 'select', label: 'Indicator', value: 'phph', options: Object.keys(INDICATORS).map(function (k) { return { value: k, label: INDICATORS[k].label }; }) },
       { type: 'heading', label: 'Add from the burette' },
@@ -143,7 +144,7 @@
       st.added = 0; st.lastRow = -1; st.dropT = 0; st.flowAcc = 0;
       st.v0 = Math.round((0.10 + Math.random() * 1.4) * 100) / 100; st.refillAt = 0; st.left = BURETTE - st.v0;   // a real burette is filled to just below 0 and read
       st.mystery = sim.get('mystery') ? SimKit.once('titrMystery', function () { return 0.05 + 0.005 * Math.floor(Math.random() * 31); }) : null;
-      sim.show('Ca', st.mystery === null);
+      sim.show('Ca', st.mystery === null); sim.show('reveal', st.mystery !== null); st.revealed = false;
       sim.show('pKa', sim.get('sys') === 'custom');
       sim.set('tap', '0');
       sim.clearRows(); plotPoint(sim); wholeCurve(sim);
@@ -154,7 +155,7 @@
       if (id === 'whole') { wholeCurve(sim); return; }
       if (id === 'sys') sim.set('Ct', v === 'h3po4' || v === 'carbonate' ? 0.2 : 0.1);   // room in the burette for every equivalence point
       if (id === 'mystery') {
-        if (!v) { sim.set('Ca', SimKit.once('titrMystery', function () { return 0.05 + 0.005 * Math.floor(Math.random() * 31); })); sim.log('Mystery concentration revealed.', 'info'); }   // reveal; turning it back on brings the same sample
+        sim.log(v ? 'Mystery sample put in the flask.' : 'Mystery sample put away. A known sample is in the flask.', 'info');   // the answer shows only when Reveal is pressed; switching back brings the same mystery sample
       }
       sim.reset(true);
     },
@@ -207,7 +208,7 @@
       ctx.strokeStyle = '#16202b'; ctx.lineWidth = 1.5; ctx.beginPath();
       ctx.moveTo(fx - 14, neckTop); ctx.lineTo(fx - 14, neckBot); ctx.lineTo(fx - half, base); ctx.lineTo(fx + half, base); ctx.lineTo(fx + 14, neckBot); ctx.lineTo(fx + 14, neckTop); ctx.stroke();
       D.text(ctx, sys.analyte, fx + half + 14, 430, { size: 16, bold: true });
-      D.text(ctx, st.mystery !== null ? 'concentration unknown' : sim.get('Ca').toFixed(3) + ' mol/L', fx + half + 14, 450, { size: 14, color: '#51606f' });
+      D.text(ctx, st.mystery !== null ? (st.revealed ? 'it was ' + st.mystery.toFixed(3) + ' mol/L' : 'concentration unknown') : sim.get('Ca').toFixed(3) + ' mol/L', fx + half + 14, 450, { size: 14, color: '#51606f' });
       D.text(ctx, '25.00 mL at the start', fx + half + 14, 468, { size: 14, color: '#51606f' });
       // pH meter
       var mx = 520, my = 60;

@@ -52,7 +52,7 @@
     sim.setControl('c', { min: 0, max: s.max, step: s.step, value: Math.round(s.max * 0.5 / s.step) * s.step });
     sim.set('wl', Math.min(850, s.peak));
     st.mystery = sim.get('mystery') ? mysteryFor(sim) : null;
-    sim.show('c', st.mystery === null);
+    sim.show('c', st.mystery === null); sim.show('reveal', st.mystery !== null); st.revealed = false;
     sim.graph('cal').setLabels({ x: 'Concentration (' + s.unit + ')' });
     sim.clearRows();
   }
@@ -66,7 +66,8 @@
     controls: [
       { id: 'solute', type: 'select', label: 'Solution', value: 'blue', options: Object.keys(SOLUTES).map(function (k) { return { value: k, label: SOLUTES[k].label }; }) },
       { id: 'c', type: 'slider', label: 'Concentration', min: 0, max: 12, step: 0.5, value: 6, format: function (v, sim) { var s = SOLUTES[sim.values.solute || 'blue']; return v.toFixed(s.dec) + ' ' + s.unit; } },
-      { more: true, id: 'mystery', type: 'toggle', label: 'Unknown sample (hide the concentration)', value: false },
+      { more: true, id: 'mystery', type: 'toggle', label: 'Unknown sample (hide the concentration)', value: false, hint: 'Switch it off to go back to your own concentration and make standards.' },
+      { more: true, id: 'reveal', type: 'button', label: 'Reveal the unknown', onClick: function (sim) { var st = sim.state, s = sol(sim); if (st.mystery === null) return; if (!st.revealed) sim.log('Unknown concentration revealed.', 'info'); st.revealed = true; sim.message('The unknown is ' + st.mystery.toFixed(s.dec) + ' ' + s.unit + '.'); } },
       { id: 'wl', type: 'slider', label: 'Wavelength of the light', min: 380, max: 850, step: 5, value: 630, format: function (v) { return v + ' nm  (' + colorName(v) + ')'; } },
       { more: true, id: 'b', type: 'select', label: 'Width of the cuvette (path length)', value: '1', options: [{ value: '0.5', label: '0.50 cm' }, { value: '1', label: '1.00 cm' }, { value: '2', label: '2.00 cm' }] },
       { type: 'button', label: 'Go to the wavelength absorbed most', onClick: function (sim) { sim.set('wl', Math.min(850, sol(sim).peak)); } }
@@ -121,17 +122,16 @@
     onControl: function (sim, id, v) {
       if (id === 'solute') { setup(sim); replot(sim); }
       else if (id === 'mystery') {
-        var s = sol(sim), st = sim.state;
-        if (v) st.mystery = mysteryFor(sim);   // the same unknown for this solute all session
-        else { if (st.mystery !== null) { sim.set('c', st.mystery); sim.log('Unknown concentration revealed.', 'info'); } st.mystery = null; }
-        sim.show('c', st.mystery === null);
+        var st = sim.state;
+        st.mystery = v ? mysteryFor(sim) : null;   // the same unknown for this solute all session; switching it off never gives the answer away
+        st.revealed = false; sim.message(''); sim.show('c', !v); sim.show('reveal', !!v);
       }
     },
 
     update: function (sim) {
       var s = sol(sim), A = absorbance(sim), st = sim.state, pts = [];
       sim.readout('A', A); sim.readout('T', 100 * Math.pow(10, -A)); sim.readout('wl', sim.get('wl'));
-      sim.readoutLabel('c', 'Concentration', st.mystery !== null ? '' : s.unit); sim.readout('c', st.mystery !== null ? 'unknown' : sim.get('c'));
+      sim.readoutLabel('c', 'Concentration', st.mystery !== null && !st.revealed ? '' : s.unit); sim.readout('c', st.mystery !== null ? (st.revealed ? st.mystery : 'unknown') : sim.get('c'));
       for (var wl = 380; wl <= 850; wl += 2) pts.push([wl, epsAt(s, wl) * concM(sim) * path(sim)]);
       var g = sim.graph('spec'); g.set('s', pts); g.setMarkers([{ x: sim.get('wl'), label: sim.get('wl') + ' nm', color: C.red }]);
     },

@@ -10,7 +10,6 @@
  "Weighed while the paper was still damp.": "Se pesó cuando el papel todavía estaba húmedo.",
  "Dried and weighed, but some solid stayed behind on the beaker wall and the stirring rod.": "Secado y pesado, pero quedó algo de sólido en la pared del vaso y en la varilla de agitación.",
  "Dried in the oven at low heat and weighed.": "Secado en el horno de secado a baja temperatura y pesado.",
- "This run is finished. Record it, then press Reset for a new sample of the same unknown.": "Esta corrida terminó. Regístrala y luego presiona Reiniciar para pesar otra porción de la misma muestra desconocida.",
  "Lab: Gravimetric Analysis of a Carbonate": "Laboratorio: análisis gravimétrico de un carbonato",
  "Trap the carbonate in a solid, weigh it, and let stoichiometry do the rest.": "Atrapa el carbonato en un sólido, pésalo y deja que la estequiometría haga el resto.",
  "Do the next step": "Hacer el siguiente paso",
@@ -105,5 +104,6 @@
  "solid and the percent carbonate are too high.": "del sólido y el porcentaje de carbonato salen demasiado altos.",
  "Solid left behind: the final mass is too low, so the": "Sólido que quedó atrás: la masa final es demasiado baja, así que el",
  "percent carbonate is too low.": "porcentaje de carbonato sale demasiado bajo.",
- "@ctx 'dry and weigh',|done": "listo"
+ "@ctx 'dry and weigh',|done": "listo",
+ "This run is finished. Record it, then press New run for a new sample of the same unknown.": "Esta corrida terminó. Regístrala y luego presiona Nueva corrida para pesar otra porción de la misma muestra desconocida."
 }

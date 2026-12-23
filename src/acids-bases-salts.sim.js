@@ -46,7 +46,7 @@
     if (k === 'wb' || k === 'saltB') out.approx = 14 + Math.log10(Math.sqrt(KW / Ka * c));
     return out;
   }
-  function fracLabel(k) { return k === 'wa' || k === 'sa' ? 'Percent ionized' : (k === 'neutral' ? 'Percent reacted with water' : 'Percent reacted with water'); }
+  function fracLabel(k) { return k === 'wa' || k === 'sa' || k === 'sb' ? 'Percent ionized' : 'Percent reacted with water'; }   // a strong base comes apart into ions; it does not react with water
   function replot(sim) {
     var pts = [], k = sol(sim).kind, c, g = sim.graph('pct'), i;
     var top = conc(sim) <= 0.01 ? 0.01 : (conc(sim) <= 0.1 ? 0.1 : 1);          // zoom the graph to the range being explored
@@ -97,7 +97,7 @@
     ],
     table: {
       title: 'Data table',
-      columns: [{ id: 's', label: 'Solute' }, { id: 'c', label: 'Concentration', unit: 'mol/L', sig: 2 }, { id: 'pH', label: 'pH', fixed: 2 }, { id: 'H', label: '[H₃O⁺]', unit: 'mol/L', sig: 3 }, { id: 'pct', label: 'Percent reacted', unit: '%' }],
+      columns: [{ id: 's', label: 'Solute' }, { id: 'c', label: 'Concentration', unit: 'mol/L', sig: 2 }, { id: 'pH', label: 'pH', fixed: 2 }, { id: 'H', label: '[H₃O⁺]', unit: 'mol/L', sig: 3 }, { id: 'pct', label: 'Percent ionized or reacted', unit: '%' }],
       record: function (sim) { var r = solve(sim, conc(sim)), s = sol(sim); return { s: s.label.replace(/^[^:]*: /, '').replace(/^.*, /, ''), c: conc(sim), pH: r.pH, H: r.H, pct: r.frac === null ? '—' : SimKit.fmt(100 * r.frac, 3) }; }
     },
     about: {

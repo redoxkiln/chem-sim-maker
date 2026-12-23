@@ -62,7 +62,6 @@
  "Slide the control to add strong acid or strong base.": "Desliza el control para agregar ácido fuerte o base fuerte.",
  "In the buffer: H₃O⁺ + ": "En el amortiguador: H₃O⁺ + ",
  "In the buffer: OH⁻ + ": "En el amortiguador: OH⁻ + ",
- "The buffer is used up: more was added than it could react with.": "El amortiguador se agotó: se agregó más de lo que podía neutralizar.",
  "The strong ": " ",
  "acid": "acid",
  "base": "base",
@@ -75,5 +74,9 @@
  "weak acid and its conjugate base": "ácido débil y su base conjugada",
  "amount at the start": "cantidad al inicio",
  "@ctx (v < 0 ?|acid": "El ácido fuerte",
- "@ctx (v < 0 ? 'acid' :|base": "La base fuerte"
+ "@ctx (v < 0 ? 'acid' :|base": "La base fuerte",
+ "The buffer is used up: nothing is left to react with more ": "El amortiguador se agotó: ya no queda nada que reaccione con más ",
+ "acid.": "ácido.",
+ "base.": "base.",
+ "The buffer is nearly used up, so the pH is starting to move quickly.": "El amortiguador está casi agotado, así que el pH empieza a cambiar rápido."
 }

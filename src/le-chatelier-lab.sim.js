@@ -20,12 +20,12 @@
   function freshB() { var s = Math.pow(KSP / 4, 1 / 3), V = 0.002, t = { nMg: 0, nH: 0, V: V, n0: SOLID0 + s * V, drops: 0, last: null }; t.d = deqB(t); return t; }
   function need(sim, part) { if (sim.get('part') !== part) { sim.message('That belongs to Part ' + (part === 'A' ? 'A' : 'B') + '. Switch parts first.'); return false; } return true; }
   var ACT = {
-    kscn: function (sim) { var t = sim.state.A[1]; if (t.last) { sim.message('Tube 2 already has extra KSCN. Press Reset for fresh tubes.'); return; } t.SCN += 0.020; t.last = 'kscn'; sim.state.focus = 1; sim.message('KSCN crystals dissolved in tube 2. Compare it with tube 1.'); },
-    ag: function (sim) { var t = sim.state.A[2]; if (t.last) { sim.message('Tube 3 already has AgNO₃. Press Reset for fresh tubes.'); return; } t.Ag += 0.0048; t.last = 'ag'; sim.state.focus = 2; sim.message('A white solid, AgSCN, forms in tube 3. Compare the liquid with tube 1.'); },
+    kscn: function (sim) { var t = sim.state.A[1]; if (t.last) { sim.message('Tube 2 already has extra KSCN. Press New run for fresh tubes.'); return; } t.SCN += 0.020; t.last = 'kscn'; sim.state.focus = 1; sim.message('KSCN crystals dissolved in tube 2. Compare it with tube 1.'); },
+    ag: function (sim) { var t = sim.state.A[2]; if (t.last) { sim.message('Tube 3 already has AgNO₃. Press New run for fresh tubes.'); return; } t.Ag += 0.0048; t.last = 'ag'; sim.state.focus = 2; sim.message('A white solid, AgSCN, forms in tube 3. Compare the liquid with tube 1.'); },
     hot: function (sim) { var t = sim.state.A[3]; t.T = 90; t.last = 'hot'; sim.state.focus = 3; sim.message('Tube 4 is in the hot bath. Compare it with tube 1.'); },
     ice: function (sim) { var t = sim.state.A[3]; t.T = 2; t.last = 'ice'; sim.state.focus = 3; sim.message('Tube 4 is in the ice bath. Compare it with tube 1.'); },
     water: function (sim) { var t = sim.state.B[0]; if (t.last) { sim.message('Tube 1 already has its 20 drops of water.'); return; } t.V += 0.001; t.last = 'water'; sim.state.focus = 0; sim.message('20 drops of water added to tube 1, the control.'); },
-    mg: function (sim) { var t = sim.state.B[1]; if (t.last) { sim.message('Tube 2 already has MgCl₂. Press Reset for fresh tubes.'); return; } t.V += 0.001; t.nMg += 0.001; t.last = 'mg'; sim.state.focus = 1; sim.message('20 drops of 1.0 M MgCl₂ added to tube 2. Wait, then compare with tube 1.'); },
+    mg: function (sim) { var t = sim.state.B[1]; if (t.last) { sim.message('Tube 2 already has MgCl₂. Press New run for fresh tubes.'); return; } t.V += 0.001; t.nMg += 0.001; t.last = 'mg'; sim.state.focus = 1; sim.message('20 drops of 1.0 M MgCl₂ added to tube 2. Wait, then compare with tube 1.'); },
     hcl: function (sim) { var t = sim.state.B[2]; t.V += DROP; t.nH += DROP * 0.10; t.drops++; t.last = 'hcl'; sim.state.focus = 2; sim.message('Drop ' + t.drops + ' of 0.10 M HCl added to tube 3. Watch for 10 seconds.'); }
   };
   function btn(id, label, part, primary) { return { id: id, type: 'button', label: label, primary: primary, onClick: function (sim) { if (need(sim, part)) ACT[id](sim); } }; }
@@ -34,7 +34,7 @@
     title: 'Lab: Le Châtelier’s Principle with Two Equilibria',
     tagline: 'Stress the equilibrium. Predict the color change, then test it.',
     tryFirst: 'Predict what you will see, then press a tube button.',
-    clock: false, transport: false, resetKeepsControls: true,
+    clock: false, transport: false, runAgain: true,
     controls: [
       { id: 'part', type: 'select', label: 'Part of the lab', value: 'A', options: [{ value: 'A', label: 'Part A: Fe³⁺ + SCN⁻ ⇌ FeSCN²⁺' }, { value: 'B', label: 'Part B: Mg(OH)₂(s) ⇌ Mg²⁺ + 2 OH⁻' }] },
       btn('kscn', 'Tube 2: add KSCN crystals', 'A'), btn('ag', 'Tube 3: add 5 drops AgNO₃', 'A'), btn('hot', 'Tube 4: hot bath', 'A'), btn('ice', 'Tube 4: ice bath', 'A'),
@@ -74,7 +74,7 @@
       ]
     },
 
-    init: function (sim) { var st = sim.state; st.A = [freshA(), freshA(), freshA(), freshA()]; st.B = [freshB(), freshB(), freshB()]; st.focus = null; sim.message('Four tubes of the red stock solution are ready. Tube 1 is the control.'); },
+    init: function (sim) { var st = sim.state; st.A = [freshA(), freshA(), freshA(), freshA()]; st.B = [freshB(), freshB(), freshB()]; st.focus = null; sim.message(sim.get('part') === 'B' ? 'Part B: three tubes of shaken Mg(OH)₂ with phenolphthalein. All start as a pale pink haze.' : 'Four tubes of the red stock solution are ready. Tube 1 is the control.'); },
     onControl: function (sim, id) { if (id === 'part') { sim.state.focus = null; sim.message(sim.get('part') === 'A' ? 'Part A: tube 1 is the control. Compare every tube with it.' : 'Part B: three tubes of shaken Mg(OH)₂ with phenolphthalein. All start as a pale pink haze.'); } },
     update: function (sim) {
       var st = sim.state, now = Date.now(), dt = Math.min(0.1, st.clock ? (now - st.clock) / 1000 : 1 / 60), A = sim.get('part') === 'A', why = sim.get('why'), f = st.focus;

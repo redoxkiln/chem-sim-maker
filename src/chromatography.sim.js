@@ -32,11 +32,14 @@
     return out;
   }
 
+  // Rf from the two distances as they are printed (0.01 cm), so a student who divides them gets the same answer. The tiny nudge rounds an exact half up.
+  function rfRead(d, f) { return (Math.round(Math.round(d * 100) / Math.round(f * 100) * 100 + 1e-9) / 100).toFixed(2); }
+
   SimKit.create({
     title: 'Paper Chromatography and TLC',
     tagline: 'Separate an ink into its dyes. How far did each one move?',
     tryFirst: [{ label: 'Run the black ink', set: { sample: 'black' }, play: true }],
-    dt: 1 / 60, autoplay: false, resetKeepsControls: true,
+    dt: 1 / 60, autoplay: false, runAgain: true,
     clock: function (sim) { return 'Time: ' + (sim.state.t / 60).toFixed(1) + ' min'; },
     controls: [
       { id: 'sample', type: 'select', label: 'Ink spotted in lane 1', value: 'black', options: Object.keys(SAMPLES).map(function (k) { return { value: k, label: SAMPLES[k].label }; }) },
@@ -58,7 +61,7 @@
       record: function (sim) {
         var p = sim.state.pick; if (!p) { sim.message('Click a spot on the paper first.'); return null; }
         var sp = spots(sim).filter(function (q) { return q.lane === p.lane && q.dye.id === p.id; })[0]; if (!sp) return null;
-        return { lane: sp.lane === 0 ? '1 (ink)' : String(sp.lane + 1), spot: sp.dye.name.replace(' dye', ''), d: sp.dist, f: front(sim), rf: sim.get('showrf') ? sp.rf.toFixed(2) : 'you calculate' };
+        return { lane: sp.lane === 0 ? '1 (ink)' : String(sp.lane + 1), spot: sp.dye.name.replace(' dye', ''), d: sp.dist, f: front(sim), rf: sim.get('showrf') ? rfRead(sp.dist, front(sim)) : 'you calculate' };
       }
     },
     about: {
@@ -158,7 +161,7 @@
           D.text(ctx, 'Clicked spot: ' + sp2.dye.name.replace(' dye', '') + ', lane ' + (sp2.lane + 1), px, 250, { size: 14, bold: true });
           D.text(ctx, 'spot moved ' + sp2.dist.toFixed(2) + ' cm', px, 274, { size: 14 });
           D.text(ctx, 'solvent moved ' + f.toFixed(2) + ' cm', px, 296, { size: 14 });
-          D.text(ctx, sim.get('showrf') && f > 0.3 ? 'Rf = ' + sp2.dist.toFixed(2) + ' / ' + f.toFixed(2) + ' = ' + sp2.rf.toFixed(2) : 'Rf = spot distance ÷ solvent distance = ?', px, 322, { size: 14, bold: true, color: C.blue });
+          D.text(ctx, sim.get('showrf') && f > 0.3 ? 'Rf = ' + sp2.dist.toFixed(2) + ' / ' + f.toFixed(2) + ' = ' + rfRead(sp2.dist, f) : 'Rf = spot distance ÷ solvent distance = ?', px, 322, { size: 14, bold: true, color: C.blue });
         }
       } else if (!low) { D.text(ctx, 'Click a spot to measure it.', px, 250, { size: 14, color: '#51606f' }); }
       // side notes

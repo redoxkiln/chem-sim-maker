@@ -68,13 +68,15 @@
  "ΔG = ΔG° + RT ln Q = ": "ΔG = ΔG° + RT ln Q = ",
  " kJ:  ": " kJ:  ",
  "at equilibrium": "en equilibrio",
- "runs forward": "avanza hacia la derecha",
- "runs in reverse": "avanza en sentido inverso",
  "The four sign cases": "Los cuatro casos de signos",
  "Always favorable": "Siempre favorable",
  "Favorable at LOW T": "Favorable a T BAJA",
  "Favorable at HIGH T": "Favorable a T ALTA",
  "Never favorable": "Nunca favorable",
  "ΔH − means exothermic.  ΔS + means more disorder.": "ΔH − significa exotérmico.  ΔS + significa más desorden.",
- "Favorable does not mean fast.": "Favorable no significa rápido."
+ "Favorable does not mean fast.": "Favorable no significa rápido.",
+ "At standard conditions (Q = 1): favorable at ": "En condiciones estándar (Q = 1): favorable a ",
+ "At standard conditions (Q = 1): not favorable at ": "En condiciones estándar (Q = 1): no es favorable a ",
+ "at this Q it runs forward": "con esta Q avanza hacia la derecha",
+ "at this Q it runs in reverse": "con esta Q avanza en sentido inverso"
 }

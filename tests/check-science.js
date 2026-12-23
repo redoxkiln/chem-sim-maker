@@ -43,7 +43,7 @@ for (const T of [200, 400]) {
 // 4. Equilibrium: N2O4 <=> 2 NO2 settles at the Kc the model is given, at two volumes and two temperatures.
 {
   const AREA_PER_L = 180 * 340, DOTS = 4, RM = 3.5;
-  const Kc = T => 4.63e-3 * (298 / T) * Math.exp(-57200 / 8.314 * (1 / T - 1 / 298));
+  const Kc = T => 6.05e-3 * (298 / T) * Math.exp(-57200 / 8.314 * (1 / T - 1 / 298));
   const kSplit = T => Kc(T) * 1000 * DOTS * 2 * RM * Math.sqrt(Math.PI * KT * T / 46) / AREA_PER_L;
   for (const [T, V] of [[298, 2], [298, 1], [340, 2]]) {
     const e = new SK.Particles({ box: { x0: 0, y0: 0, x1: V * 180, y1: 340 }, seed: 5, collide: true, pointWalls: true });

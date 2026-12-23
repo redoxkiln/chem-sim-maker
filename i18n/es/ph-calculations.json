@@ -60,7 +60,6 @@
  "4. pH = −log x.": "4. pH = −log x.",
  "4. x is [OH⁻]. Find pOH, then pH = 14.00 − pOH.": "4. x es la [OH⁻]. Encuentra el pOH y luego pH = 14.00 − pOH.",
  "5. Percent ionized = x ÷ starting concentration × 100.": "5. Porcentaje de ionización = x ÷ concentración inicial × 100.",
- "Kb = Kw ÷ Ka = 1.0 × 10^−14 ÷ ": "Kb = Kw ÷ Ka = 1.0 × 10^−14 ÷ ",
  "ICE (M)": "ICE (M)",
  "Shortcut (drop the −x):  x = √(": "Atajo (quita el −x):  x = √(",
  "5% check:  ": "Prueba del 5%:  ",
@@ -73,7 +72,6 @@
  "pH = 14.00 − ": "pH = 14.00 − ",
  "Percent ionized = ": "Porcentaje de ionización = ",
  "     (exact quadratic answer: ": "     (respuesta exacta de la cuadrática: ",
- "Careful: x is close to the 1.0 \\u00D7 10^\\u22127 M that water makes by itself, so the real pH is a little farther from 7.": "Cuidado: x está cerca del 1.0 × 10^−7 M que produce el agua por sí sola, así que el pH real está un poco más lejos de 7.",
  " M solution of a weak acid HA has pH ": " M de un ácido débil HA tiene pH ",
  ". Find Ka.": ". Encuentra Ka.",
  "HA + H₂O ⇌ H₃O⁺ + A⁻": "HA + H₂O ⇌ H₃O⁺ + A⁻",
@@ -86,5 +84,8 @@
  "The acid was ": "El ácido era ",
  " (table value ": " (valor de tabla ",
  "). Small differences come from rounding the pH to two decimals.": "). Las pequeñas diferencias vienen de redondear el pH a dos decimales.",
- "A ": "Una solución "
+ "A ": "Una solución ",
+ "Acid ": "Ácido ",
+ "Kb = Kw ÷ Ka = 1.0 × 10⁻¹⁴ ÷ ": "Kb = Kw ÷ Ka = 1.0 × 10⁻¹⁴ ÷ ",
+ "Careful: x is close to the 1.0 × 10⁻⁷ M that water makes by itself, so the real pH is a little farther from 7.": "Cuidado: x está cerca del 1.0 × 10⁻⁷ M que produce el agua por sí sola, así que el pH real está un poco más lejos de 7."
 }

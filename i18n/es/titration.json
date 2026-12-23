@@ -88,5 +88,12 @@
  "The burette ran dry with the tap open. Refill it and read the new starting volume.": "La bureta se vació con la llave abierta. Vuelve a llenarla y lee el nuevo volumen inicial.",
  "concentration unknown": "concentración desconocida",
  "25.00 mL at the start": "25.00 mL al inicio",
- "Color in the flask": "Color en el matraz"
+ "Color in the flask": "Color en el matraz",
+ "Switching this on or off starts the titration over.": "Activar o desactivar esto empieza la titulación otra vez.",
+ "Reveal the concentration": "Revelar la concentración",
+ "The flask held ": "El matraz tenía ",
+ " mol/L. Your readings are still here.": " mol/L. Tus lecturas siguen aquí.",
+ "Mystery sample put in the flask.": "Se puso la muestra misteriosa en el matraz.",
+ "Mystery sample put away. A known sample is in the flask.": "Se guardó la muestra misteriosa. En el matraz hay una muestra conocida.",
+ "it was ": "era de "
 }

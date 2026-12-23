@@ -18,7 +18,7 @@
     title: 'Heating Curves and Phase Changes',
     tagline: 'Energy goes in steadily. Why does the temperature stall?',
     tryFirst: [{ label: 'Start heating', play: true }],
-    autoplay: false, resetKeepsControls: true,
+    autoplay: false, runAgain: true,
     clock: function (sim) { return 'Heater time: ' + Math.round(sim.state.time || 0) + ' s'; },
     controls: [
       { id: 'sub', type: 'select', label: 'Substance', value: 'water', options: [{ value: 'water', label: 'Water' }, { value: 'ethanol', label: 'Ethanol' }, { value: 'benzene', label: 'Benzene' }] },
@@ -62,7 +62,7 @@
     step: function (sim, dt) { var st = sim.state, s = SUB[sim.get('sub')], m = Number(sim.get('m')), P = Number(sim.get('P')), cool = sim.get('dir') === 'cool', H = hmax(s); if (st.done) return;
       var dq = P * dt * FAST, dh = dq / m; if (cool) { if (st.h - dh <= 0) { dq = st.h * m; st.h = 0; st.done = true; } else st.h -= dh; } else { if (st.h + dh >= H) { dq = (H - st.h) * m; st.h = H; st.done = true; } else st.h += dh; }
       if (!st.q) sim.message('');
-      st.q += dq; st.time += dq / P; if (st.done) { sim.pause(); sim.message('Done. Press Reset to run again.'); } },
+      st.q += dq; st.time += dq / P; if (st.done) { sim.pause(); sim.message('Done. Press New run to run again.'); } },
     update: function (sim) { var st = sim.state, s = SUB[sim.get('sub')]; st.ph += 0.016; sim.readout('T', stateOf(s, st.h).T); sim.readout('q', st.q / 1000); sim._redraw = true; },
 
     draw: function (sim, ctx) {
@@ -102,7 +102,7 @@
       var names = cool ? NAMES_C : NAMES_H, tot = 0, order = cool ? [4, 3, 2, 1, 0] : [0, 1, 2, 3, 4];
       order.forEach(function (k, n) { var g = sg[k], yy = y + 30 + n * 21, qk = g.q * m / 1000, on = k === cur.i && st.q > 0 && !st.done; tot += qk; if (on) { ctx.fillStyle = '#fff3cd'; ctx.fillRect(20, yy - 15, 756, 21); }
         D.text(ctx, (n + 1) + '  ' + names[k], 24, yy, { size: 13, bold: on }); var lo = k === 0 ? s.lo : k === 2 ? s.mp : s.bp, hi2 = k === 0 ? s.mp : k === 2 ? s.bp : s.hi;
-        D.text(ctx, g.dT ? 'q = m c ΔT = ' + m + ' g × ' + g.c + ' J/g°C × ' + SimKit.fixed(g.dT, g.dT % 1 ? 1 : 0) + ' °C' : 'q = m ΔH' + (k === 1 ? 'fus' : 'vap') + ' = ' + m + ' g × ' + (k === 1 ? s.fus : s.vap) + ' J/g', 170, yy, { size: 13 });
+        D.text(ctx, g.dT ? 'q = m c ΔT = ' + m + ' g × ' + g.c + ' J/g°C × ' + (cool ? '(−' : '') + SimKit.fixed(g.dT, g.dT % 1 ? 1 : 0) + (cool ? ' °C)' : ' °C') : 'q = ' + (cool ? '−' : '') + 'm ΔH' + (k === 1 ? 'fus' : 'vap') + ' = ' + (cool ? '−' : '') + m + ' g × ' + (k === 1 ? s.fus : s.vap) + ' J/g', 170, yy, { size: 13 });
         D.text(ctx, g.dT ? '(' + (cool ? hi2 + ' to ' + lo : lo + ' to ' + hi2) + ' °C)' : '(stays at ' + (k === 1 ? s.mp : s.bp) + ' °C)', 500, yy, { size: 12, color: grey }); D.text(ctx, (cool ? '−' : '') + qk.toFixed(1) + ' kJ', 772, yy, { size: 13.5, bold: true, align: 'right', color: C.blue }); });
       D.text(ctx, 'Total', 24, y + 30 + 5 * 21 + 2, { size: 13.5, bold: true }); D.text(ctx, (cool ? '−' : '') + tot.toFixed(1) + ' kJ', 772, y + 30 + 5 * 21 + 2, { size: 14, bold: true, align: 'right' });
     }

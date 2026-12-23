@@ -15,6 +15,7 @@
   function am(e) { return AM[e].toPrecision(4); }
   function sub(n) { return n === 1 ? '' : String(n).replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[d]; }); }
   function fOf(comp, k) { return comp.map(function (c) { return c[0] + sub(c[1] * (k || 1)); }).join(''); }
+  function ionic(comp) { return comp.some(function (c) { return ['Na', 'Mg', 'Al', 'K', 'Ca', 'Fe', 'Cu'].indexOf(c[0]) >= 0; }); }   // a metal in the formula: ions, not molecules
   function mOf(comp) { var m = 0; comp.forEach(function (c) { m += AM[c[0]] * c[1]; }); return m; }
   var SUPD = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
   function sig(x, n) { n = n || 3; if (x === 0) return '0'; var e = Math.floor(Math.log10(Math.abs(x))); if (e >= -3 && e < 5) return Number(x.toPrecision(n)).toFixed(Math.max(0, n - 1 - e)); var m = (x / Math.pow(10, e)).toFixed(n - 1); if (m.slice(0, 2) === '10') { m = (1).toFixed(n - 1); e += 1; } return m + ' × 10' + String(e).split('').map(function (d) { return SUPD[d]; }).join(''); }
@@ -27,7 +28,7 @@
     title: 'Moles and Conversions',
     tagline: 'Grams, particles and liters of gas all connect through moles.',
     tryFirst: 'Pick what you start with and what you want to find.',
-    transport: false, clock: false, resetKeepsControls: true,
+    transport: false, clock: false,
     controls: [
       { id: 'mode', type: 'select', label: 'Activity', value: 'map', options: [{ value: 'map', label: 'Mole map: convert between units' }, { value: 'pct', label: 'Percent composition' }, { value: 'emp', label: 'Empirical formula from percent' }] },
       { id: 'sub', type: 'select', label: 'Substance', value: '0', options: SUBS.map(function (s, i) { return { value: String(i), label: s.f + '   ' + s.name }; }) },
@@ -124,11 +125,11 @@
         'Step 2: Grams ÷ atomic mass gives moles of each element. Example: ' + pct[0].toFixed(2) + ' g ÷ ' + am(comp[0][0]) + ' g/mol = ' + mol[0].toFixed(3) + ' mol ' + comp[0][0] + '.',
         'Step 3: Divide every mole amount by the smallest one (' + small.toFixed(3) + ' mol) to get the simplest ratio.',
         mult === 1 ? 'Step 4: The ratios are already whole numbers, so they are the subscripts.' : 'Step 4: Not all whole numbers yet. Multiply every ratio by ' + mult + ' to clear the fraction.',
-        'Step 5: Molar mass ÷ empirical formula mass = ' + (Me * k).toFixed(1) + ' ÷ ' + Me.toFixed(1) + ' = ' + k + '. ' + (k === 1 ? 'The molecular formula is the same as the empirical formula.' : 'Multiply every subscript by ' + k + '.')];
+        ionic(comp) ? 'Step 5: This compound is ionic, so it has no molecules and no molecular formula. The empirical formula is the formula.' : 'Step 5: Molar mass ÷ empirical formula mass = ' + (Me * k).toFixed(1) + ' ÷ ' + Me.toFixed(1) + ' = ' + k + '. ' + (k === 1 ? 'The molecular formula is the same as the empirical formula.' : 'Multiply every subscript by ' + k + '.')];
       D.text(ctx, notes[step], 40, y, { size: 13.5, color: step ? '#16202b' : grey });
       if (step === 3 && mult > 1) D.text(ctx, 'Watch for ratios ending in .5 (× 2), .33 or .67 (× 3), .25 or .75 (× 4). Do not round them away.', 40, y + 22, { size: 12.5, color: C.red });
       if (step >= 4) D.text(ctx, 'Empirical formula:  ' + fOf(comp) + '     (formula mass ' + Me.toFixed(2) + ' g/mol)', 40, y + 46, { size: 17, bold: true, color: C.blue });
-      if (step >= 5) D.text(ctx, 'Molecular formula:  ' + fOf(comp, k), 40, y + 78, { size: 17, bold: true, color: C.green || C.blue });
+      if (step >= 5) D.text(ctx, ionic(comp) ? 'Formula unit:  ' + fOf(comp) : 'Molecular formula:  ' + fOf(comp, k), 40, y + 78, { size: 17, bold: true, color: C.green || C.blue });
     }
   });
 })();

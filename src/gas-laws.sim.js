@@ -81,7 +81,7 @@
   SimKit.create({
     title: 'Gas Laws',
     tagline: 'Squeeze, heat or add gas. What happens to the pressure?',
-    tryFirst: [{ label: 'Heat it to 600 K', set: { T: 600 } }, { label: 'Squeeze it to 10 L', set: { V: 10 } }],
+    tryFirst: [{ label: 'Heat it to 600 K', set: { T: 600 } }, { label: 'Squeeze it to 10 L', set: { mode: 'fixed', V: 10 } }],
     dt: 1 / 240, stepSize: 24,
     controls: [
       { id: 'mode', type: 'select', label: 'Container', value: 'fixed', options: [

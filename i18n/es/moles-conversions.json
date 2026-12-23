@@ -134,5 +134,7 @@
  "iron": "hierro",
  "copper": "cobre",
  "@ctx ]],|molecules": "moléculas",
- "@ctx ]],|atoms": "átomos"
+ "@ctx ]],|atoms": "átomos",
+ "Step 5: This compound is ionic, so it has no molecules and no molecular formula. The empirical formula is the formula.": "Paso 5: este compuesto es iónico, así que no tiene moléculas ni fórmula molecular. La fórmula empírica es su fórmula.",
+ "Formula unit:  ": "Unidad fórmula:  "
 }

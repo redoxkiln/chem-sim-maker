@@ -14,7 +14,7 @@
     title: 'Electrolysis and Electroplating',
     tagline: 'Push a current through a solution and plate out metal.',
     tryFirst: [{ label: 'Plate copper', set: { ion: 'Cu' }, play: true }],
-    dt: 1 / 60, resetKeepsControls: true, autoplay: false,
+    dt: 1 / 60, runAgain: true, autoplay: false,
     clock: function (sim) { var t = sim.state.t; return 'Time: ' + Math.floor(t / 60) + ' min ' + Math.floor(t % 60) + ' s'; },
     controls: [
       { id: 'ion', type: 'select', label: 'Solution', value: 'Cu', options: Object.keys(ION).map(function (k) { return { value: k, label: ION[k].water ? 'Water with a little acid (makes H₂ and O₂)' : k + SUPS[ION[k].z] + ' solution (' + ION[k].n + ' plating)' }; }) },
@@ -47,10 +47,10 @@
         'Compare with the Galvanic Cells sim: which electrode is negative in each kind of cell, and why?'
       ]
     },
-    init: function (sim) { var st = sim.state, w = sim.get('ion') === 'H2O'; st.t = 0; st.acc = 0; sim.graph('m').set('m', [[0, 0]]); sim.graph('m').setLabels({ y: w ? 'H₂ gas (mL)' : 'Mass plated (g)' }); sim.readoutLabel('m', w ? 'H₂ gas made' : 'Metal plated', w ? 'mL' : 'g'); sim.message('Press Play to switch on the power supply.'); },
-    onControl: function (sim, id) { if (id === 'ion') sim.reset(true); },
+    init: function (sim) { var st = sim.state, w = sim.get('ion') === 'H2O'; st.t = 0; st.acc = 0; st.pts = [[0, 0]]; sim.graph('m').set('m', [[0, 0]]); sim.graph('m').setLabels({ y: w ? 'H₂ gas (mL)' : 'Mass plated (g)' }); sim.readoutLabel('m', w ? 'H₂ gas made' : 'Metal plated', w ? 'mL' : 'g'); sim.message('Press Play to switch on the power supply.'); },
+    onControl: function (sim, id) { if (id === 'ion') sim.reset(true); if (id === 'steps') sim.graph('m').set('m', sim.get('steps') ? sim.state.pts : []); },
     step: function (sim, dt) { var st = sim.state; st.t += dt * 60; st.acc += dt; if (st.t > 1) sim.message('');
-      if (st.acc > 0.2) { st.acc = 0; var io = ION[sim.get('ion')], ne = sim.get('I') * st.t / F; sim.graph('m').add('m', st.t / 60, io.water ? ne / 2 * 24470 : ne / io.z * io.M); } },
+      if (st.acc > 0.2) { st.acc = 0; var io = ION[sim.get('ion')], ne = sim.get('I') * st.t / F; st.pts.push([st.t / 60, io.water ? ne / 2 * 24470 : ne / io.z * io.M]); if (sim.get('steps')) sim.graph('m').set('m', st.pts); } },
     update: function (sim) { var st = sim.state, io = ION[sim.get('ion')], q = sim.get('I') * st.t, ne = q / F, show = sim.get('steps'); sim.readout('q', show ? q : NaN); sim.readout('ne', show ? ne : NaN); sim.readout('m', show ? (io.water ? ne / 2 * 24470 : ne / io.z * io.M) : NaN); },
     draw: function (sim, ctx) {
       var st = sim.state, k = sim.get('ion'), io = ION[k], I = sim.get('I'), t = st.t, q = I * t, ne = q / F, show = sim.get('steps'), on = t > 0, i;

@@ -12,7 +12,7 @@
     Tc99m: { label: 'Technetium-99m (half-life 6.01 hours)', parent: 'Tc-99m', daughter: 'Tc-99', half: 6.01, unit: 'hours' },
     Co60: { label: 'Cobalt-60 (half-life 5.27 years)', parent: 'Co-60', daughter: 'Ni-60', half: 5.27, unit: 'years' },
     Rn222: { label: 'Radon-222 (half-life 3.82 days)', parent: 'Rn-222', daughter: 'Po-218', half: 3.82, unit: 'days' },
-    U238: { label: 'Uranium-238 (half-life 4.47 billion years)', parent: 'U-238', daughter: 'Pb-206', half: 4.47, unit: 'billion years' }
+    U238: { label: 'Uranium-238 (half-life 4.47 billion years)', parent: 'U-238', daughter: 'Th-234', half: 4.47, unit: 'billion years' }
   };
   function iso(sim) { return ISOTOPES[sim.get('iso')]; }
   function halfLives(sim) { return sim.t / SECONDS_PER_HALF_LIFE; }
@@ -22,13 +22,13 @@
     tagline: 'One atom is unpredictable. A big sample follows a pattern.',
     tryFirst: [{ label: 'Start the decay', play: true }, { label: 'Only 16 atoms', set: { N: '16' }, play: true }],
     autoplay: false,
-    dt: 1 / 120, stepSize: 6, resetKeepsControls: true,
+    dt: 1 / 120, stepSize: 6, runAgain: true,
     clock: function (sim) { var h = halfLives(sim), i = iso(sim); return SimKit.fixed(h, 2) + ' half-lives  (' + SimKit.fmt(h * i.half, 3) + ' ' + i.unit + ')'; },
     controls: [
       { id: 'iso', type: 'select', label: 'Isotope', value: 'C14', options: Object.keys(ISOTOPES).map(function (k) { return { value: k, label: ISOTOPES[k].label }; }) },
       { id: 'N', type: 'select', label: 'Atoms in the sample', value: '400', options: [
         { value: '16', label: '16 atoms' }, { value: '100', label: '100 atoms' }, { value: '400', label: '400 atoms' }, { value: '1600', label: '1600 atoms' }] },
-      { id: 'theory', type: 'toggle', label: 'Show the expected curve', value: true, hint: 'Changing the isotope or sample starts a new run. Reset repeats the run with a fresh sample.' }
+      { id: 'theory', type: 'toggle', label: 'Show the expected curve', value: true, hint: 'Changing the isotope or sample starts a new run. New run repeats the run with a fresh sample.' }
     ],
     readouts: [
       { id: 'left', label: 'Undecayed atoms', unit: '', fixed: 0 },
@@ -60,7 +60,7 @@
       limits: [
         'A real sample has an enormous number of atoms, so its curve is smooth. With 16 or 100 atoms the randomness is easy to see.',
         'Time is compressed: one half-life takes four seconds on screen, whichever isotope is chosen.',
-        'Only the first decay is shown. Uranium-238 reaches lead-206 through a long chain of steps, and polonium-218 from radon is itself radioactive.'
+        'Only the first decay is shown. The thorium-234 from uranium-238 keeps decaying through a long chain of steps that ends at lead-206, and the polonium-218 from radon is radioactive too.'
       ],
       tryThis: [
         'Run 16 atoms several times. How close to 8 atoms are left after one half-life? Now try 1600 atoms.',
@@ -106,7 +106,7 @@
         sim.addRow({ n: st.nextRow, t: st.nextRow * i.half, left: st.left, exp: st.N * Math.pow(0.5, st.nextRow), pct: 100 * st.left / st.N });
         st.nextRow++;
       }
-      if (h >= MAX_HALF_LIVES - 1e-9) { st.done = true; sim.pause(); sim.message('Eight half-lives have passed. Press Reset to run again.'); }
+      if (h >= MAX_HALF_LIVES - 1e-9) { st.done = true; sim.pause(); sim.message('Eight half-lives have passed. Press New run to run again.'); }
     },
 
     update: function (sim) {

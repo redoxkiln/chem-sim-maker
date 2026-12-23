@@ -156,7 +156,7 @@
     }
     function bufferCase(acidName, baseName, ca, cb, Ka, region, half) {
       out.title = (half ? 'Half-equivalence point' : 'Buffer region') + (region ? ' ' + region : ''); out.control = [acidName, baseName];
-      out.why = half ? [acidName + ' and ' + baseName + ' are present in equal amounts.', 'So pH = pKa = ' + pK(Ka).toFixed(2) + '.'] : ['Both ' + acidName + ' and ' + baseName + ' are present: a buffer.', hhLine(Ka, ca, cb)];
+      out.why = half ? [acidName + ' and ' + baseName + ' are present in equal amounts.', 'So pH ≈ pKa = ' + pK(Ka).toFixed(2) + '.'] : ['Both ' + acidName + ' and ' + baseName + ' are present: a buffer.', hhLine(Ka, ca, cb)];
       out.ice = bufferIce(acidName, baseName, ca, cb, Ka); out.route = out.ice.pH;
     }
   }
@@ -183,12 +183,14 @@
         var p1 = analyze(sim, Math.max(0, kp.V - 0.1)).pH, p2 = analyze(sim, kp.V + 0.1).pH, lo = Math.min(p1, p2), hi = Math.max(p1, p2);
         var good = IND.filter(function (d) { return d[1] >= lo && d[2] <= hi; }).map(function (d) { return d[0]; });
         note = p1.toFixed(1) + ' to ' + p2.toFixed(1); fits = good.length ? good.join(', ') : 'none';
-      } else if (kp.mark === '½') fits = 'pH = pKa';
-      sim.addRow({ pt: kp.name, V: kp.V, pH: an.pH, note: note, fits: fits });
+      } else if (kp.mark === '½') fits = 'pH ≈ pKa';
+      addPoint(sim, { pt: kp.name, V: kp.V, real: an.pH, jump: note, fits: fits });
     });
     sim.show('pK1', !!AN[sim.get('an')].custom); sim.show('pK2', AN[sim.get('an')].custom === 2);
     sim.message(sim.get('tit') === 'weak' && !weakAllowed(A) ? 'A weak titrant is offered only for one-proton acids and bases. Using the strong one here.' : '');
   }
+  // Practice mode keeps the pH out of the data table until the answers are switched on.
+  function addPoint(sim, r) { var hide = sim.get('tables') === 'blank'; r.pH = hide ? 'you calculate' : r.real; r.note = hide && r.jump ? '?' : r.jump; sim.addRow(r); }
   function setV(sim, v) { var st = sim.state; st.V = SimKit.clamp(v, 0, st.xMax); sim.set('V', st.V); }
   function jump(sim, way) {
     var st = sim.state, ks = st.keys.map(function (k) { return k.V; }).sort(function (a, b) { return a - b; }), i;
@@ -234,7 +236,7 @@
       { type: 'button', label: 'Key point ▶', primary: true, onClick: function (sim) { jump(sim, 1); } },
       { type: 'heading', label: 'Tables' },
       { id: 'tables', type: 'select', label: 'BCA and ICE tables', value: 'full', options: [{ value: 'full', label: 'Show the worked tables' }, { value: 'blank', label: 'Practice: hide the answers' }] },
-      { type: 'button', label: 'Add this point to the data table', onClick: function (sim) { var an = analyze(sim, sim.state.V); sim.addRow({ pt: 'My point', V: an.V, pH: an.pH, note: '', fits: '' }); } }
+      { type: 'button', label: 'Add this point to the data table', onClick: function (sim) { var an = analyze(sim, sim.state.V); addPoint(sim, { pt: 'My point', V: an.V, real: an.pH, jump: '', fits: '' }); } }
     ],
     readouts: [
       { id: 'V', label: 'Volume added', unit: 'mL', fixed: 2 }, { id: 'pH', label: 'pH (exact)', unit: '', fixed: 2 },
@@ -276,7 +278,7 @@
     footer: 'A model, not a measurement. Runs on this computer only. Nothing is sent anywhere.',
 
     init: function (sim) { sim.state.V = 0; rebuild(sim); },
-    onControl: function (sim, id, v) { if (id === 'V') { sim.state.V = v; return; } if (id === 'tables') return; rebuild(sim); },
+    onControl: function (sim, id, v) { if (id === 'V') { sim.state.V = v; return; } if (id === 'tables') { var rows = sim.rows.slice(); sim.clearRows(); rows.forEach(function (r) { addPoint(sim, r); }); return; } rebuild(sim); },
     onPointer: function (sim, kind, pt) {
       if ((kind === 'down' || kind === 'drag') && pt.x > PX0 - 12 && pt.x < PX1 + 12 && pt.y > PY1 - 12 && pt.y < PY0 + 22) {
         var v = (pt.x - PX0) / (PX1 - PX0) * sim.state.xMax, st = sim.state, best = null;
@@ -287,7 +289,7 @@
 
     update: function (sim) {
       var an = analyze(sim, sim.state.V), blank = sim.get('tables') === 'blank';
-      sim.readout('V', an.V); sim.readout('pH', an.pH); sim.readout('Vt', an.Vt); sim.readout('veq', veq(sim));
+      sim.readout('V', an.V); sim.readout('pH', blank ? '?' : an.pH); sim.readout('Vt', an.Vt); sim.readout('veq', veq(sim));
       sim.readout('route', blank ? '?' : (an.route === null ? '—' : SimKit.fixed(an.route, 2)));
     },
 
@@ -315,7 +317,7 @@
 
       // ================= what controls the pH
       var rx = 416, rw = 368;
-      D.text(ctx, st.V.toFixed(2) + ' mL added     pH ' + SimKit.fixed(an.pH, 2), rx, 20, { size: 15, bold: true });
+      D.text(ctx, st.V.toFixed(2) + ' mL added     pH ' + (blank ? '?' : SimKit.fixed(an.pH, 2)), rx, 20, { size: 15, bold: true });
       ctx.fillStyle = '#eaf3fb'; D.roundRect(ctx, rx, 30, rw, 24 + 18 * Math.max(2, an.why.length) + 6, 8); ctx.fill();
       if (blank) { D.text(ctx, 'Practice', rx + 10, 48, { size: 14.5, bold: true, color: C.blue }); D.text(ctx, 'Which species control the pH at this point? Why?', rx + 10, 67, { size: 12.5 }); D.text(ctx, 'Fill in the tables on paper, then switch the answers back on.', rx + 10, 85, { size: 12.5 }); }
       else { D.text(ctx, an.title || '', rx + 10, 48, { size: 14.5, bold: true, color: C.blue }); an.why.forEach(function (line, j) { D.text(ctx, line, rx + 10, 67 + 18 * j, { size: 12.5 }); }); }
@@ -327,8 +329,8 @@
         if (on) { ctx.fillStyle = C.red; ctx.beginPath(); ctx.arc(rx + 5, yy + rh / 2 + 1, 3.5, 0, 2 * Math.PI); ctx.fill(); }
         D.text(ctx, s.name, rx + 14, yy + rh / 2 + 5, { size: 12.5, bold: on, color: s.spectator ? '#7b8794' : '#16202b' });
         ctx.fillStyle = '#eef1f5'; ctx.fillRect(bx, yy + 3, bw, rh - 6);
-        ctx.fillStyle = s.spectator ? '#b9c2cc' : (on ? C.red : C.blue); ctx.fillRect(bx, yy + 3, Math.max(1, bw * frac), rh - 6);
-        D.text(ctx, SimKit.fmt(s.c, 2), rx + rw, yy + rh / 2 + 5, { size: 12, align: 'right' });
+        ctx.fillStyle = s.spectator ? '#b9c2cc' : (on ? C.red : C.blue); if (!blank) ctx.fillRect(bx, yy + 3, Math.max(1, bw * frac), rh - 6);
+        D.text(ctx, blank ? '?' : SimKit.fmt(s.c, 2), rx + rw, yy + rh / 2 + 5, { size: 12, align: 'right' });
       });
 
       // ================= BCA table

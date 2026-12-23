@@ -19,7 +19,7 @@
     title: 'Photoelectron Spectra',
     tagline: 'Knock electrons out of atoms. The peaks show the subshells.',
     tryFirst: 'Look at neon. Which peak is the 1s?',
-    transport: false, clock: false, resetKeepsControls: true,
+    transport: false, clock: false,
     controls: [
       { id: 'mode', type: 'select', label: 'Activity', value: 'explore', options: [{ value: 'explore', label: 'Explore an element' }, { value: 'compare', label: 'Compare two elements' }, { value: 'mystery', label: 'Mystery element' }] },
       { id: 'el', type: 'select', label: 'Element', value: '10', options: EL.map(function (e, i) { return { value: String(i), label: (i + 1) + '  ' + e[0] + '  ' + e[1] }; }) },
@@ -39,7 +39,7 @@
         'Peaks far to the left are electrons held tightly, close to the nucleus. The peak farthest right is the outermost subshell. Its energy is the first ionization energy.',
         'The energy axis runs backward (high on the left) and is a log scale, so that 1s electrons at hundreds of MJ/mol and valence electrons below 1 MJ/mol fit on one graph.',
         'Binding energies are tabulated experimental values in MJ/mol for elements 1 to 20.',
-        'Moving across a period, every peak shifts left: more protons pull harder on every subshell.'
+        'Moving across a period, the peaks shift left: more protons pull harder on every subshell. Oxygen and sulfur are the exceptions: their outermost peak sits a little to the right of the one for nitrogen or phosphorus, because two electrons share one p orbital and repel.'
       ],
       limits: [
         'Real spectra have peak widths, splitting and background that are not shown. Real peak heights also depend on how easily each subshell absorbs the light, so they are only roughly proportional to electron count.',
@@ -80,8 +80,12 @@
         D.text(ctx, 'The 1s peak is farthest left: those electrons feel almost the full pull of all ' + (i + 1) + ' proton' + (i ? 's' : '') + '.', X0, y + 48, { size: 13 }); }
       else if (mode === 'compare') { var j = Number(sim.get('el2')), a = EL[i], b = EL[j], pj = peaks(j); if (i === j) D.text(ctx, 'Pick two different elements.', X0, y, { size: 14 }); else { var hi = j > i ? b : a, lo = j > i ? a : b, zh = Math.max(i, j) + 1, zl = Math.min(i, j) + 1;
           D.text(ctx, '1s:  ' + a[0] + ' ' + pk[0].e + '   and   ' + b[0] + ' ' + pj[0].e + ' MJ/mol', X0, y, { size: 14.5, bold: true });
-          D.text(ctx, 'Every shared peak of ' + hi[1] + ' sits farther left: ' + zh + ' protons, against ' + zl + ' in ' + lo[1] + ', pull harder on each subshell.', X0, y + 26, { size: 13 });
-          if (pj.length !== pk.length) D.text(ctx, 'One atom has an extra peak far to the right: a new, higher subshell whose electrons are much easier to remove.', X0, y + 48, { size: 13 });
+          // the exception: a p⁴ atom (O, S) beside a p³ atom (N, P). The paired p electrons repel, so that one peak sits to the right.
+          var ph = j > i ? pj : pk, pl = j > i ? pk : pj, odd = ph.filter(function (p) { return pl.some(function (q) { return q.sub === p.sub && q.e > p.e; }); })[0], oddL = odd && pl.filter(function (q) { return q.sub === odd.sub; })[0];
+          if (odd) { D.text(ctx, 'The shared peaks of ' + hi[1] + ' sit farther left (' + zh + ' protons against ' + zl + '), except ' + odd.sub + ': ' + odd.e + ' against ' + oddL.e + ' MJ/mol.', X0, y + 26, { size: 13 });
+            D.text(ctx, 'In ' + hi[1] + ' two electrons share one ' + odd.sub + ' orbital and repel each other, so one of them is easier to remove.', X0, y + 48, { size: 13 }); }
+          else D.text(ctx, 'Every shared peak of ' + hi[1] + ' sits farther left: ' + zh + ' protons, against ' + zl + ' in ' + lo[1] + ', pull harder on each subshell.', X0, y + 26, { size: 13 });
+          if (odd) { /* the two lines above say it */ } else if (pj.length !== pk.length) D.text(ctx, 'One atom has an extra peak far to the right: a new, higher subshell whose electrons are much easier to remove.', X0, y + 48, { size: 13 });
           else D.text(ctx, 'Same subshells in both. Compare the heights of the last peak to see where the extra electrons went.', X0, y + 48, { size: 13 });
           if (sim.get('cfg')) D.text(ctx, a[0] + ':  ' + config(i) + '          ' + b[0] + ':  ' + config(j), X0, y + 74, { size: 14, bold: true, color: C.blue }); } }
       else { if (solved) { D.text(ctx, 'Correct: ' + EL[i][1] + ',  ' + config(i), X0, y, { size: 16, bold: true, color: C.green || C.blue }); D.text(ctx, 'Press New mystery element for another.', X0, y + 26, { size: 13, color: grey }); }

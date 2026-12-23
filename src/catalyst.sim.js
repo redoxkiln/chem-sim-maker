@@ -28,7 +28,7 @@
     tagline: 'The same reaction with and without a catalyst. Which finishes first?',
     tryFirst: [{ label: 'Start both boxes', play: true }],
     autoplay: false,
-    dt: 1 / 60, resetKeepsControls: true,
+    dt: 1 / 60, runAgain: true,
     controls: [
       { id: 'T', type: 'slider', label: 'Temperature', min: 300, max: 1500, step: 25, value: 600, unit: 'K' },
       { id: 'eac', type: 'slider', label: 'Activation energy with the catalyst', min: 40, max: 130, step: 5, value: 80, format: function (v) { return v + ' kJ/mol'; }, hint: 'Example value. The real number depends on the metal and its surface.' },

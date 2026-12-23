@@ -27,7 +27,6 @@
  "xenon difluoride": "difluoruro de xenón",
  "xenon tetrafluoride": "tetrafluoruro de xenón",
  "triiodide ion": "ion triyoduro",
- "That one needs more than an octet on the central atom. Change the level to try it.": "Esa necesita más de un octeto en el átomo central. Cambia el nivel para intentarla.",
  "Hydrogen holds exactly two electrons: one single bond and no lone pairs.": "El hidrógeno completa su capa con exactamente dos electrones: un enlace sencillo y ningún par libre.",
  "You have placed ": "Has colocado ",
  " electrons but only ": " electrones, pero solo hay ",
@@ -113,5 +112,16 @@
  "ethene": "eteno",
  "ethyne": "etino",
  "borane": "borano",
- "ozone": "ozono"
+ "ozone": "ozono",
+ ") puts more than 8 electrons on its central atom. Set Level to “Expanded octets allowed” to build it. ": ") pone más de 8 electrones en su átomo central. Cambia Nivel a “Se permiten octetos expandidos” para armarla. ",
+ " is still on the screen.": " sigue en la pantalla.",
+ " bond: ": " enlace: ",
+ "single": "sencillo",
+ "double": "doble",
+ "triple": "triple",
+ " lone pair": " par libre",
+ " lone pairs": " pares libres",
+ ", formal charge ": ", carga formal ",
+ "“Show a best structure” was pressed for this one.": "Aquí se presionó “Mostrar una mejor estructura”.",
+ "Octet structure: accepted": "Estructura con octeto: aceptada"
 }

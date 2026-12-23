@@ -5,7 +5,7 @@
   var C = SimKit.colors, D = SimKit.draw;
 
   // ---- real chemistry used to set the model ----
-  var KC_298 = 4.63e-3;        // mol/L at 25 C for N2O4 <=> 2 NO2
+  var KC_298 = 6.05e-3;        // mol/L at 25 C for N2O4 <=> 2 NO2
   var DH = 57200;              // J/mol, the forward (splitting) reaction takes in heat
   function Kc(T) { return KC_298 * (298 / T) * Math.exp(-DH / 8.314 * (1 / T - 1 / 298)); }   // mol/L
 
@@ -48,7 +48,7 @@
   function addDots(sim, type, count) {
     var st = sim.state, room = MAX_UNITS - units(st), per = type === 'N2O4' ? 2 : 1;
     count = Math.min(count, Math.floor(room / per));
-    if (count <= 0) { sim.message('The container is full. Remove some gas or press Reset.'); return; }
+    if (count <= 0) { sim.message('The container is full. Remove some gas first.'); return; }
     st.gas.add(type, count, KT_PER_K * sim.get('T')).forEach(function (p) { p.ang = st.gas.rand() * 6.2832; });
     sim.message('');
   }
@@ -83,13 +83,13 @@
       { id: 'conc', title: 'Concentrations', xLabel: 'Time (s)', yLabel: 'Concentration (mol/L)', yMin: 0, window: 90,
         series: [{ id: 'D', label: 'N₂O₄', color: C.blue }, { id: 'M', label: 'NO₂', color: C.brown }] },
       { id: 'q', title: 'Q compared with K', xLabel: 'Time (s)', yLabel: 'Q and K', yMin: 0, window: 90,
-        series: [{ id: 'Q', label: 'Q (from the dots, smoothed)', color: C.green }, { id: 'K', label: 'K at the set temperature', color: C.black, style: 'dashed' }] }
+        series: [{ id: 'Q', label: 'Q (from the dots)', color: C.green }, { id: 'K', label: 'K at the set temperature', color: C.black, style: 'dashed' }] }
     ],
     about: {
       model: [
         'Each dot is a share of the gas (0.25 mmol). A pale double dot is N₂O₄ and a brown dot is NO₂. The brown tint of the container follows the NO₂ concentration, as the color of the real gas does.',
         'Two things happen one molecule at a time. Any N₂O₄ can split, and it is more likely to split when it is hot. Any two NO₂ that meet join together. Nothing tells the system where the balance point is.',
-        'K at 25 °C (4.63 × 10⁻³) and the heat of reaction (+57.2 kJ/mol to split N₂O₄) are real values. The splitting rate is set so that the model balances at the real K for each temperature.',
+        'K at 25 °C (6.05 × 10⁻³ mol/L, the same as Kp = 0.148 atm) and the heat of reaction (+57.2 kJ/mol to split N₂O₄) are real values. The splitting rate is set so that the model balances at the real K for each temperature.',
         'Q is worked out from the dots on screen. At equilibrium Q hovers around K. After a disturbance Q moves away from K and then drifts back.'
       ],
       limits: [
@@ -106,6 +106,7 @@
         'Pause at equilibrium and step forward slowly. Are molecules still reacting?'
       ]
     },
+    onReset: function (sim) { sim._startWith = 'N2O4'; sim.reset(false); },
     footer: 'A model, not a measurement. Runs on this computer only. Nothing is sent anywhere.',
 
     init: function (sim) {
@@ -119,7 +120,7 @@
       st.gas.piston.target = X0 + PX_PER_L * sim.get('V');
       // 0.030 mol/L of N2O4 in 2 L, or the same atoms as NO2
       if (keep === 'N2O4') addDots(sim, 'N2O4', 240); else addDots(sim, 'NO2', 480);
-      st.sD = null; st.sM = null; st.tSample = 0;
+      st.tSample = 0;
     },
 
     onControl: function (sim, id, v) {
@@ -141,25 +142,22 @@
       g.step(dt);
       splitSome(sim, dt);
       g.thermostat(KT_PER_K * T, dt, 0.3);
-      // smoothed counts for Q (about 2 seconds of averaging)
-      var nD = g.count('N2O4'), nM = g.count('NO2'), a = dt / 2;
-      if (st.sD === null) { st.sD = nD; st.sM = nM; } else { st.sD += a * (nD - st.sD); st.sM += a * (nM - st.sM); }
+      var nD = g.count('N2O4'), nM = g.count('NO2');
       st.tSample += dt;
       if (st.tSample >= 0.1 - 1e-9) {
         st.tSample = 0;
         var cD = conc(nD, st), cM = conc(nM, st), gc = sim.graph('conc'), gq = sim.graph('q');
         gc.add('D', sim.t, cD); gc.add('M', sim.t, cM);
-        var sD = conc(st.sD, st), sM = conc(st.sM, st);
-        if (sD > 0) gq.add('Q', sim.t, sM * sM / sD);
+        if (cD > 0) gq.add('Q', sim.t, cM * cM / cD);   // the same two concentrations the boxes show, so a student who divides gets this Q
         gq.add('K', sim.t, Kc(T));
       }
     },
 
     update: function (sim) {
       var st = sim.state, g = st.gas, nD = g.count('N2O4'), nM = g.count('NO2');
-      sim.readout('cD', conc(nD, st)); sim.readout('cM', conc(nM, st));
-      var sD = conc(st.sD, st), sM = conc(st.sM, st);
-      sim.readout('Q', sD > 0 ? sM * sM / sD : NaN);
+      var cD = conc(nD, st), cM = conc(nM, st);
+      sim.readout('cD', cD); sim.readout('cM', cM);
+      sim.readout('Q', cD > 0 ? cM * cM / cD : NaN);
       sim.readout('K', Kc(sim.get('T')));
       sim.readout('nD', nD); sim.readout('nM', nM);
     },

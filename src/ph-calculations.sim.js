@@ -8,9 +8,13 @@
   var BASES = [{ f: 'NH₃', a: 'NH₄⁺', Kb: 1.8e-5 }, { f: 'CH₃NH₂', a: 'CH₃NH₃⁺', Kb: 4.4e-4 }, { f: 'C₅H₅N', a: 'C₅H₅NH⁺', Kb: 1.7e-9 },
     { f: 'F⁻', a: 'HF', Ka: 6.8e-4 }, { f: 'CH₃COO⁻', a: 'CH₃COOH', Ka: 1.8e-5 }, { f: 'OCl⁻', a: 'HOCl', Ka: 3.5e-8 }, { f: 'CN⁻', a: 'HCN', Ka: 6.2e-10 }];
   var CONC = [1.0, 0.50, 0.25, 0.10, 0.050, 0.010, 0.0010];
-  function sci(x, n) { n = n || 2; if (x === 0) return '0'; var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); if (+m.toFixed(n - 1) >= 10) { m /= 10; e++; } if (e >= -2 && e <= 2) return String(+x.toPrecision(n)); return m.toFixed(n - 1) + ' × 10^' + e; }
+  function sup(e) { return String(e).replace('-', '⁻').replace(/\d/g, function (d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.charAt(+d); }); }
+  function sci(x, n) { n = n || 2; if (x === 0) return '0'; var e = Math.floor(Math.log10(Math.abs(x))), m = x / Math.pow(10, e); if (+m.toFixed(n - 1) >= 10) { m /= 10; e++; } if (e >= -2 && e <= 2) return Number(x.toPrecision(n)).toFixed(Math.max(0, n - 1 - e)); return m.toFixed(n - 1) + ' × 10' + sup(e); }
+  function acidLabel(a) { return a.f + '   Ka = ' + sci(a.Ka); }
   function quad(K, c) { return (-K + Math.sqrt(K * K + 4 * K * c)) / 2; }
-  function sync(sim) { var m = sim.get('mode'); sim.show('pH', m === 'sq'); sim.show('temp', m === 'sq'); sim.show('acid', m === 'wa' || m === 'ka'); sim.show('base', m === 'wb'); sim.show('conc', m !== 'sq'); sim.show('show', m !== 'sq'); }
+  function sync(sim) { var m = sim.get('mode'); sim.show('pH', m === 'sq'); sim.show('temp', m === 'sq'); sim.show('acid', m === 'wa' || m === 'ka'); sim.show('base', m === 'wb'); sim.show('conc', m !== 'sq'); sim.show('show', m !== 'sq');
+    // when the job is to find Ka, the menu must not print it
+    var op = sim._ctl.acid.input.options, i; for (i = 0; i < op.length; i++) op[i].textContent = m === 'ka' ? 'Acid ' + 'ABCDEFGH'.charAt(i) : acidLabel(ACIDS[i]); }
 
   SimKit.create({
     title: 'pH, Ka, Kb and Kw Calculations',
@@ -21,7 +25,7 @@
       { id: 'mode', type: 'select', label: 'Tool', value: 'sq', options: [{ value: 'sq', label: 'The pH square: pH, pOH, [H₃O⁺], [OH⁻]' }, { value: 'wa', label: 'Weak acid: pH from Ka' }, { value: 'wb', label: 'Weak base: pH from Kb' }, { value: 'ka', label: 'Find Ka from a measured pH' }] },
       { id: 'pH', type: 'slider', label: 'pH', min: 0, max: 14, step: 0.05, value: 3, format: function (v) { return v.toFixed(2); } },
       { more: true, id: 'temp', type: 'select', label: 'Temperature (changes Kw)', value: '25', options: Object.keys(KW).map(function (t) { return { value: t, label: t + ' °C   Kw = ' + sci(KW[t], 3) }; }) },
-      { id: 'acid', type: 'select', label: 'Weak acid', value: '4', options: ACIDS.map(function (a, i) { return { value: String(i), label: a.f + '   Ka = ' + sci(a.Ka) }; }) },
+      { id: 'acid', type: 'select', label: 'Weak acid', value: '4', options: ACIDS.map(function (a, i) { return { value: String(i), label: acidLabel(a) }; }) },
       { id: 'base', type: 'select', label: 'Weak base', value: '0', options: BASES.map(function (b, i) { return { value: String(i), label: b.f + (b.Kb ? '   Kb = ' + sci(b.Kb) : '   (conjugate base of ' + b.a + ')') }; }) },
       { id: 'conc', type: 'select', label: 'Starting concentration', value: '3', options: CONC.map(function (c, i) { return { value: String(i), label: c + ' M' }; }) },
       { id: 'show', type: 'toggle', label: 'Show the worked solution', value: false },
@@ -57,7 +61,7 @@
       if (mode === 'sq') {
         var Kw = KW[sim.get('temp')], pKw = -Math.log10(Kw), pH = sim.get('pH'), pOH = pKw - pH, H = Math.pow(10, -pH), OH = Kw / H;
         var bx = [150, 610], by = [110, 330];
-        var cells = [['[H₃O⁺]', sci(H, 3) + ' M', bx[0], by[0], C.red], ['[OH⁻]', sci(OH, 3) + ' M', bx[1], by[0], C.blue], ['pH', pH.toFixed(2), bx[0], by[1], C.red], ['pOH', pOH.toFixed(2), bx[1], by[1], C.blue]];
+        var cells = [['[H₃O⁺]', sci(H, 2) + ' M', bx[0], by[0], C.red], ['[OH⁻]', sci(OH, 2) + ' M', bx[1], by[0], C.blue], ['pH', pH.toFixed(2), bx[0], by[1], C.red], ['pOH', pOH.toFixed(2), bx[1], by[1], C.blue]];
         cells.forEach(function (c) { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = c[4]; ctx.lineWidth = 2.5; D.roundRect(ctx, c[2] - 105, c[3] - 42, 210, 84, 10); ctx.fill(); ctx.stroke(); D.text(ctx, c[0], c[2], c[3] - 10, { size: 17, bold: true, align: 'center', color: c[4] }); D.text(ctx, c[1], c[2], c[3] + 22, { size: 20, bold: true, align: 'center' }); });
         ctx.strokeStyle = '#51606f'; ctx.fillStyle = '#51606f'; ctx.lineWidth = 1.5;
         D.arrow(ctx, 262, by[0] - 8, 498, by[0] - 8, 7); D.arrow(ctx, 498, by[0] + 8, 262, by[0] + 8, 7); D.text(ctx, '[H₃O⁺][OH⁻] = Kw = ' + sci(Kw, 3), 380, by[0] - 20, { size: 13.5, bold: true, align: 'center' });
@@ -79,7 +83,7 @@
         line('Find the pH of ' + c + ' M ' + (acid ? a.f : b.f) + '.   ' + (acid ? 'Ka = ' + sci(a.Ka) : (b.Kb ? 'Kb = ' + sci(b.Kb) : 'Ka of ' + b.a + ' = ' + sci(b.Ka))), { bold: true, size: 16, gap: 22 });
         line(acid ? a.f + ' + H₂O ⇌ H₃O⁺ + ' + a.b : b.f + ' + H₂O ⇌ ' + b.a + ' + OH⁻', { size: 15 });
         if (!show) { line('1. ' + (!acid && !b.Kb ? 'This is a base. Get Kb from Kw ÷ Ka.' : 'Write the ' + kn + ' expression.'), { gap: 34 }); line('2. Fill in an ICE table with x.'); line('3. Solve for x. Try the shortcut, then check the 5% rule.'); line(acid ? '4. pH = −log x.' : '4. x is [OH⁻]. Find pOH, then pH = 14.00 − pOH.'); line('5. Percent ionized = x ÷ starting concentration × 100.'); return; }
-        if (!acid && !b.Kb) line('Kb = Kw ÷ Ka = 1.0 × 10^−14 ÷ ' + sci(b.Ka) + ' = ' + sci(K), { color: C.blue, bold: true });
+        if (!acid && !b.Kb) line('Kb = Kw ÷ Ka = 1.0 × 10⁻¹⁴ ÷ ' + sci(b.Ka) + ' = ' + sci(K), { color: C.blue, bold: true });
         ice(acid ? [a.f, 'H₃O⁺', a.b] : [b.f, b.a, 'OH⁻'], 'ICE (M)');
         var xa = Math.sqrt(K * c), xe = quad(K, c), pct = xa / c * 100, okA = pct < 5, x = okA ? xa : xe;
         line(kn + ' = x² ÷ (' + c + ' − x) = ' + sci(K));
@@ -90,7 +94,7 @@
         if (acid) line('[H₃O⁺] = ' + sci(x, 3) + ' M     pH = ' + pX.toFixed(2), { bold: true, size: 16, color: C.red });
         else { line('[OH⁻] = ' + sci(x, 3) + ' M     pOH = ' + pX.toFixed(2)); line('pH = 14.00 − ' + pX.toFixed(2) + ' = ' + (14 - pX).toFixed(2), { bold: true, size: 16, color: C.blue }); }
         line('Percent ionized = ' + (x / c * 100 < 0.1 ? (x / c * 100).toFixed(3) : (x / c * 100).toFixed(1)) + '%' + (okA ? '     (exact quadratic answer: ' + ion + ' = ' + sci(xe, 3) + ' M)' : ''), { size: 13.5, color: '#51606f' });
-        if (x < 1e-6) line('Careful: x is close to the 1.0 \u00D7 10^\u22127 M that water makes by itself, so the real pH is a little farther from 7.', { size: 13, color: C.red });
+        if (x < 1e-6) line('Careful: x is close to the 1.0 × 10⁻⁷ M that water makes by itself, so the real pH is a little farther from 7.', { size: 13, color: C.red });
         return;
       }
       // Ka from measured pH

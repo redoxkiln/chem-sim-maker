@@ -21,6 +21,35 @@
     { l: [['Cu', { Cu: 1 }], ['AgNO₃', { Ag: 1, N: 1, O: 3 }]], r: [['Cu(NO₃)₂', { Cu: 1, N: 2, O: 6 }], ['Ag', { Ag: 1 }]], sol: [1, 2, 1, 2] },
     { l: [['Ca(OH)₂', { Ca: 1, O: 2, H: 2 }], ['H₃PO₄', { H: 3, P: 1, O: 4 }]], r: [['Ca₃(PO₄)₂', { Ca: 3, P: 2, O: 8 }], ['H₂O', { H: 2, O: 1 }]], sol: [3, 2, 1, 6] }
   ];
+  // Where each atom sits, in units of the atom radius: [element, x, y]. The right atoms touch; bond angles are flattened to fit the page.
+  function tri(el, x, y) { return [[el, x, y - 1.6], [el, x - 1.45, y + 0.85], [el, x + 1.45, y + 0.85]]; }
+  function po4(x) { return [['P', x, 0], ['O', x - 1.15, -1.15], ['O', x + 1.15, -1.15], ['O', x - 1.15, 1.15], ['O', x + 1.15, 1.15]]; }
+  var SHAPE = {
+    'H₂O': [['H', -1.25, 0.85], ['H', 1.25, 0.85], ['O', 0, 0]],
+    'NH₃': tri('H', 0, 0).concat([['N', 0, 0]]),
+    'CH₄': [['H', -1.1, -1.1], ['H', 1.1, -1.1], ['H', -1.1, 1.1], ['H', 1.1, 1.1], ['C', 0, 0]],
+    'CO₂': [['O', -1.65, 0], ['O', 1.65, 0], ['C', 0, 0]],
+    'AlCl₃': tri('Cl', 0, 0).concat([['Al', 0, 0]]),
+    'Fe₂O₃': [['O', -3.2, 0.5], ['Fe', -1.6, -0.3], ['O', 0, 0.5], ['Fe', 1.6, -0.3], ['O', 3.2, 0.5]],
+    'KClO₃': [['K', -3.4, 0]].concat(tri('O', 0, 0), [['Cl', 0, 0]]),
+    'C₂H₆': [['H', -2.3, 0], ['H', -0.9, -1.5], ['H', -0.9, 1.5], ['H', 0.9, -1.5], ['H', 0.9, 1.5], ['H', 2.3, 0], ['C', -0.85, 0], ['C', 0.85, 0]],
+    'C₃H₈': [['H', -3.1, 0], ['H', -1.7, -1.5], ['H', -1.7, 1.5], ['H', 0, -1.5], ['H', 0, 1.5], ['H', 1.7, -1.5], ['H', 1.7, 1.5], ['H', 3.1, 0], ['C', -1.7, 0], ['C', 0, 0], ['C', 1.7, 0]],
+    'AgNO₃': [['Ag', -3.4, 0]].concat(tri('O', 0, 0), [['N', 0, 0]]),
+    'Cu(NO₃)₂': tri('O', -3.4, 0).concat([['N', -3.4, 0], ['Cu', 0, 0]], tri('O', 3.4, 0), [['N', 3.4, 0]]),
+    'Ca(OH)₂': [['H', -3.5, 0], ['O', -2, 0], ['Ca', 0, 0], ['O', 2, 0], ['H', 3.5, 0]],
+    'H₃PO₄': [['H', -2.5, 1.15], ['H', 2.5, -1.15], ['H', 2.5, 1.15]].concat(po4(0)),
+    'Ca₃(PO₄)₂': [['Ca', -6.6, 0]].concat(po4(-3.3), [['Ca', 0, 0]], po4(3.3), [['Ca', 6.6, 0]])
+  };
+  function shape(sp) { if (SHAPE[sp[0]]) return SHAPE[sp[0]]; var L = [], k, j; for (k in sp[1]) for (j = 0; j < sp[1][k]; j++) L.push(k); return L.map(function (el, i) { return [el, (i - (L.length - 1) / 2) * 1.7, 0]; }); }
+  function box(sh) { var x0 = 9, x1 = -9, y0 = 9, y1 = -9; sh.forEach(function (a) { x0 = Math.min(x0, a[1] - 1); x1 = Math.max(x1, a[1] + 1); y0 = Math.min(y0, a[2] - 1); y1 = Math.max(y1, a[2] + 1); }); return { x0: x0, x1: x1, y0: y0, y1: y1 }; }
+  // Lay every particle of one side out in rows; returns null if they do not fit at this atom size.
+  function layout(list, r, w, h) {
+    var out = [], x = 0, y = 0, rowH = 0, ok = true;
+    list.forEach(function (it) { var sh = shape(it.sp), b = box(sh), bw = (b.x1 - b.x0) * r + 9, bh = (b.y1 - b.y0) * r + 7, j;
+      for (j = 0; j < it.n; j++) { if (x + bw > w) { x = 0; y += rowH; rowH = 0; } if (y + bh > h) ok = false; out.push({ sh: sh, x: x - b.x0 * r, y: y - b.y0 * r }); x += bw; rowH = Math.max(rowH, bh); }
+      x += 10; });
+    return ok ? out : null;
+  }
   function eqLabel(e) { return e.l.map(function (s) { return s[0]; }).join(' + ') + ' → ' + e.r.map(function (s) { return s[0]; }).join(' + '); }
   function state(sim) { var e = EQ[+sim.get('eq')], sp = e.l.concat(e.r), co = sp.map(function (s, i) { return sim.get('c' + i); }), L = {}, Rr = {}, els = [];
     sp.forEach(function (s, i) { var side = i < e.l.length ? L : Rr, k; for (k in s[1]) { side[k] = (side[k] || 0) + s[1][k] * co[i]; if (els.indexOf(k) < 0) els.push(k); } });
@@ -47,7 +76,7 @@
         'Tip: balance elements that appear in only one substance on each side first. Leave an element that stands alone (like O₂) for last.'
       ],
       limits: [
-        'Atoms are drawn in a row or cluster, not in their true shapes. See the Molecular Shapes sim for real geometry.',
+        'Atoms are joined in the right order, but the drawings are flat and the angles are not exact. See the Molecular Shapes sim for real geometry.',
         'Coefficients go up to 8, which covers every equation in the list.',
         'Ionic solids are drawn as single formula units for counting.'
       ],
@@ -69,10 +98,9 @@
       // particle picture
       var boxY = 70, boxH = 190; [['Reactants', 0, e.l.length], ['Products', e.l.length, n]].forEach(function (side, sidx) {
         var bx = 30 + sidx * 385, bw = 355; ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#7b8794'; ctx.lineWidth = 1.5; ctx.fillRect(bx, boxY, bw, boxH); ctx.strokeRect(bx, boxY, bw, boxH); D.text(ctx, side[0], bx + 8, boxY + 16, { size: 12.5, bold: true, color: '#51606f' });
-        var px = bx + 14, py = boxY + 36, k, j;
-        for (k = side[1]; k < side[2]; k++) { var atoms = []; for (var el in s.sp[k][1]) for (j = 0; j < s.sp[k][1][el]; j++) atoms.push(el); var r = atoms.length > 6 ? 6 : 8, mw = atoms.length * (r * 1.7) + 12;
-          for (j = 0; j < s.co[k]; j++) { if (px + mw > bx + bw - 6) { px = bx + 14; py += 30; } if (py > boxY + boxH - 12) break; atoms.forEach(function (a, q) { ctx.beginPath(); ctx.arc(px + r + q * r * 1.7, py, r, 0, 6.3); ctx.fillStyle = ACOL[a] || '#999'; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1; ctx.stroke(); }); px += mw; }
-          px += 14; } });
+        var list = [], k, r = 9, got = null; for (k = side[1]; k < side[2]; k++) list.push({ sp: s.sp[k], n: s.co[k] });
+        while (!got && r > 2) { got = layout(list, r, bw - 20, boxH - 30); if (!got) r -= 0.5; }
+        (got || []).forEach(function (m) { m.sh.forEach(function (at) { ctx.beginPath(); ctx.arc(bx + 12 + m.x + at[1] * r, boxY + 25 + m.y + at[2] * r, at[0] === 'H' ? r * 0.72 : r, 0, 6.3); ctx.fillStyle = ACOL[at[0]] || '#999'; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = 1; ctx.stroke(); }); }); });
       D.text(ctx, '→', 400, boxY + boxH / 2 + 8, { size: 22, bold: true, align: 'center' });
       // tally
       var ty = 282, cw = Math.min(110, 560 / s.els.length); D.text(ctx, 'Atom count', 30, ty + 18, { size: 13, bold: true }); D.text(ctx, 'Left', 30, ty + 44, { size: 13.5 }); D.text(ctx, 'Right', 30, ty + 70, { size: 13.5 });

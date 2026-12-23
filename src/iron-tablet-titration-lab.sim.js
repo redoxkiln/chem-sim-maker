@@ -27,7 +27,7 @@
     title: 'Lab: Iron in a Tablet by Permanganate Titration',
     tagline: 'Add permanganate until the first pink that lasts.',
     tryFirst: [{ label: 'Add 1 mL', press: 'Add 1 mL' }],
-    dt: 1 / 60, clock: false, transport: false, resetKeepsControls: true,
+    dt: 1 / 60, clock: false, transport: false,
     controls: [
       { type: 'heading', label: 'Buret' },
       { type: 'button', label: 'Add 1 mL', onClick: function (sim) { add(sim, 1); } },

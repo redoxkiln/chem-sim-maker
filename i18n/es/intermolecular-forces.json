@@ -111,5 +111,6 @@
  "@ctx s.mp?|solid": "sólido",
  "@ctx phase===|solid": "sólido",
  "dipole-dipole": "dipolo-dipolo",
- "@ctx D.text(ctx,|hidden": "oculto"
+ "@ctx D.text(ctx,|hidden": "oculto",
+ "you predict": "tú predices"
 }

@@ -63,7 +63,6 @@
  "heater": "el calentador",
  " on.": ".",
  "Energy removed": "Energía retirada",
- "Done. Press Reset to run again.": "Listo. Presiona Reiniciar para correrlo otra vez.",
  "← Energy removed (kJ)": "← Energía retirada (kJ)",
  "Energy added (kJ) →": "Energía agregada (kJ) →",
  "Temperature (°C)": "Temperatura (°C)",
@@ -92,5 +91,6 @@
  "Total": "Total",
  "solid": "sólido",
  "melting": "fusión",
- "boiling": "ebullición"
+ "boiling": "ebullición",
+ "Done. Press New run to run again.": "Listo. Presiona Nueva corrida para correrlo otra vez."
 }

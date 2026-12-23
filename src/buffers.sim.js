@@ -121,8 +121,8 @@
       D.text(ctx, 'Added to each beaker: ' + addedText(v), 36, 372, { size: 15, bold: true });
       var eq = v === 0 ? 'Slide the control to add strong acid or strong base.' : (v < 0 ? 'In the buffer: H₃O⁺ + ' + p.base + ' → ' + p.acid + ' + H₂O' : 'In the buffer: OH⁻ + ' + p.acid + ' → ' + p.base + ' + H₂O');
       D.text(ctx, eq, 36, 396, { size: 14 });
-      var nHA0 = sim.get('ha') * V * 1000, nA0 = sim.get('a') * V * 1000, used = v < 0 ? -v > nA0 : v > nHA0;
-      if (v !== 0) D.text(ctx, used ? 'The buffer is used up: more was added than it could react with.' : 'The strong ' + (v < 0 ? 'acid' : 'base') + ' is turned into a weak one, so the pH barely moves.', 36, 418, { size: 14, color: used ? C.red : '#51606f' });
+      var nHA0 = sim.get('ha') * V * 1000, nA0 = sim.get('a') * V * 1000, cap = v < 0 ? nA0 : nHA0, used = Math.abs(v) >= cap - 1e-9, nearly = !used && Math.abs(v) >= 0.8 * cap;
+      if (v !== 0) D.text(ctx, used ? 'The buffer is used up: nothing is left to react with more ' + (v < 0 ? 'acid.' : 'base.') : nearly ? 'The buffer is nearly used up, so the pH is starting to move quickly.' : 'The strong ' + (v < 0 ? 'acid' : 'base') + ' is turned into a weak one, so the pH barely moves.', 36, 418, { size: 14, color: used || nearly ? C.red : '#51606f' });
       D.text(ctx, 'This buffer can absorb up to ' + SimKit.fmt(nA0, 3) + ' mmol of strong acid or ' + SimKit.fmt(nHA0, 3) + ' mmol of strong base.', 36, 452, { size: 13, color: '#51606f' });
       D.text(ctx, 'Colors: universal indicator.', 36, 472, { size: 13, color: '#51606f' });
 

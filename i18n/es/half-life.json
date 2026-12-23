@@ -18,7 +18,6 @@
  "400 atoms": "400 átomos",
  "1600 atoms": "1600 átomos",
  "Show the expected curve": "Mostrar la curva esperada",
- "Changing the isotope or sample starts a new run. Reset repeats the run with a fresh sample.": "Cambiar el isótopo o la muestra inicia una corrida nueva. Reiniciar repite la corrida con una muestra nueva.",
  "Undecayed atoms": "Átomos sin decaer",
  "Decayed atoms": "Átomos decaídos",
  "Share undecayed": "Fracción sin decaer",
@@ -41,7 +40,6 @@
  "Half-lives and decay products are real values for each isotope.": "Las vidas medias y los productos de decaimiento son valores reales de cada isótopo.",
  "A real sample has an enormous number of atoms, so its curve is smooth. With 16 or 100 atoms the randomness is easy to see.": "Una muestra real tiene un número enorme de átomos, así que su curva es suave. Con 16 o 100 átomos el azar es fácil de ver.",
  "Time is compressed: one half-life takes four seconds on screen, whichever isotope is chosen.": "El tiempo está comprimido: una vida media dura cuatro segundos en pantalla, sin importar el isótopo elegido.",
- "Only the first decay is shown. Uranium-238 reaches lead-206 through a long chain of steps, and polonium-218 from radon is itself radioactive.": "Solo se muestra el primer decaimiento. El uranio-238 llega al plomo-206 por una larga cadena de pasos, y el polonio-218 que viene del radón también es radiactivo.",
  "Run 16 atoms several times. How close to 8 atoms are left after one half-life? Now try 1600 atoms.": "Corre 16 átomos varias veces. ¿Qué tan cerca de 8 átomos quedan después de una vida media? Ahora prueba con 1600 átomos.",
  "Use the table: by what fraction does the undecayed amount fall in each half-life?": "Usa la tabla: ¿en qué fracción baja la cantidad sin decaer en cada vida media?",
  "Switch isotope. What changes on the graph, and what stays the same?": "Cambia de isótopo. ¿Qué cambia en la gráfica y qué se queda igual?",
@@ -50,7 +48,6 @@
  "A model, not a measurement. Runs on this computer only. Nothing is sent anywhere.": "Un modelo, no una medición. Funciona solo en esta computadora. No se envía nada a ningún lado.",
  "Time (": "Tiempo (",
  " in this sample": " en esta muestra",
- "Eight half-lives have passed. Press Reset to run again.": "Pasaron ocho vidas medias. Presiona Reiniciar para correrlo otra vez.",
  " (not yet decayed)": " (sin decaer todavía)",
  " (decay product)": " (producto del decaimiento)",
  "decaying right now": "decayendo en este momento",
@@ -60,5 +57,8 @@
  "@ctx unit:|years": "años",
  "@ctx unit:|days": "días",
  "@ctx unit:|hours": "horas",
- "Half-lives": "Vidas medias"
+ "Half-lives": "Vidas medias",
+ "Changing the isotope or sample starts a new run. New run repeats the run with a fresh sample.": "Cambiar el isótopo o la muestra inicia una corrida nueva. Nueva corrida la repite con una muestra nueva.",
+ "Only the first decay is shown. The thorium-234 from uranium-238 keeps decaying through a long chain of steps that ends at lead-206, and the polonium-218 from radon is radioactive too.": "Solo se muestra la primera desintegración. El torio-234 que viene del uranio-238 sigue desintegrándose en una larga cadena de pasos que termina en plomo-206, y el polonio-218 que viene del radón también es radiactivo.",
+ "Eight half-lives have passed. Press New run to run again.": "Pasaron ocho vidas medias. Presiona Nueva corrida para correrlo otra vez."
 }

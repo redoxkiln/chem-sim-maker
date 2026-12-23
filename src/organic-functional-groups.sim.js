@@ -50,7 +50,7 @@
     title: 'Organic Functional Groups and Naming',
     tagline: 'Build a carbon chain, add a group, and name it.',
     tryFirst: 'Change the number of carbons and watch the name change.',
-    transport: false, clock: false, resetKeepsControls: true,
+    transport: false, clock: false,
     controls: [
       { id: 'mode', type: 'select', label: 'Activity', value: 'build', options: [{ value: 'build', label: 'Build and name' }, { value: 'quiz', label: 'Practice: spot the functional group' }] },
       { id: 'fam', type: 'select', label: 'Family', value: 'alkane', options: KEYS.map(function (k) { return { value: k, label: FAM[k].label }; }) },

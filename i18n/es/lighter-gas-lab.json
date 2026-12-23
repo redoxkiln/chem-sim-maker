@@ -47,7 +47,6 @@
  " mol": " mol",
  "  M = mass ÷ n = ": "  M = masa ÷ n = ",
  " mol = ": " mol = ",
- "  Against butane, 58.12 g/mol: ": "  Respecto al butano, 58.12 g/mol: ",
  "low": "bajo",
  "high": "alto",
  "  If it is a blend: X(propane) = (58.12 − ": "  Si es una mezcla: X(propano) = (58.12 − ",
@@ -172,5 +171,8 @@
  "This lighter: butane, ": "Este encendedor: butano, ",
  "This lighter: butane with ": "Este encendedor: butano con ",
  " mol% propane, ": " % en moles de propano, ",
- "@ctx notes.push(|damp": "encendedor húmedo"
+ "@ctx notes.push(|damp": "encendedor húmedo",
+ "  Against this lighter, ": "  Respecto a este encendedor, ",
+ " g/mol: ": " g/mol: ",
+ "  Compare with butane, 58.12 g/mol, and propane, 44.10 g/mol. Turn on “Reveal what is in this lighter” to get the percent error.": "  Compara con el butano, 58.12 g/mol, y el propano, 44.10 g/mol. Activa “Revelar qué hay en este encendedor” para ver el porcentaje de error."
 }

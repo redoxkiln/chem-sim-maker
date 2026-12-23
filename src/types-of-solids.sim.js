@@ -22,7 +22,9 @@
   function cur(sim) { return SOL[sim.get('mode') === 'mystery' ? sim.state.mi : Number(sim.get('sol'))]; }
   function molten(sim) { var s = cur(sim); return Number(sim.get('T')) >= s.mp; }
   function conducts(sim) { var s = cur(sim), m = molten(sim); return s.type === 'metallic' || (s.type === 'ionic' && m) || (s.layered && !m); }
-  function newMyst(sim) { var st = sim.state, i; do { i = Math.floor(Math.random() * SOL.length); } while (i === st.mi || SOL[i].name === 'ice'); st.mi = i; st.result = ''; st.hit = 0; st.letter = 'ABCDEFGH'[Math.floor(Math.random() * 8)]; }
+  function newMyst(sim) { var st = sim.state, U = SimKit._session.once, i; st.mi = U.solid ? U.solid.mi : undefined; do { i = Math.floor(Math.random() * SOL.length); } while (i === st.mi || SOL[i].name === 'ice'); st.mi = i; st.result = ''; st.hit = 0; st.letter = 'ABCDEFGH'[Math.floor(Math.random() * 8)]; U.solid = { mi: st.mi, letter: st.letter }; }
+  // the unknown stays the same through Reset and through a change of activity; only New unknown draws another
+  function keepMyst(sim) { var st = sim.state, U = SimKit._session.once; if (U.solid) { st.mi = U.solid.mi; st.letter = U.solid.letter; st.result = ''; } else newMyst(sim); }
   function why(s, test, m) {
     var t = s.type;
     if (test === 'cond') return t === 'metallic' ? 'The outer electrons are not tied to any one atom. They drift through the whole piece, solid or liquid, and carry the current.'
@@ -40,11 +42,27 @@
     return '';
   }
 
+  // Dissolved: the crystal has come apart, and each ion (or sugar molecule) sits in its own ring of water.
+  function water(ctx, x, y, ang) {   // ang: the direction the two H atoms point
+    ctx.fillStyle = '#d9534f'; ctx.strokeStyle = '#8a3b38'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.arc(x, y, 5, 0, 6.3); ctx.fill(); ctx.stroke();
+    [-0.91, 0.91].forEach(function (d) { ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#8894a1'; ctx.beginPath(); ctx.arc(x + Math.cos(ang + d) * 6.5, y + Math.sin(ang + d) * 6.5, 3, 0, 6.3); ctx.fill(); ctx.stroke(); });
+  }
+  function drawDissolved(ctx, t, PX, PY, PW, PH, ph) {
+    ctx.fillStyle = 'rgba(160,205,240,0.35)'; D.roundRect(ctx, PX + 6, PY + 6, PW - 12, PH - 30, 8); ctx.fill();
+    var at = t === 'ionic' ? [[0.17, 0.25], [0.5, 0.25], [0.83, 0.25], [0.17, 0.72], [0.5, 0.72], [0.83, 0.72]] : [[0.2, 0.27], [0.76, 0.3], [0.48, 0.72]];
+    at.forEach(function (p, i) {
+      var x = PX + PW * p[0] + Math.sin(ph * 0.7 + i * 2) * 5, y = PY + 6 + (PH - 30) * p[1] + Math.cos(ph * 0.6 + i * 3) * 5, plus = i % 2 === 0, n = t === 'ionic' ? 6 : 9, R = t === 'ionic' ? (plus ? 25 : 31) : 40, k, a;
+      for (k = 0; k < n; k++) { a = k / n * 6.283 + i + Math.sin(ph * 0.5 + k) * 0.08; water(ctx, x + Math.cos(a) * R, y + Math.sin(a) * R * (t === 'ionic' ? 1 : 0.9), t === 'ionic' && plus ? a : a + Math.PI); }   // O faces a + ion, H faces a − ion
+      if (t === 'ionic') { ctx.fillStyle = plus ? '#8e7cc3' : '#2e9e4f'; ctx.beginPath(); ctx.arc(x, y, plus ? 10 : 15, 0, 6.3); ctx.fill(); D.text(ctx, plus ? '+' : '−', x, y + 5, { size: 14, bold: true, align: 'center', color: '#ffffff' }); }
+      else { ctx.strokeStyle = '#51606f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x - 11, y); ctx.lineTo(x + 11, y); ctx.stroke(); ctx.fillStyle = '#7b3fa0'; ctx.beginPath(); ctx.arc(x - 12, y, 11, 0, 6.3); ctx.fill(); ctx.fillStyle = '#b07cc6'; ctx.beginPath(); ctx.arc(x + 12, y, 11, 0, 6.3); ctx.fill(); }
+    });
+  }
+
   SimKit.create({
     title: 'Types of Solids',
     tagline: 'What holds a solid together decides how it behaves.',
     tryFirst: 'Pick a solid and a test, then change the temperature.',
-    transport: false, clock: false, resetKeepsControls: true,
+    transport: false, clock: false,
     controls: [
       { id: 'mode', type: 'select', label: 'Activity', value: 'explore', options: [{ value: 'explore', label: 'Explore known solids' }, { value: 'mystery', label: 'Identify an unknown solid' }] },
       { id: 'sol', type: 'select', label: 'Solid', value: '0', options: SOL.map(function (s, i) { return { value: String(i), label: s.name + '   ' + s.f }; }) },
@@ -86,8 +104,8 @@
         'Unknown mode: what is the smallest number of tests that always identifies the type?'
       ]
     },
-    init: function (sim) { var st = sim.state; if (st.mi === undefined) newMyst(sim); st.hit = 0; st.result = ''; st.ph = 0; sim.message('Pick a solid and a test.'); },
-    onControl: function (sim, id) { var st = sim.state; if (id === 'sol' || id === 'test' || id === 'mode') st.hit = 0; if (id === 'T' && molten(sim)) st.hit = 0; if (id === 'mode' && sim.get('mode') === 'mystery') { newMyst(sim); sim.set('T', 20); sim.set('why', false); sim.message('Run the tests and decide what type of solid this is.'); } },
+    init: function (sim) { var st = sim.state; keepMyst(sim); st.hit = 0; st.result = ''; st.ph = 0; sim.message('Pick a solid and a test.'); },
+    onControl: function (sim, id) { var st = sim.state; if (id === 'sol' || id === 'test' || id === 'mode') st.hit = 0; if (id === 'T' && molten(sim)) st.hit = 0; if (id === 'mode' && sim.get('mode') === 'mystery') { keepMyst(sim); sim.set('T', 20); sim.set('why', false); sim.message('Run the tests and decide what type of solid this is.'); } },
     update: function (sim) { var st = sim.state, m = sim.get('mode') === 'mystery'; st.ph = (st.ph || 0) + 0.016; if (st.hit > 0 && st.hit < 1) st.hit = Math.min(1, st.hit + 0.018); sim._redraw = true;
       sim.show('sol', !m); sim.show('part', !m); sim.show('guess', m); sim.show('check', m); sim.show('newm', m); sim.show('hit', sim.get('test') === 'hammer'); sim.show('T', sim.get('test') === 'heat' || sim.get('test') === 'cond'); },
 
@@ -105,22 +123,27 @@
         else { ctx.fillStyle = colB; ctx.strokeStyle = '#6d7782'; ctx.lineWidth = 1.5; D.roundRect(ctx, PX + 105, PY + 95, 120, 100, 6); ctx.fill(); ctx.stroke(); }
         D.text(ctx, unknown ? 'Particles are hidden for an unknown.' : 'Switch on Show the particles to look inside.', PX + PW / 2, PY + 22, { size: 12, align: 'center', color: grey });
       } else {
+        var qz = s.name === 'quartz', dissolved = test === 'water' && s.water === 'dissolves';
+        if (dissolved) drawDissolved(ctx, t, PX, PY, PW, PH, ph);
         var cols = 7, rows = 6, gx = 36, gy = 34, ox = PX + 40, oy = PY + 44, r, c, pts = [];
         for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) { var x = ox + c * gx, y = oy + r * gy, top = r < 3, jx = Math.sin(ph * 9 + r * 3.1 + c * 1.7) * amp * 0.5, jy = Math.cos(ph * 8 + r * 2.3 + c * 2.9) * amp * 0.5;
           if (m) { x += Math.sin(ph * 0.9 + r * 1.3 + c) * 9 + (rnd() - 0.5) * 16; y += Math.cos(ph * 0.8 + c * 1.9 + r) * 8 + (rnd() - 0.5) * 12 + 14; }
           else if (test === 'hammer' && hit > 0 && top) { var sh = Math.min(1, hit * 2), ap = Math.max(0, hit * 2 - 1); if (t === 'metallic') x += sh * gx; else if (t === 'ionic') { x += sh * gx; y -= ap * 26; } else if (s.layered) { x += hit * gx * 1.2 * (3 - r) / 3; } else if (t === 'molecular') { x += (c - 3) * ap * 6 + sh * 8; y -= ap * 20 + (c % 2) * ap * 8; } else { x += (c < 4 ? -1 : 1) * ap * 22; y -= ap * 18; } }
           pts.push({ x: x + jx, y: y + jy, r: r, c: c, top: top }); }
+        if (dissolved) pts = [];
+        function gone(p) { return qz && ((p.r % 2 && p.c % 2) || p.r > 4); }   // quartz: silicon at every other corner, one oxygen between each pair
         function P(rr, cc) { return pts[rr * cols + cc]; }
         if (t === 'metallic') { ctx.fillStyle = 'rgba(120,150,200,0.22)'; D.roundRect(ctx, PX + 14, PY + 22, PW - 28, PH - 44, 12); ctx.fill(); }
-        if (t === 'network' && !m) { ctx.lineWidth = 3; for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) { var a = P(r, c); if (c < cols - 1) { var b = P(r, c + 1), brokeH = test === 'hammer' && !s.layered && a.top && hit > 0.5 && c === 3; if (!brokeH) { ctx.strokeStyle = '#51606f'; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } }
-          if (r < rows - 1) { var d = P(r + 1, c), brokeV = test === 'hammer' && hit > 0.5 && r === 2 && !s.layered; if (s.layered) { ctx.strokeStyle = '#b6bfc8'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); } else { ctx.strokeStyle = '#51606f'; ctx.lineWidth = 3; ctx.setLineDash([]); } if (!brokeV) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(d.x, d.y); ctx.stroke(); } ctx.lineWidth = 3; } } ctx.setLineDash([]); }
-        pts.forEach(function (p) { var alt = (p.r + p.c) % 2 === 0;
+        if (t === 'network' && !m) { ctx.lineWidth = 3; for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) { var a = P(r, c); if (gone(a)) continue; if (c < cols - 1 && !gone(P(r, c + 1))) { var b = P(r, c + 1), brokeH = test === 'hammer' && !s.layered && a.top && hit > 0.5 && c === 3; if (!brokeH) { ctx.strokeStyle = '#51606f'; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } }
+          if (r < rows - 1 && !gone(P(r + 1, c))) { var d = P(r + 1, c), brokeV = test === 'hammer' && hit > 0.5 && r === 2 && !s.layered; if (s.layered) { ctx.strokeStyle = '#b6bfc8'; ctx.lineWidth = 1; ctx.setLineDash([3, 4]); } else { ctx.strokeStyle = '#51606f'; ctx.lineWidth = 3; ctx.setLineDash([]); } if (!brokeV) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(d.x, d.y); ctx.stroke(); } ctx.lineWidth = 3; } } ctx.setLineDash([]); }
+        pts.forEach(function (p) { if (gone(p)) return; var alt = (p.r + p.c) % 2 === 0;
           if (t === 'ionic') { ctx.fillStyle = alt ? '#8e7cc3' : '#2e9e4f'; ctx.beginPath(); ctx.arc(p.x, p.y, alt ? 10 : 15, 0, 6.3); ctx.fill(); D.text(ctx, alt ? '+' : '−', p.x, p.y + 5, { size: 14, bold: true, align: 'center', color: '#ffffff' }); }
           else if (t === 'metallic') { ctx.fillStyle = '#c9772b'; ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, 6.3); ctx.fill(); D.text(ctx, '+', p.x, p.y + 5, { size: 13, bold: true, align: 'center', color: '#ffffff' }); }
           else if (t === 'molecular') { if (p.c % 2 === 0) { var ang = m ? ph * 2 + p.r + p.c : 0.5 + (p.r % 2) * 0.6, dx = Math.cos(ang) * 8, dy = Math.sin(ang) * 8, cx = p.x + gx / 2; ctx.strokeStyle = '#51606f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - dx, p.y - dy); ctx.lineTo(cx + dx, p.y + dy); ctx.stroke(); ctx.fillStyle = '#7b3fa0'; ctx.beginPath(); ctx.arc(cx - dx, p.y - dy, 8, 0, 6.3); ctx.fill(); ctx.fillStyle = '#b07cc6'; ctx.beginPath(); ctx.arc(cx + dx, p.y + dy, 8, 0, 6.3); ctx.fill(); } }
-          else { ctx.fillStyle = s.name === 'quartz' ? (alt ? '#d4a017' : '#d9534f') : '#3b4652'; ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, 6.3); ctx.fill(); } });
+          else if (qz) { ctx.fillStyle = alt ? '#d4a017' : '#d9534f'; ctx.beginPath(); ctx.arc(p.x, p.y, alt ? 13 : 9, 0, 6.3); ctx.fill(); D.text(ctx, alt ? 'Si' : 'O', p.x, p.y + 4, { size: alt ? 12 : 11, bold: true, align: 'center', color: alt ? '#16202b' : '#ffffff' }); }
+          else { ctx.fillStyle = '#3b4652'; ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, 6.3); ctx.fill(); } });
         if (t === 'metallic' || (s.layered && !m)) for (var e = 0; e < 26; e++) { var ex = PX + 22 + ((rnd() * (PW - 44) + ph * (20 + rnd() * 30) * (test === 'cond' ? 3 : 1)) % (PW - 44)), ey = s.layered ? oy + Math.floor(rnd() * rows) * gy + 13 : PY + 30 + rnd() * (PH - 60) + Math.sin(ph * 3 + e) * 5; ctx.fillStyle = '#1f6fbe'; ctx.beginPath(); ctx.arc(ex, ey, 3, 0, 6.3); ctx.fill(); }
-        D.text(ctx, t === 'ionic' ? 'ions: + and −' : t === 'metallic' ? 'metal ions in a sea of electrons (blue dots)' : t === 'molecular' ? 'separate molecules, weak forces between them' : s.layered ? 'sheets of bonded atoms, weak forces between sheets' : 'every atom covalently bonded to its neighbors', PX + PW / 2, PY + PH - 8, { size: 11.5, align: 'center', color: grey });
+        D.text(ctx, dissolved ? (t === 'ionic' ? 'separate ions, each surrounded by water molecules' : 'whole sugar molecules, each surrounded by water molecules') : qz ? 'each Si bonded to 4 O, each O bonded to 2 Si' : t === 'ionic' ? 'ions: + and −' : t === 'metallic' ? 'metal ions in a sea of electrons (blue dots)' : t === 'molecular' ? 'separate molecules, weak forces between them' : s.layered ? 'sheets of bonded atoms, weak forces between sheets' : 'every atom covalently bonded to its neighbors', PX + PW / 2, PY + PH - 8, { size: 11.5, align: 'center', color: grey });
       }
       // right: test result
       var x0 = 390, y0 = 96; D.text(ctx, { heat: 'Heating', cond: 'Conductivity tester', water: 'In water (room temperature)', hammer: 'Hammer' }[test], x0, y0, { size: 16, bold: true });

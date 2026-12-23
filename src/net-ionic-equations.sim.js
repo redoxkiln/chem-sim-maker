@@ -23,6 +23,11 @@
     CuOH: ['blue', '#5aa9e6'], CuCO3: ['blue-green', '#59b8a8'], CuS: ['black', '#222'], CuPO4: ['blue', '#6bb3e0'], FeOH: ['rust brown', '#a8551c'], FePO4: ['pale tan', '#e6d3ad'], FeCO3: ['brown', '#a8551c'], FeS: ['black', '#222'], AgCO3: ['pale yellow', '#efe9b0'], AgS: ['black', '#222'], AgPO4: ['yellow', '#ecd94a'], AgOH: ['brown', '#7a5230'],
     PbS: ['black', '#222'], PbCO3: ['white', '#f4f4f4'], PbOH: ['white', '#f4f4f4'], PbPO4: ['white', '#f4f4f4'], ZnS: ['white', '#f4f4f4'], ZnOH: ['white', '#f4f4f4'], ZnCO3: ['white', '#f4f4f4'], ZnPO4: ['white', '#f4f4f4'], MgOH: ['white', '#f4f4f4'], MgCO3: ['white', '#f4f4f4'], MgPO4: ['white', '#f4f4f4'], MgS: ['white', '#f4f4f4'], BaPO4: ['white', '#f4f4f4'], BaS: ['white', '#f4f4f4'] };
   var NOTE = { FeCO3: 'In a real beaker this pair gives iron(III) hydroxide and CO₂ gas. The rule-based answer is shown.', FeS: 'In a real beaker iron(III) and sulfide also react by electron transfer. The rule-based answer is shown.', AgOH: 'The solid quickly turns into brown silver oxide, Ag₂O.', MgS: 'In water, sulfide reacts with water and Mg(OH)₂ forms instead. The rule-based answer is shown.', BaS: 'Barium sulfide is in fact fairly soluble. Most rule lists do not cover it.' };
+  // Pairs that make no solid by the rules but still react in a real beaker, in another way.
+  var REAL = { CuI: ['In a real beaker Cu²⁺ takes electrons from I⁻:', '2 Cu²⁺ + 4 I⁻ → 2 CuI(s) + I₂. A tan solid in a brown solution.'],
+    FeI: ['In a real beaker Fe³⁺ takes electrons from I⁻:', '2 Fe³⁺ + 2 I⁻ → 2 Fe²⁺ + I₂. The solution turns brown.'],
+    NH4OH: ['In a real beaker ammonia forms, and you can smell it:', 'NH₄⁺ + OH⁻ → NH₃ + H₂O.'] };
+  function realNote(r) { return !r.any && !r.same && (REAL[r.c1 + r.a2] || REAL[r.c2 + r.a1]) || null; }
   function gcd(a, b) { return b ? gcd(b, a % b) : a; }
   function unit(c, a) { var g = gcd(CAT[c].z, AN[a].z); return { nc: AN[a].z / g, na: CAT[c].z / g }; }
   function formula(c, a) { var u = unit(c, a), cc = CAT[c], aa = AN[a]; return (cc.poly && u.nc > 1 ? '(' + cc.f + ')' : cc.f) + sub(u.nc) + (aa.poly && u.na > 1 ? '(' + aa.f + ')' : aa.f) + sub(u.na); }
@@ -51,11 +56,11 @@
     title: 'Precipitation and Net Ionic Equations',
     tagline: 'Mix two solutions. Does a solid form?',
     tryFirst: [{ label: 'Mix them', press: 'Mix them' }, { label: 'Surprise me', press: 'Surprise me' }],
-    transport: false, clock: false, resetKeepsControls: true,
+    transport: false, clock: false,
     controls: [
       { id: 'A', type: 'select', label: 'Solution 1', value: '0', options: SALTS.map(function (s, i) { return { value: String(i), label: formula(s[0], s[1]) + '   ' + s[2] }; }) },
       { id: 'B', type: 'select', label: 'Solution 2', value: '7', options: SALTS.map(function (s, i) { return { value: String(i), label: formula(s[0], s[1]) + '   ' + s[2] }; }) },
-      { type: 'button', label: 'Mix them', primary: true, onClick: function (sim) { sim.state.mixed = true; sim.state.t = 0; var r = solve(saltOf(sim, 'A'), saltOf(sim, 'B')); sim.message(r.same ? 'These two solutions share an ion. Nothing new can form.' : r.any ? 'A solid forms.' : 'The mixture stays clear. No reaction: every ion is still dissolved.'); } },
+      { type: 'button', label: 'Mix them', primary: true, onClick: function (sim) { sim.state.mixed = true; sim.state.t = 0; var r = solve(saltOf(sim, 'A'), saltOf(sim, 'B')); sim.message(r.same ? 'These two solutions share an ion. Nothing new can form.' : r.any ? 'A solid forms.' : realNote(r) ? 'No solid by the solubility rules. But these ions react in another way: see the note under the beaker.' : 'The mixture stays clear. No reaction: every ion is still dissolved.'); } },
       { type: 'button', label: 'Surprise me', onClick: function (sim) { var a, b, r; do { a = Math.floor(Math.random() * SALTS.length); b = Math.floor(Math.random() * SALTS.length); r = solve(SALTS[a], SALTS[b]); } while (r.same || (!r.any && Math.random() < 0.75)); sim.set('A', String(a)); sim.set('B', String(b)); sim.state.mixed = false; sim.message('Predict first: will a solid form? Then press Mix them.'); } },
       { type: 'heading', label: 'Show the equations' },
       { more: true, id: 'e1', type: 'toggle', label: 'Balanced molecular equation', value: true },
@@ -65,7 +70,7 @@
     ],
     table: { title: 'Results log', columns: [{ id: 'a', label: 'Solution 1' }, { id: 'b', label: 'Solution 2' }, { id: 'res', label: 'What you see' }, { id: 'ppt', label: 'Solid' }], emptyText: 'Mix two solutions, then press Record data point.',
       record: function (sim) { var st = sim.state; if (!st.mixed) { sim.message('Mix the solutions first.'); return null; } var s1 = saltOf(sim, 'A'), s2 = saltOf(sim, 'B'), r = solve(s1, s2), names = [];
-        if (r.p1) names.push(formula(r.c1, r.a2)); if (r.p2) names.push(formula(r.c2, r.a1)); return { a: formula(s1[0], s1[1]), b: formula(s2[0], s2[1]), res: r.any ? names.map(function (n, i) { var k = (i === 0 && r.p1 ? r.c1 + r.a2 : r.c2 + r.a1); return (COLOR[k] || ['white'])[0] + ' solid'; }).join(' and ') : 'stays clear', ppt: names.join(', ') || 'none' }; } },
+        if (r.p1) names.push(formula(r.c1, r.a2)); if (r.p2) names.push(formula(r.c2, r.a1)); return { a: formula(s1[0], s1[1]), b: formula(s2[0], s2[1]), res: realNote(r) ? 'no solid, but the ions react (see the note)' : r.any ? names.map(function (n, i) { var k = (i === 0 && r.p1 ? r.c1 + r.a2 : r.c2 + r.a1); return (COLOR[k] || ['white'])[0] + ' solid'; }).join(' and ') : 'stays clear', ppt: names.join(', ') || 'none' }; } },
     about: {
       model: [
         'A soluble ionic compound in water exists as separate ions. That is why the complete ionic equation writes every dissolved (aq) compound as its ions.',
@@ -116,6 +121,7 @@
           ctx.fillStyle = p[5][1]; ctx.strokeStyle = '#8894a1'; ctx.lineWidth = 1; D.roundRect(ctx, sx - 12, yb - 15, n * 23 + 4, 30, 8); ctx.fill(); ctx.stroke();
           for (i = 0; i < n; i++) { var isC = i % 2 === 0 ? (i / 2 < p[3]) : !(Math.floor(i / 2) < p[4]); var useC = (i % 2 === 0 && i / 2 < p[3]) || (i % 2 === 1 && Math.floor(i / 2) >= p[4]); ion(sx + i * 23, yb, useC ? p[1] : p[2], useC, 11); } sx += n * 23 + 16; });
         var yy = 346; if (r.same) D.text(ctx, 'The two solutions share an ion, so no new pair is possible.', 30, yy, { size: 13.5, bold: true, color: grey });
+        else if (realNote(r)) { D.text(ctx, 'No solid by the solubility rules.', 30, yy, { size: 13.5, bold: true, color: grey }); realNote(r).forEach(function (s, n) { D.text(ctx, s, 30, yy + 20 + 18 * n, { size: 12, bold: n === 1 }); }); D.text(ctx, 'This sim shows only reactions that make a solid.', 30, yy + 58, { size: 12, color: grey }); }
         else if (!r.any) { D.text(ctx, 'No solid: both new pairs are soluble, so all four ions', 30, yy, { size: 13.5, bold: true, color: grey }); D.text(ctx, 'stay dissolved. Every ion is a spectator.', 30, yy + 19, { size: 13.5, bold: true, color: grey }); }
         else { if (r.p1) { D.text(ctx, formula(r.c1, r.a2) + '(s): a ' + col1[0] + ' solid', 30, yy, { size: 14.5, bold: true, color: C.blue }); yy += 21; if (NOTE[k1]) { D.text(ctx, NOTE[k1], 30, yy, { size: 11.5, color: grey }); yy += 18; } }
           if (r.p2) { D.text(ctx, formula(r.c2, r.a1) + '(s): a ' + col2[0] + ' solid', 30, yy, { size: 14.5, bold: true, color: C.blue }); yy += 21; if (NOTE[k2]) { D.text(ctx, NOTE[k2], 30, yy, { size: 11.5, color: grey }); yy += 18; } }
@@ -129,7 +135,7 @@
         var st1 = r.p1 ? '(s)' : '(aq)', st2 = r.p2 ? '(s)' : '(aq)';
         y += 28; D.text(ctx, 'Molecular', x, y, { size: 12.5, bold: true, color: grey }); y += 24;
         if (!sim.get('e1')) { D.text(ctx, 'hidden: write it yourself first', x, y, { size: 13, color: grey }); }
-        else if (!r.any) { y = drawEq(ctx, [{ t: formula(r.c1, r.a1) + '(aq) + ' + formula(r.c2, r.a2) + '(aq)' }, { t: ' → ' }, { t: 'no reaction', b: true }], x, y, 15, W); }
+        else if (!r.any) { y = drawEq(ctx, [{ t: formula(r.c1, r.a1) + '(aq) + ' + formula(r.c2, r.a2) + '(aq)' }, { t: ' → ' }, { t: realNote(r) ? 'no solid' : 'no reaction', b: true }], x, y, 15, W); }
         else y = drawEq(ctx, [{ t: co(r.p) + formula(r.c1, r.a1) + '(aq)' }, { t: ' + ' }, { t: co(r.q) + formula(r.c2, r.a2) + '(aq)' }, { t: ' → ' }, { t: co(r.k1) + formula(r.c1, r.a2) + st1, c: r.p1 ? C.blue : null, b: r.p1 }, { t: ' + ' }, { t: co(r.k2) + formula(r.c2, r.a1) + st2, c: r.p2 ? C.blue : null, b: r.p2 }], x, y, 15, W);
         y += 34; D.text(ctx, 'Complete ionic', x, y, { size: 12.5, bold: true, color: grey }); y += 24;
         if (!sim.get('e2')) D.text(ctx, 'hidden: split every (aq) compound into its ions', x, y, { size: 13, color: grey });
@@ -139,11 +145,12 @@
           y = drawEq(ctx, L, x, y, 14.5, W); D.text(ctx, 'Crossed out = spectator ions, the same on both sides.', x, y + 22, { size: 12, color: grey }); y += 22; }
         y += 34; D.text(ctx, 'Net ionic', x, y, { size: 12.5, bold: true, color: grey }); y += 26;
         if (!sim.get('e3')) D.text(ctx, 'hidden: keep only what changes', x, y, { size: 13, color: grey });
+        else if (realNote(r)) D.text(ctx, 'No solid forms. See the note under the beaker.', x, y, { size: 14, bold: true });
         else if (!r.any) D.text(ctx, 'None. Nothing changes, so there is no net ionic equation.', x, y, { size: 14, bold: true });
         else { [[r.p1, r.c1, r.a2, r.n.c1, r.n.a2, r.k1], [r.p2, r.c2, r.a1, r.n.c2, r.n.a1, r.k2]].forEach(function (p) { if (!p[0]) return; var g = gcd(gcd(p[3], p[4]), p[5]);
           y = drawEq(ctx, [{ t: co(p[3] / g) + ionC(p[1]) + '(aq)' }, { t: ' + ' }, { t: co(p[4] / g) + ionA(p[2]) + '(aq)' }, { t: ' → ' }, { t: co(p[5] / g) + formula(p[1], p[2]) + '(s)', c: C.blue, b: true }], x, y, 17, W) + 28; }); y -= 28; }
       }
-      if (sim.get('rules')) { var ry = 408; D.text(ctx, 'Solubility rules', x, ry, { size: 12.5, bold: true }); ['Always soluble: Na⁺, K⁺, NH₄⁺ compounds and all nitrates.', 'Cl⁻, Br⁻, I⁻: soluble, except with Ag⁺ and Pb²⁺.', 'SO₄²⁻: soluble, except with Ba²⁺ and Pb²⁺.', 'OH⁻, CO₃²⁻, S²⁻, PO₄³⁻: insoluble, except with Na⁺, K⁺, NH₄⁺.'].forEach(function (s, n) { D.text(ctx, s, x, ry + 19 + n * 17, { size: 12.5 }); }); }
+      if (sim.get('rules')) { var ry = 400; D.text(ctx, 'Solubility rules', x, ry, { size: 12.5, bold: true }); ['Always soluble: Na⁺, K⁺, NH₄⁺ compounds and all nitrates.', 'Cl⁻, Br⁻, I⁻: soluble, except with Ag⁺ and Pb²⁺.', 'SO₄²⁻: soluble, except with Ba²⁺ and Pb²⁺.', 'OH⁻, CO₃²⁻, S²⁻, PO₄³⁻: insoluble, except with Na⁺, K⁺, NH₄⁺.', 'OH⁻ is also soluble with Ba²⁺.'].forEach(function (s, n) { D.text(ctx, s, x, ry + 18 + n * 16, { size: 12.5 }); }); }
     }
   });
 })();

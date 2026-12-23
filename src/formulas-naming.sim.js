@@ -88,7 +88,7 @@
     title: 'Building Formulas and Naming Compounds',
     tagline: 'Collect ions until the charges cancel, and the formula writes itself.',
     tryFirst: [{ label: 'Try aluminum oxide', set: { mode: 'ionic', cat: 'Al', an: 'O' } }],
-    transport: false, clock: false, resetKeepsControls: true,
+    transport: false, clock: false,
     controls: [
       { id: 'mode', type: 'select', label: 'Kind of compound', value: 'ionic', options: [{ value: 'ionic', label: 'Ionic (metal or ammonium + anion)' }, { value: 'mol', label: 'Molecular (two nonmetals, prefixes)' }, { value: 'acid', label: 'Acids (H⁺ + anion)' }] },
       { more: true, id: 'quiz', type: 'select', label: 'Explore or practice', value: 'off', options: [{ value: 'off', label: 'Explore: build anything' }, { value: 'n2f', label: 'Practice: name → formula' }, { value: 'f2n', label: 'Practice: formula → name (ionic)' }] },

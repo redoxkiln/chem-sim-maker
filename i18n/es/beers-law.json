@@ -71,5 +71,8 @@
  "@ctx wl < 495 ? 'blue' : wl < 570 ?|green": "verde",
  "@ctx wl < 570 ? 'green' : wl < 590 ?|yellow": "amarillo",
  "@ctx wl < 590 ? 'yellow' : wl < 620 ?|orange": "naranja",
- "@ctx wl < 620 ? 'orange' : wl <= 750 ?|red": "rojo"
+ "@ctx wl < 620 ? 'orange' : wl <= 750 ?|red": "rojo",
+ "Switch it off to go back to your own concentration and make standards.": "Desactívala para volver a tu propia concentración y preparar estándares.",
+ "Reveal the unknown": "Revelar la concentración desconocida",
+ "The unknown is ": "La concentración desconocida es "
 }

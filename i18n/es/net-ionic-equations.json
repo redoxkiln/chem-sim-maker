@@ -103,5 +103,18 @@
  "@ctx col1[0]+| solid": " ",
  "@ctx col2[0]+| solid": " ",
  "none": "ninguno",
- "@ctx CAT[r.c2].tint],|mixture": "mezcla"
+ "@ctx CAT[r.c2].tint],|mixture": "mezcla",
+ "In a real beaker Cu²⁺ takes electrons from I⁻:": "En un vaso real, el Cu²⁺ le quita electrones al I⁻:",
+ "2 Cu²⁺ + 4 I⁻ → 2 CuI(s) + I₂. A tan solid in a brown solution.": "2 Cu²⁺ + 4 I⁻ → 2 CuI(s) + I₂. Un sólido beige en una solución café.",
+ "In a real beaker Fe³⁺ takes electrons from I⁻:": "En un vaso real, el Fe³⁺ le quita electrones al I⁻:",
+ "2 Fe³⁺ + 2 I⁻ → 2 Fe²⁺ + I₂. The solution turns brown.": "2 Fe³⁺ + 2 I⁻ → 2 Fe²⁺ + I₂. La solución se pone café.",
+ "In a real beaker ammonia forms, and you can smell it:": "En un vaso real se forma amoniaco, y se puede oler:",
+ "NH₄⁺ + OH⁻ → NH₃ + H₂O.": "NH₄⁺ + OH⁻ → NH₃ + H₂O.",
+ "No solid by the solubility rules. But these ions react in another way: see the note under the beaker.": "No hay sólido según las reglas de solubilidad. Pero estos iones reaccionan de otra forma: mira la nota debajo del vaso.",
+ "no solid, but the ions react (see the note)": "no hay sólido, pero los iones reaccionan (mira la nota)",
+ "No solid by the solubility rules.": "No hay sólido según las reglas de solubilidad.",
+ "This sim shows only reactions that make a solid.": "Este simulador solo muestra reacciones que forman un sólido.",
+ "no solid": "no hay sólido",
+ "No solid forms. See the note under the beaker.": "No se forma ningún sólido. Mira la nota debajo del vaso.",
+ "OH⁻ is also soluble with Ba²⁺.": "El OH⁻ también es soluble con Ba²⁺."
 }

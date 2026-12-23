@@ -58,7 +58,7 @@
     title: 'Significant Figures and Reading Glassware',
     tagline: 'Read the glassware: every sure digit plus one estimate.',
     tryFirst: 'Read the instrument, type your reading on the keypad, then check it.',
-    transport: false, clock: false, resetKeepsControls: true,
+    transport: false, clock: false,
     controls: [
       { id: 'mode', type: 'select', label: 'Activity', value: 'read', options: [{ value: 'read', label: 'Read the instrument' }, { value: 'count', label: 'Count the significant figures' }, { value: 'calc', label: 'Round a calculated answer' }] },
       { id: 'inst', type: 'select', label: 'Instrument', value: 'any', options: [{ value: 'any', label: 'Surprise me' }].concat(IKEYS.map(function (k) { return { value: k, label: INST[k].name }; })) },

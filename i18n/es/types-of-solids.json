@@ -156,5 +156,8 @@
  "melts": "se funde",
  ", a ": ", un ",
  "@ctx (m?'liquid':|solid": "sólido",
- "@ctx (m?'Liquid':|Solid": "Sólido"
+ "@ctx (m?'Liquid':|Solid": "Sólido",
+ "separate ions, each surrounded by water molecules": "iones separados, cada uno rodeado de moléculas de agua",
+ "whole sugar molecules, each surrounded by water molecules": "moléculas de azúcar enteras, cada una rodeada de moléculas de agua",
+ "each Si bonded to 4 O, each O bonded to 2 Si": "cada Si unido a 4 O, cada O unido a 2 Si"
 }

@@ -101,14 +101,12 @@
  "Half-equivalence point": "Punto de media equivalencia",
  "Buffer region": "Región amortiguadora",
  " are present in equal amounts.": " están presentes en cantidades iguales.",
- "So pH = pKa = ": "Así que pH = pKa = ",
  "Both ": "Están presentes ",
  " are present: a buffer.": ": un amortiguador.",
  "Start": "Inicio",
  "Equivalence": "Equivalencia",
  "Twice the equivalence volume": "El doble del volumen de equivalencia",
  " to ": " a ",
- "pH = pKa": "pH = pKa",
  "A weak titrant is offered only for one-proton acids and bases. Using the strong one here.": "Un titulante débil solo se ofrece para ácidos y bases de un protón. Aquí se usa el fuerte.",
  "Titration Curve Lab": "Laboratorio de curvas de titulación",
  "Any acid with any base: the curve and what controls the pH.": "Cualquier ácido con cualquier base: la curva y lo que controla el pH.",
@@ -195,5 +193,8 @@
  "none": "ninguno",
  "phenolphthalein": "fenolftaleína",
  "thymolphthalein": "timolftaleína",
- "alizarin yellow": "amarillo de alizarina"
+ "alizarin yellow": "amarillo de alizarina",
+ "So pH ≈ pKa = ": "Así que pH ≈ pKa = ",
+ "pH ≈ pKa": "pH ≈ pKa",
+ "you calculate": "tú calculas"
 }

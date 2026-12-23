@@ -11,7 +11,6 @@
  "The picture draws each particle the number of times its coefficient says. Count the atoms of each color on each side.": "La imagen dibuja cada partícula tantas veces como dice su coeficiente. Cuenta los átomos de cada color en cada lado.",
  "The final answer uses the smallest whole numbers. 4, 2, 4 is balanced, but 2, 1, 2 is the answer.": "La respuesta final usa los números enteros más pequeños. 4, 2, 4 está balanceado, pero la respuesta es 2, 1, 2.",
  "Tip: balance elements that appear in only one substance on each side first. Leave an element that stands alone (like O₂) for last.": "Consejo: primero balancea los elementos que aparecen en una sola sustancia de cada lado. Deja para el final un elemento que está solo (como O₂).",
- "Atoms are drawn in a row or cluster, not in their true shapes. See the Molecular Shapes sim for real geometry.": "Los átomos se dibujan en fila o en grupo, no con su forma real. Consulta la simulación de Formas moleculares para ver la geometría real.",
  "Coefficients go up to 8, which covers every equation in the list.": "Los coeficientes llegan hasta 8, lo que cubre todas las ecuaciones de la lista.",
  "Ionic solids are drawn as single formula units for counting.": "Los sólidos iónicos se dibujan como una sola unidad fórmula para poder contarlos.",
  "Balance H₂ + O₂ → H₂O. Why can you not just change H₂O to H₂O₂?": "Balancea H₂ + O₂ → H₂O. ¿Por qué no puedes simplemente cambiar H₂O por H₂O₂?",
@@ -30,5 +29,6 @@
  "Balanced, but not the smallest whole numbers. Divide every coefficient by the same number.": "Balanceada, pero no con los números enteros más pequeños. Divide todos los coeficientes entre el mismo número.",
  "Not balanced yet.": "Todavía no está balanceada.",
  "Blue numbers are coefficients: you may change them. The small subscripts are part of each formula: never change those.": "Los números azules son coeficientes: puedes cambiarlos. Los subíndices pequeños son parte de cada fórmula: nunca los cambies.",
- "Mole ratio: ": "Relación molar: "
+ "Mole ratio: ": "Relación molar: ",
+ "Atoms are joined in the right order, but the drawings are flat and the angles are not exact. See the Molecular Shapes sim for real geometry.": "Los átomos están unidos en el orden correcto, pero los dibujos son planos y los ángulos no son exactos. Consulta el simulador Formas moleculares para ver la geometría real."
 }

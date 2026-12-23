@@ -83,7 +83,7 @@
     dt: 1 / 60, clock: false, transport: false, autoplay: true,
     controls: [
       { id: 'level', type: 'select', label: 'Level', value: 'basic', options: [{ value: 'basic', label: 'Up to 4 electron domains' }, { value: 'adv', label: 'Up to 6 electron domains (expanded octets)' }] },
-      { id: 'ex', type: 'select', label: 'Molecule or ion', value: 'h2o', options: [{ value: 'own', label: 'Build my own with the sliders' }].concat(KEYS.map(function (k) { return { value: k, label: EX[k].f + '  ' + EX[k].n + (EX[k].adv ? '  (needs 6-domain level)' : '') }; })) },
+      { id: 'ex', type: 'select', label: 'Molecule or ion', value: 'h2o', options: [{ value: 'own', label: 'Build my own with the sliders' }].concat(KEYS.map(function (k) { return { value: k, label: EX[k].f + '  ' + EX[k].n + (EX[k].adv ? '  (needs the up-to-6 level)' : '') }; })) },
       { more: true, id: 'b', type: 'slider', label: 'Atoms bonded to the central atom', min: 1, max: 6, step: 1, value: 2 },
       { more: true, id: 'lp', type: 'slider', label: 'Lone pairs on the central atom', min: 0, max: 3, step: 1, value: 2 },
       { type: 'heading', label: 'Show' },
@@ -95,7 +95,7 @@
       { type: 'button', label: 'Give me one to predict', primary: true, onClick: function (sim) {
         var adv = sim.get('level') === 'adv', pool = KEYS.filter(function (k) { return adv || !EX[k].adv; }), pick;
         do { pick = pool[Math.floor(Math.random() * pool.length)]; } while (pick === sim.get('ex') && pool.length > 1);
-        sim.set('ex', pick); sim.state.hidden = true; sim.message('Draw the Lewis structure, count the domains, and predict the shape and polarity. Then press Show the answer.');
+        sim.set('ex', pick); sim.setControl('b', { max: 6 }); sim.set('b', EX[pick].o.length); sim.set('lp', EX[pick].lp); sim.state.last = pick; sim.state.hidden = true; sim.message('Draw the Lewis structure, count the domains, and predict the shape and polarity. Then press Show the answer.');
       } },
       { type: 'button', label: 'Show the answer', onClick: function (sim) { sim.state.hidden = false; sim.message(''); } }
     ],
@@ -123,11 +123,15 @@
       ]
     },
 
-    init: function (sim) { var st = sim.state; st.yaw = 0.6; st.pitch = 0.35; st.hidden = false; st.drag = null; },
+    init: function (sim) { var st = sim.state; st.yaw = 0.6; st.pitch = 0.35; st.hidden = false; st.drag = null; st.last = sim.get('ex'); },
     onControl: function (sim, id) {
       if (id === 'b' || id === 'lp') sim.set('ex', 'own');
       if (id === 'ex' || id === 'level' || id === 'b' || id === 'lp') { sim.state.hidden = false; sim.message(''); }
-      var e = EX[sim.get('ex')];
+      var e = EX[sim.get('ex')], st = sim.state;
+      if (id === 'ex' && e && e.adv && sim.get('level') !== 'adv') {       // keep the model that was there
+        sim.set('ex', st.last || 'h2o'); sim.message(e.f + ' (' + e.n + ') has more than four electron domains. Set Level to “Up to 6 electron domains” to see it.'); return;
+      }
+      st.last = sim.get('ex');
       if (id === 'ex' && e && (!e.adv || sim.get('level') === 'adv')) { sim.setControl('b', { max: 6 }); sim.set('b', e.o.length); sim.set('lp', e.lp); }
       if (e && e.adv && sim.get('level') !== 'adv') sim.message('That one has more than four electron domains. Change the level to see it.');
     },
@@ -184,8 +188,8 @@
             ctx.strokeStyle = C.blue; ctx.lineWidth = 2; ctx.beginPath();
             for (n = 0; n <= 16; n++) { var t = n / 16, s0 = Math.sin((1 - t) * ang) / Math.sin(ang), s1 = Math.sin(t * ang) / Math.sin(ang), q = rot([a[0] * s0 + bb[0] * s1, a[1] * s0 + bb[1] * s1, a[2] * s0 + bb[2] * s1], st.yaw, st.pitch);
               if (n) ctx.lineTo(cx + q[0] * L * 0.42, cy - q[1] * L * 0.42); else ctx.moveTo(cx + q[0] * L * 0.42, cy - q[1] * L * 0.42);
-              if (n === 8) { st.lab = [cx + q[0] * L * 0.6, cy - q[1] * L * 0.6]; } }
-            ctx.stroke(); D.text(ctx, Math.round(ang * 180 / Math.PI * 10) / 10 + '°', st.lab[0], st.lab[1] + 5, { size: 14, bold: true, align: 'center', color: C.blue });
+              if (n === 8) { st.lab = [cx + q[0] * L * 0.42, cy - q[1] * L * 0.42]; } }
+            ctx.stroke(); var out = Math.hypot(st.lab[0] - cx, st.lab[1] - cy) || 1, lx = cx + (st.lab[0] - cx) / out * (rc + 62), ly = cy + (st.lab[1] - cy) / out * (rc + 26); D.text(ctx, 'ideal ' + Math.round(ang * 180 / Math.PI * 10) / 10 + '°', lx, ly + 5, { size: 14, bold: true, align: 'center', color: C.blue });
           }
         }
         D.text(ctx, 'Drag to turn the model', cx, 486, { size: 13, align: 'center', color: '#51606f' });
@@ -197,7 +201,7 @@
       line('Electron domains on the central atom', total + '  (' + b + ' bonding, ' + m.lp + ' lone pair' + (m.lp === 1 ? '' : 's') + ')', 100);
       line('Electron-domain geometry', EDG[total] || '', 152);
       line('Molecular shape', sh[0], 204, true);
-      line('Ideal bond angle', sh[1], 256);
+      line('Predicted bond angle', sh[1], 256);
       if (m.example) line('Measured bond angle', m.ang, 308);
       line('Polar molecule?', (m.polar ? 'Yes: dipoles do not cancel' : 'No: the dipoles cancel'), m.example ? 360 : 308);
       if (!hid && m.note) { var words = m.note.split(' '), ln = '', yy = 424; ctx.font = '13px ' + (SimKit._font || 'sans-serif'); words.forEach(function (w) { if (ctx.measureText(ln + w).width > 250) { D.text(ctx, ln, px, yy, { size: 13, color: '#51606f' }); yy += 17; ln = ''; } ln += w + ' '; }); D.text(ctx, ln, px, yy, { size: 13, color: '#51606f' }); }

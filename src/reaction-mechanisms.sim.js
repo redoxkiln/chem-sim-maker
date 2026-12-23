@@ -32,7 +32,7 @@
     title: 'Reaction Mechanisms',
     tagline: 'Reactions happen in steps. The slowest step sets the pace.',
     tryFirst: 'Switch on one idea at a time, starting at the top.',
-    transport: false, clock: false, resetKeepsControls: true,
+    transport: false, clock: false,
     controls: [
       { id: 'mech', type: 'select', label: 'Reaction', value: '0', options: MECH.map(function (m, i) { return { value: String(i), label: m.name }; }) },
       { type: 'heading', label: 'Reveal, one idea at a time' },

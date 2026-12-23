@@ -41,7 +41,7 @@
     tagline: 'Molecules react only when they hit hard enough.',
     tryFirst: [{ label: 'Start the reaction', play: true }, { label: 'Heat it to 400 K', set: { T: 400 }, play: true }],
     autoplay: false,
-    dt: 1 / 240, stepSize: 12, resetKeepsControls: true,
+    dt: 1 / 240, stepSize: 12, runAgain: true,
     controls: [
       { id: 'T', type: 'slider', label: 'Temperature', min: 200, max: 600, step: 10, value: 300, unit: 'K' },
       { id: 'Ea', type: 'slider', label: 'Activation energy', min: 0, max: 30, step: 1, value: 8, unit: 'kJ/mol' },

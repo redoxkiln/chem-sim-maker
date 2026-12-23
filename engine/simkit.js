@@ -602,14 +602,15 @@
     stageCard.appendChild(canvas); left.appendChild(stageCard);
     var bar = el('div', 'sk-transport'); stageCard.appendChild(bar);
     var TIME_WORD = 'Time ';
-    var bPlay = el('button', 'sk-btn sk-primary', 'Pause'), bStep = el('button', 'sk-btn', 'Step'), bReset = el('button', 'sk-btn', 'Reset');
-    bPlay.type = bStep.type = bReset.type = 'button';
+    var bPlay = el('button', 'sk-btn sk-primary', 'Pause'), bStep = el('button', 'sk-btn', 'Step'), bReset = el('button', 'sk-btn', 'Reset'), bAgain = el('button', 'sk-btn', 'New run');
+    bPlay.type = bStep.type = bReset.type = bAgain.type = 'button';
+    bAgain.title = 'Starts the experiment again with the same settings'; bReset.title = 'Puts every setting back to the way the page opened and hides the answers. Your data table and lab log stay.';
     var spLab = el('label', '', 'Speed '), spSel = el('select');
     (def.speeds || [0.25, 0.5, 1, 2, 4]).forEach(function (s) { var o = el('option', '', s + '×'); o.value = s; if (s === 1) o.selected = true; spSel.appendChild(o); });
     spSel.className = 'sk-sel';
     spLab.appendChild(spSel);
     var clock = el('span', 'sk-clock', '');
-    bar.appendChild(bPlay); bar.appendChild(bStep); bar.appendChild(bReset); bar.appendChild(spLab); bar.appendChild(clock);
+    bar.appendChild(bPlay); bar.appendChild(bStep); if (def.runAgain) bar.appendChild(bAgain); bar.appendChild(bReset); bar.appendChild(spLab); bar.appendChild(clock);
     var bCopyCalc = el('button', 'sk-btn sk-copycalc', 'Copy calculations'); bCopyCalc.type = 'button';
     bCopyCalc.title = 'Copies the worked steps and labels on the picture, the settings, the measurements, the data table and the lab log as plain text';
     if (def.copyButton !== false) bar.appendChild(bCopyCalc);
@@ -714,13 +715,13 @@
       if (c.type === 'toggle') return v ? 'on' : 'off';
       return fmtCtl(c, v);
     }
-    function beginChange(id) { if (!base[id]) base[id] = { v: sim.values[id], ro: roSnap() }; }
+    function beginChange(id) { if (!base[id]) { sim._cut = false; } if (!base[id]) base[id] = { v: sim.values[id], ro: roSnap() }; }
     function endChange(id) {
       var b = base[id]; if (!b) return; delete base[id];
       var c = sim._ctl[id] && sim._ctl[id].def; if (!c) return;
       var oldW = ctlWords(c, b.v), newW = ctlWords(c, sim.values[id]);
       var head = c.type === 'toggle' ? ctlLabel(c) + ': ' + newW + '.' : (oldW === newW ? '' : ctlLabel(c) + ': ' + oldW + ' → ' + newW + '.');
-      sim._saidPending = { head: head, text: c.said ? c.said(sim, sim.values[id], b.v) : '', ro: b.ro, now: true, skip: ctlLabel(c) };
+      sim._saidPending = { head: head, text: c.said ? c.said(sim, sim.values[id], b.v) : '', ro: b.ro, now: true, skip: ctlLabel(c), fresh: def.runAgain && sim._cut };
     }
     function num(t) {
       if (typeof t !== 'string') return NaN;
@@ -733,14 +734,16 @@
     function composeSaid(p) {
       var parts = []; if (p.head) parts.push(p.head); if (p.text) parts.push(p.text);
       // a new note from the sim comes first after the control sentence
-      var newMsg = sim._msgText && sim._msgText !== p.ro._msg; if (newMsg && !p.text) parts.push(sim._msgText);
+      var newMsg = sim._msgText && sim._msgText !== p.ro._msg; if (newMsg && !p.text && !(p.fresh && sim.running)) parts.push(sim._msgText);
       // Readouts that changed, worded plainly. Skipped while a process is running (the numbers move on their own then).
       var live = sim.running && def.transport !== false;
-      if (live && !p.later && !p.text && def.saidReadouts !== false) sim._saidLater = { at: Date.now() + 2000, p: { head: p.head, text: '', ro: p.ro, later: true } };
-      if (!p.text && !newMsg && (!live || p.later) && def.saidReadouts !== false) {
+      if (p.fresh && !p.text) parts.push('A new run started with this setting.');       // never compare a finished run with one that has just begun
+      if (live && !p.fresh && !p.later && !p.text && def.saidReadouts !== false) sim._saidLater = { at: Date.now() + 2000, p: { head: p.head, text: '', ro: p.ro, later: true } };
+      if (!p.text && !newMsg && !p.fresh && (!live || p.later) && def.saidReadouts !== false) {
         var now = roSnap(), said = 0, more = 0;
         (def.readouts || []).forEach(function (rd) {
-          var k = rd.id, a = p.ro[k], z = now[k]; if (a === undefined || z === undefined || a === z || z === '—') return;
+          var k = rd.id, a = p.ro[k], z = now[k]; if (a === undefined || z === undefined || a === z || z === '—' || /^\s*\?/.test(z)) return;   // a hidden answer ("?") is never read out
+          if (/^\s*\?/.test(a)) a = '—';
           // while a process runs, only report clear changes (numbers wobble a little on their own)
           if (p.later) { var xa = num(a), xz = num(z); if (!(isFinite(xa) && isFinite(xz)) || Math.abs(xz - xa) <= 0.08 * Math.max(Math.abs(xa), Math.abs(xz))) return; }
           if (said >= 2) { more++; return; }
@@ -754,10 +757,10 @@
       }
       if (sim.rows.length > p.ro._rows) parts.push('Added row ' + sim.rows.length + ' to the data table.');
       // still nothing but the control sentence: quote the new words that appeared on the picture
-      if (parts.length <= (p.head ? 1 : 0) && p.ro._st && !p.later) {
+      if (parts.length <= (p.head ? 1 : 0) && p.ro._st && !p.later && !p.fresh) {
         var old = {}; p.ro._st.forEach(function (x) { old[x] = 1; });
         var fresh = (sim._stageText || []).map(function (t) { return t.s.trim(); }).filter(function (x) { return !old[x] && x.length >= 12 && /[a-z].* /i.test(x); });
-        var said2 = fresh.slice(0, 2).join(' '); if (said2.length > 170) said2 = said2.slice(0, 168) + '…';
+        var said2 = fresh.slice(0, 2).join(' · '); if (said2.length > 170) said2 = said2.slice(0, 168) + '…';
         if (said2) parts.push(said2);
       }
       var t = parts.join(' ');
@@ -905,15 +908,20 @@
       blocks.sort(function (a, b) { return top(a) - top(b); });
       function lines(g) { g.sort(function (a, b) { return Math.abs(a.y - b.y) < 4 ? a.x - b.x : a.y - b.y; }); var L = [], cur = null; g.forEach(function (t) { if (cur && Math.abs(t.y - cur.y) < 4) cur.s += '   ' + t.s; else { cur = { y: t.y, s: t.s }; L.push(cur); } }); return L.map(function (l) { return l.s; }); }
       var out = blocks.map(function (g) { return lines(g).join('\n'); });
+      rest = rest.filter(function (t) { return !/^[\s\d.,+\-−×⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+$/.test(t.s); });   // bare numbers beside an axis or a scale mean nothing in a pasted copy
       if (rest.length) out.push(lines(rest).join('\n'));
       return out.join('\n\n');
     }
     sim.stageText = stageText;
     function readoutText() { var L = []; for (var k in sim._ro) { var r = sim._ro[k]; if (r.box.classList.contains('sk-hide')) continue; L.push(r.label.textContent + ': ' + r.num.textContent + (r.unit.textContent ? ' ' + r.unit.textContent : '')); } return L.join('\n'); }
-    function controlText() { var L = []; (def.controls || []).forEach(function (c) { var C = sim._ctl[c.id]; if (!c.id || !C || C.box.classList.contains('sk-hide') || c.type === 'toggle') return; var v = sim.values[c.id]; if (c.type === 'select') { var o = (c.options || []).filter(function (x) { return String(x.value) === String(v); })[0]; v = o ? o.label : v; } else if (c.format) v = c.format(v, sim); else v = v + (c.unit ? ' ' + c.unit : ''); L.push(c.label + ': ' + v); }); return L.join('\n'); }
+    function controlText() { var L = []; (def.controls || []).forEach(function (c) { var C = sim._ctl[c.id]; if (!c.id || !C || C.box.classList.contains('sk-hide') || c.type === 'toggle' || c.type === 'button' || c.type === 'heading') return; var v = sim.values[c.id]; if (c.type === 'select') { var so = C.input.options[C.input.selectedIndex]; v = so ? so.textContent : v; } else if (c.format) v = c.format(v, sim); else v = v + (c.unit ? ' ' + c.unit : ''); if (v !== undefined) L.push(ctlLabel(c) + ': ' + v); });
+      var on = (def.controls || []).filter(function (c) { return c.type === 'toggle' && c.id && sim.values[c.id] && !sim._ctl[c.id].box.classList.contains('sk-hide'); }).map(ctlLabel);
+      if (on.length) L.push('Switched on: ' + on.join('; '));   // a grader can see that worked steps or answers were showing
+      return L.join('\n'); }
     bCopyCalc.addEventListener('click', function () {
       sim.render();
-      var parts = [(def.title || 'Simulation') + '   (' + new Date().toLocaleString() + ')'];
+      var parts = [(def.title || 'Simulation') + '   (' + new Date().toLocaleString() + ')', 'Name:\nMy answer:'];
+      if (def.copyExtra) { var cx = def.copyExtra(sim); if (cx) parts.push(cx); }
       var ct = controlText(); if (ct) parts.push('Settings\n' + ct);
       var rt = readoutText(); if (rt) parts.push('Measurements\n' + rt);
       var st = stageText(); if (st) parts.push('On the picture (worked steps and labels)\n' + st);
@@ -936,7 +944,7 @@
     sim.readout = function (id, value, digits) {
       var r = sim._ro[id]; if (!r) return;
       var s = typeof value === 'string' ? value : (r.def.fixed !== undefined ? SimKit.fixed(value, r.def.fixed) : SimKit.fmt(value, digits || r.def.sig || 3));
-      if (s !== r.last) { r.num.textContent = s; r.last = s; }
+      if (s !== r.last) { r.num.textContent = s; r.last = s; r.num.classList.toggle('sk-long', s.length > 8 && s.indexOf('×') > 0); }
     };
     sim.readoutLabel = function (id, label, unit) { var r = sim._ro[id]; if (!r) return; if (label !== undefined) r.label.textContent = label; if (unit !== undefined) r.unit.textContent = unit; };
     sim.showReadout = function (id, on) { var r = sim._ro[id]; if (r) r.box.classList.toggle('sk-hide', !on); };
@@ -966,6 +974,7 @@
     sim.play = function () { sim.running = true; transportLook(); };
     sim.reset = function (keepControls) {
       if (!keepControls) (def.controls || []).forEach(function (c) { if (c.id && c.value !== undefined) sim.set(c.id, c.value); });
+      if (sim.t > 0) sim._cut = true;       // a run was under way
       sim.t = 0; sim.state = {}; sim.message('');
       for (var k in sim._graphs) sim._graphs[k].clear();
       if (def.init) def.init(sim);
@@ -974,7 +983,16 @@
 
     bPlay.addEventListener('click', function () { if (sim.running) { sim.pause(); saidEl.textContent = 'Paused' + (clock.textContent ? ' at ' + clock.textContent.replace(TIME_WORD, '') : '') + '. Step moves on a little at a time.'; } else { sim.play(); saidEl.textContent = 'Running.'; } saidAt = Date.now(); });
     bStep.addEventListener('click', function () { sim.pause(); advance(def.stepSize || 10); sim._redraw = true; sim._afterStep = true; });
-    bReset.addEventListener('click', function () { sim.newTrial(); sim.reset(!!def.resetKeepsControls); if (def.autoplay !== false) sim.play(); else if (def.transport !== false) sim.pause(); saidEl.textContent = 'Reset: back to the start.'; });
+    function startOver(keep) {
+      sim.newTrial(); sim.reset(keep);
+      if (!keep && def.onReset) def.onReset(sim);
+      if (def.autoplay !== false) sim.play(); else if (def.transport !== false) sim.pause();
+      sim._saidPending = null;
+      saidEl.textContent = keep ? 'New run, same settings.' : 'Reset: every setting is back to the way the page opened.' + (sim.rows.length ? ' Your data table is still here. Press Clear to empty it.' : '');
+      saidAt = Date.now();
+    }
+    bReset.addEventListener('click', function () { startOver(false); });
+    bAgain.addEventListener('click', function () { startOver(true); });
     spSel.addEventListener('change', function () { sim.speed = Number(spSel.value); });
 
     // pointer input on the stage, in stage units

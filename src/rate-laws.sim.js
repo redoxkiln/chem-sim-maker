@@ -25,7 +25,7 @@
       { id: 'A0', type: 'slider', label: 'Starting [A]', min: 0.1, max: 2, step: 0.1, value: 1, unit: 'M' },
       { id: 'B0', type: 'slider', label: 'Starting [B]', min: 0.1, max: 2, step: 0.1, value: 1, unit: 'M', hint: 'B matters only in the mystery reaction and only for the initial-rate trials.' },
       { type: 'button', label: 'Measure the initial rate', primary: true, onClick: function (sim) { var p = params(sim), A = sim.get('A0'), B = sim.get('B0'); sim.addRow({ A: A, B: B, rate: f(p.k * Math.pow(A, p.m) * Math.pow(B, p.n), 3) }); } },
-      { type: 'button', label: 'New mystery', onClick: function (sim) { SimKit._rateMystery = drawMystery(); sim.log('New mystery reaction drawn.', 'info'); sim.set('order', 'm'); sim.newTrial(); sim.reset(true); } },
+      { type: 'button', label: 'New mystery', onClick: function (sim) { SimKit._rateMystery = drawMystery(); sim.log('New mystery reaction drawn.', 'info'); sim.set('order', 'm'); sim.newTrial(); sim.reset(true); sim.clearRows(); sim.message('New mystery reaction. The old trials were cleared.'); } },
       { id: 'reveal', type: 'toggle', label: 'Reveal the rate law', value: true }
     ],
     graphs: [
@@ -57,6 +57,7 @@
       ]
     },
     init: function (sim) { var st = sim.state; if (!SimKit._rateMystery) SimKit._rateMystery = drawMystery(); st.m = SimKit._rateMystery.m; st.n = SimKit._rateMystery.n; st.k = SimKit._rateMystery.k;   /* kept through Reset; only New mystery draws another */ if (sim.get('order') === 'm') sim.set('reveal', false); replot(sim); },
+    onReset: function (sim) { sim.clearRows(); },
     onControl: function (sim, id) { if (id === 'order') { sim.clearRows(); if (sim.get('order') === 'm') sim.set('reveal', false); else sim.set('reveal', true); } replot(sim); },
     draw: function (sim, ctx) {
       var p = params(sim), A0 = sim.get('A0'), rev = sim.get('reveal') || !p.mystery, x = 30, y = 16, tot = p.m + p.n;

@@ -42,9 +42,9 @@
     hcoo: mol('HCOO⁻', 'formate ion', -1, { atoms: [['C', 0, 0], ['H', -1, 0], ['O', 0.7, -0.75], ['O', 0.7, 0.75]], bonds: [[0, 1], [0, 2], [0, 3]] }),
     ocn: mol('OCN⁻', 'cyanate ion', -1, chain(['O', 'C', 'N'])),
     n2o: mol('N₂O', 'dinitrogen monoxide', 0, chain(['N', 'N', 'O'])),
-    so3: mol('SO₃', 'sulfur trioxide', 0, star('S', ['O', 'O', 'O']), true),
-    so4: mol('SO₄²⁻', 'sulfate ion', -2, star('S', ['O', 'O', 'O', 'O']), true),
-    po4: mol('PO₄³⁻', 'phosphate ion', -3, star('P', ['O', 'O', 'O', 'O']), true),
+    so3: mol('SO₃', 'sulfur trioxide', 0, star('S', ['O', 'O', 'O'])),
+    so4: mol('SO₄²⁻', 'sulfate ion', -2, star('S', ['O', 'O', 'O', 'O'])),
+    po4: mol('PO₄³⁻', 'phosphate ion', -3, star('P', ['O', 'O', 'O', 'O'])),
     pcl5: mol('PCl₅', 'phosphorus pentachloride', 0, star('P', ['Cl', 'Cl', 'Cl', 'Cl', 'Cl']), true),
     sf4: mol('SF₄', 'sulfur tetrafluoride', 0, star('S', ['F', 'F', 'F', 'F']), true),
     sf6: mol('SF₆', 'sulfur hexafluoride', 0, star('S', ['F', 'F', 'F', 'F', 'F', 'F'], 90), true),
@@ -87,8 +87,12 @@
   function pos(m, i) { return { x: CX + m.atoms[i][1] * U, y: CY + m.atoms[i][2] * U }; }
   function load(sim) {
     var st = sim.state, k = sim.get('mol'), adv = sim.get('level') === 'adv', m = LIB[k];
-    if (m.adv && !adv) { sim.message('That one needs more than an octet on the central atom. Change the level to try it.'); m = LIB.h2o; sim.set('mol', 'h2o'); }
-    st.m = m; st.orders = m.bonds.map(function () { return 1; }); st.lps = m.atoms.map(function () { return 0; });
+    if (m.adv && !adv) {       // keep the drawing that was there and say what to change
+      var keep = st.key && !LIB[st.key].adv ? st.key : 'h2o', stay = keep === st.key && st.lastAdv === adv;
+      sim.message(m.f + ' (' + m.name + ') puts more than 8 electrons on its central atom. Set Level to “Expanded octets allowed” to build it. ' + LIB[keep].f + ' is still on the screen.');
+      sim.set('mol', keep); if (stay) return; m = LIB[keep]; k = keep;
+    }
+    st.key = k; st.lastAdv = adv; st.peek = false; st.m = m; st.orders = m.bonds.map(function () { return 1; }); st.lps = m.atoms.map(function () { return 0; });
     st.octet = best(solve(m, false)); st.all = adv ? best(solve(m, true)) : st.octet; if (!st.octet.length) st.octet = st.all;
     st.answers = st.octet.concat(st.all.filter(function (a) { return !st.octet.some(function (b) { return same(b, a.orders, a.lps); }); }));
     st.verdict = null; st.shown = -1;
@@ -135,7 +139,7 @@
       { more: true, id: 'showE', type: 'toggle', label: 'Show electrons around each atom', value: true },
       { more: true, id: 'showFC', type: 'toggle', label: 'Show formal charges', value: false },
       { more: true, type: 'heading', label: 'Answers' },
-      { more: true, type: 'button', label: 'Show a best structure', onClick: function (sim) { var st = sim.state; st.shown = (st.shown + 1) % st.answers.length; var a = st.answers[st.shown]; st.orders = a.orders.slice(); st.lps = a.lps.slice(); st.verdict = null;
+      { more: true, type: 'button', label: 'Show a best structure', onClick: function (sim) { var st = sim.state; st.shown = (st.shown + 1) % st.answers.length; var a = st.answers[st.shown]; st.orders = a.orders.slice(); st.lps = a.lps.slice(); st.verdict = null; st.peek = true;
         sim.message(st.answers.length > 1 ? 'Structure ' + (st.shown + 1) + ' of ' + st.answers.length + '. Press again for the next one.' : 'This species has one best structure.'); } }
     ],
     about: {
@@ -163,6 +167,13 @@
       ]
     },
 
+    copyExtra: function (sim) {       // the drawing in words, and whether the answer was opened first
+      var st = sim.state, m = st.m, out = [m.f + ' (' + m.name + ')'], kinds = ['', 'single', 'double', 'triple'];
+      m.bonds.forEach(function (b, i) { out.push(m.atoms[b[0]][0] + '–' + m.atoms[b[1]][0] + ' bond: ' + kinds[st.orders[i]]); });
+      m.atoms.forEach(function (a, i) { var f = fc(m, st.orders, st.lps, i); out.push(a[0] + ': ' + st.lps[i] + (st.lps[i] === 1 ? ' lone pair' : ' lone pairs') + ', formal charge ' + (f > 0 ? '+' + f : String(f).replace('-', '−'))); });
+      if (st.peek) out.push('“Show a best structure” was pressed for this one.');
+      return out.join('\n');
+    },
     init: function (sim) { load(sim); },
     onControl: function (sim, id) { if (id === 'mol' || id === 'level') { sim.message(''); load(sim); } },
     onPointer: function (sim, kind, pt) {
@@ -210,7 +221,7 @@
       ctx.fillStyle = '#e3e7ec'; ctx.fillRect(px, y, 240, 10); ctx.fillStyle = s.used > s.need ? C.red : (s.countOK ? C.green : C.blue); ctx.fillRect(px, y, 240 * Math.min(1, s.used / s.need), 10); y += 38;
       D.text(ctx, 'Checklist', px, y, { size: 13, bold: true }); y += 22;
       var hOK = s.per.every(function (p) { return p.el !== 'H' || p.e === 2; }), hasH = s.per.some(function (p) { return p.el === 'H'; });
-      [[s.countOK, 'Exactly ' + s.need + ' electrons placed'], hasH ? [hOK, 'Each H has 2 electrons'] : null, [s.per.every(function (p) { return p.el === 'H' || p.ok; }), 'Other atoms have a full set'], [s.countOK && s.atomsOK ? s.isBest : null, 'Formal charges as small as possible']].forEach(function (r) {
+      [[s.countOK, 'Exactly ' + s.need + ' electrons placed'], hasH ? [hOK, 'Each H has 2 electrons'] : null, [s.per.every(function (p) { return p.el === 'H' || p.ok; }), 'Other atoms have a full set'], [s.countOK && s.atomsOK ? s.isBest : null, s.countOK && s.atomsOK && s.isBest && !st.all.some(function (a) { return same(a, st.orders, st.lps); }) ? 'Octet structure: accepted' : 'Formal charges as small as possible']].forEach(function (r) {
         if (!r) return; D.text(ctx, r[0] === null ? '○' : (r[0] ? '✓' : '✗'), px + 6, y, { size: 15, bold: true, align: 'center', color: r[0] === null ? '#9aa5b1' : (r[0] ? C.green : C.red) }); D.text(ctx, r[1], px + 20, y, { size: 13.5 }); y += 21;
       });
       if (sim.get('showFC')) { y += 12; D.text(ctx, 'Formal charge =', px, y, { size: 12.5, color: '#51606f' }); D.text(ctx, 'valence e⁻ − lone-pair e⁻ − bonds', px, y + 16, { size: 12.5, color: '#51606f' }); D.text(ctx, 'Atoms with no circle have 0.', px, y + 32, { size: 12.5, color: '#51606f' }); }

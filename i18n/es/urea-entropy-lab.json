@@ -21,7 +21,6 @@
  "Urea, about": "Urea, aproximadamente",
  "What if: the urea came from a refrigerator at 5 °C": "¿Y si…? la urea viene de un refrigerador a 5 °C",
  "Switch to Part 1 to use the calorimeter.": "Cambia a la Parte 1 para usar el calorímetro.",
- "Press Reset for a fresh cup of water.": "Presiona Reiniciar para tener un vaso nuevo de agua.",
  "Swirl the cup gently. Watch for the lowest temperature.": "Agita el vaso con suavidad. Busca la temperatura más baja.",
  "Urea in the 10 mL cylinder, about": "Urea en la probeta de 10 mL, aproximadamente",
  "Add 1 mL water": "Agregar 1 mL de agua",
@@ -143,5 +142,6 @@
  "Many crystals are still undissolved, so the urea counted": "Muchos cristales siguen sin disolverse, así que la urea contada",
  "is more than is in solution: K comes out too high.": "es más de la que hay en solución: K sale demasiado alta.",
  "All the urea dissolved with water to spare, so this is": "Toda la urea se disolvió y sobró agua, así que esto",
- "not saturated: K comes out too low.": "no está saturado: K sale demasiado baja."
+ "not saturated: K comes out too low.": "no está saturado: K sale demasiado baja.",
+ "Press New run for a fresh cup of water.": "Presiona Nueva corrida para tener un vaso nuevo de agua."
 }

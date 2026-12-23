@@ -13,14 +13,14 @@
     else if (st.stage === 2) { st.mis = mis; if (mis === 'wet') sim.log('Weighed the filter paper before it was fully dry.'); else if (mis === 'lost') sim.log('Some solid was left behind on the beaker wall and the stirring rod.');
       var ppt = st.nPpt * M_PPT * (mis === 'lost' ? 0.9 : 1) - 0.004; st.final = r2(st.paper + ppt + (mis === 'wet' ? 0.06 + Math.random() * 0.05 : 0) + (Math.random() - 0.5) * 0.008); st.stage = 3;
       sim.message(mis === 'wet' ? 'Weighed while the paper was still damp.' : mis === 'lost' ? 'Dried and weighed, but some solid stayed behind on the beaker wall and the stirring rod.' : 'Dried in the oven at low heat and weighed.'); }
-    else sim.message('This run is finished. Record it, then press Reset for a new sample of the same unknown.');
+    else sim.message('This run is finished. Record it, then press New run for a new sample of the same unknown.');
   }
 
   SimKit.create({
     title: 'Lab: Gravimetric Analysis of a Carbonate',
     tagline: 'Trap the carbonate in a solid, weigh it, and let stoichiometry do the rest.',
     tryFirst: [{ label: 'Do the next step', press: 'Do the next step' }],
-    transport: false, clock: false, resetKeepsControls: true,
+    transport: false, clock: false, runAgain: true,
     controls: [
       { id: 'm', type: 'slider', label: 'Unknown carbonate, about', min: 0.25, max: 0.40, step: 0.01, value: 0.30, unit: 'g', hint: 'The balance shows the exact mass.' },
       { id: 'V', type: 'slider', label: '0.50 M BaCl₂ to add', min: 2, max: 20, step: 0.5, value: 6, unit: 'mL', hint: 'Do step 1 at right first: the volume needed if the whole sample were carbonate, plus 5 mL.' },

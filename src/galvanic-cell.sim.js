@@ -24,6 +24,8 @@
   }
   function sci(x) { if (x === 0) return '0'; var e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e); if (e >= -3 && e <= 3) return String(+x.toPrecision(3)); return m.toFixed(1) + ' × 10^' + e; }
 
+  function made(c) { return c.L.k + ' (' + c.L.c + ' M) and ' + c.R.k + ' (' + c.R.c + ' M)'; }
+
   SimKit.create({
     title: 'Galvanic Cells',
     tagline: 'Two metals and a wire. Which way do the electrons flow?',
@@ -38,12 +40,12 @@
       { id: 'labels', type: 'toggle', label: 'Show labels and the worked answer', value: false, hint: 'Predict the anode, cathode, electron direction and voltage first, then turn on to check.' }
     ],
     readouts: [{ id: 'E', label: 'Voltmeter', unit: 'V', fixed: 2 }],
-    table: { title: 'Cells tried', columns: [{ id: 'an', label: 'Anode' }, { id: 'ca', label: 'Cathode' }, { id: 'E0', label: 'E°cell', unit: 'V', fixed: 2 }, { id: 'E', label: 'Ecell', unit: 'V', fixed: 3 }],
-      record: function (sim) { var c = cell(sim); return { an: c.an.k + ' | ' + ion(c.an.k) + ' (' + c.an.c + ' M)', ca: ion(c.ca.k) + ' (' + c.ca.c + ' M) | ' + c.ca.k, E0: c.E0, E: c.E }; } },
+    table: { title: 'Cells tried', columns: [{ id: 'cells', label: 'Left and right' }, { id: 'an', label: 'Anode' }, { id: 'ca', label: 'Cathode' }, { id: 'E0', label: 'E°cell', unit: 'V', fixed: 2 }, { id: 'E', label: 'Ecell', unit: 'V', fixed: 3 }],
+      record: function (sim) { var c = cell(sim), w = 'you predict'; if (!sim.get('labels')) return { an: w, ca: w, E0: 'you calculate', E: 'you calculate', cells: made(c) }; return { cells: made(c), an: c.an.k + ' | ' + ion(c.an.k) + ' (' + c.an.c + ' M)', ca: ion(c.ca.k) + ' (' + c.ca.c + ' M) | ' + c.ca.k, E0: c.E0, E: c.E }; } },
     about: {
       model: [
         'Each half-cell is a metal in a solution of its own ions. Standard reduction potentials are measured values at 25 °C.',
-        'The half-cell with the lower (more negative) reduction potential is the anode: its metal is oxidized and the electrode loses mass. The other is the cathode: its ions are reduced and metal plates on.',
+        'The half-cell with the lower (more negative) reduction potential is the anode: its metal is oxidized and the electrode loses mass. The other is the cathode: its ions are reduced and metal plates on. Away from 1 M, compare E at the actual concentrations, not E°: when two E° values are close, the concentrations can swap the anode and the cathode.',
         'Electrons leave the anode through the wire. In the salt bridge, anions move toward the anode and cations toward the cathode, keeping both solutions neutral.',
         'E°cell = E°cathode − E°anode. Potentials are never multiplied by the coefficients used to balance the electrons.',
         'Advanced: Ecell = E°cell − (0.0592 V ÷ n) log Q at 25 °C, ΔG° = −nFE°cell, and log K = nE°cell ÷ 0.0592.',
@@ -94,7 +96,7 @@
       }
       // worked answer
       var y = 384, x = 30; function line(s, o) { o = o || {}; D.text(ctx, s, x + (o.dx || 0), y, { size: o.size || 13.5, bold: o.bold, color: o.color || '#16202b' }); if (!o.stay) y += o.gap || 21; }
-      if (!show) { line('Predict: Which metal is the anode? Which way do electrons flow? Which electrode gains mass? What is the voltage?', { bold: true }); line('Compare the two E° values. The lower one is oxidized.', { color: '#51606f' }); return; }
+      if (!show) { line('Predict: Which metal is the anode? Which way do electrons flow? Which electrode gains mass? What is the voltage?', { bold: true }); line(adv ? 'Work out E for each half-cell at its own concentration: E = E° + (0.0592 ÷ z) log [ion], where z is the charge of the ion. The lower one is oxidized.' : 'Compare the two E° values. The lower one is oxidized.', { color: '#51606f' }); return; }
       if (c.dead) { line('Same metal, same concentration: both sides are identical, so there is no voltage and nothing happens.', { bold: true, color: C.red }); return; }
       line('Anode (oxidation):    ' + co(c.a) + c.an.k + '(s) → ' + co(c.a) + ion(c.an.k) + '(aq) + ' + c.n + ' e⁻', { color: C.red, stay: true }); line('E°red = ' + v2(c.an.m.E) + ' V', { dx: 520, color: '#51606f' });
       line('Cathode (reduction):  ' + co(c.b) + ion(c.ca.k) + '(aq) + ' + c.n + ' e⁻ → ' + co(c.b) + c.ca.k + '(s)', { color: C.blue, stay: true }); line('E°red = ' + v2(c.ca.m.E) + ' V', { dx: 520, color: '#51606f' });

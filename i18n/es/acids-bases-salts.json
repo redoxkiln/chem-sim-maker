@@ -42,7 +42,6 @@
  "Percent": "Porcentaje",
  "Data table": "Tabla de datos",
  "Solute": "Soluto",
- "Percent reacted": "Porcentaje que reaccionó",
  "The pH is found by solving the charge balance for the solution: total positive charge equals total negative charge, using Ka or Kb and Kw. No shortcut is used, so very dilute and fairly strong cases are handled correctly too.": "El pH se obtiene resolviendo el balance de cargas de la solución: la carga positiva total es igual a la carga negativa total, usando Ka o Kb y Kw. No se usa ningún atajo, así que los casos muy diluidos y los bastante fuertes también se resuelven bien.",
  "Strong acids, strong bases and the ions Na⁺, K⁺, Cl⁻ and NO₃⁻ are treated as fully ionized and as not reacting with water.": "Los ácidos fuertes, las bases fuertes y los iones Na⁺, K⁺, Cl⁻ y NO₃⁻ se tratan como totalmente ionizados y como si no reaccionaran con el agua.",
  "Values used at 25 °C: Kw = 1.0 × 10⁻¹⁴. Ka: HF 7.2 × 10⁻⁴, HNO₂ 4.0 × 10⁻⁴, CH₃COOH 1.8 × 10⁻⁵, HOCl 3.5 × 10⁻⁸, HCN 6.2 × 10⁻¹⁰. Kb: NH₃ 1.8 × 10⁻⁵, CH₃NH₂ 4.38 × 10⁻⁴. Textbooks differ slightly on some of these.": "Valores usados a 25 °C: Kw = 1.0 × 10⁻¹⁴. Ka: HF 7.2 × 10⁻⁴, HNO₂ 4.0 × 10⁻⁴, CH₃COOH 1.8 × 10⁻⁵, HOCl 3.5 × 10⁻⁸, HCN 6.2 × 10⁻¹⁰. Kb: NH₃ 1.8 × 10⁻⁵, CH₃NH₂ 4.38 × 10⁻⁴. Algunos libros de texto dan valores un poco distintos.",
@@ -75,5 +74,6 @@
  "acidic": "ácida",
  "basic": "básica",
  "neutral": "neutra",
- "Concentrations in the solution (mol/L)": "Concentraciones en la solución (mol/L)"
+ "Concentrations in the solution (mol/L)": "Concentraciones en la solución (mol/L)",
+ "Percent ionized or reacted": "Porcentaje ionizado o que reaccionó"
 }

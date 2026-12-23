@@ -16,14 +16,14 @@
     title: 'Formula of a Hydrate',
     tagline: 'Heat the crystal. The mass that leaves is the water.',
     tryFirst: [{ label: 'Start heating', play: true }],
-    dt: 1 / 60, autoplay: false, resetKeepsControls: true,
+    dt: 1 / 60, autoplay: false, runAgain: true,
     clock: function (sim) { return 'Heated for ' + (sim.state.t / 60).toFixed(1) + ' min'; },
     controls: [
       { id: 'salt', type: 'select', label: 'Hydrate', value: 'cuso4', options: Object.keys(H).map(function (k) { return { value: k, label: H[k].f + ' · x H₂O' }; }).concat([{ value: 'unk', label: 'Unknown hydrate (one of the above)' }]) },
       { id: 'mass', type: 'slider', label: 'Mass of hydrate put in the crucible', min: 1, max: 6, step: 0.05, value: 3, unit: 'g' },
       { more: true, id: 'spatter', type: 'toggle', label: 'Mistake: heat too hard so that solid spatters out', value: false },
       { type: 'button', label: 'Weigh now', primary: true, onClick: function (sim) { var st = sim.state, m = masses(sim), w = CRUC + m.now; st.last = w; st.weighed = true; sim.addRow({ t: st.t / 60, m: w, note: st.t === 0 ? 'crucible + hydrate, before heating' : (st.prev !== undefined && Math.abs(st.prev - w) < 0.005 ? 'same as last time: constant mass' : 'still losing mass') }); st.prev = w; } },
-      { id: 'show', type: 'toggle', label: 'Show the worked steps for my last weighing', value: true }
+      { id: 'show', type: 'toggle', label: 'Show the worked steps for my last weighing', value: false }
     ],
     readouts: [{ id: 'cr', label: 'Empty crucible', unit: 'g', fixed: 2 }, { id: 'bal', label: 'Balance now (crucible + contents)', unit: 'g', fixed: 2 }],
     graphs: [{ id: 'm', title: 'Mass of crucible and contents while heating', xLabel: 'Heating time (min)', yLabel: 'Mass (g)', zeroY: false, xMaxAtLeast: 10, height: 190, legend: false, series: [{ id: 'm', label: 'mass', color: C.blue }] }],

@@ -27,7 +27,6 @@
  "Peaks far to the left are electrons held tightly, close to the nucleus. The peak farthest right is the outermost subshell. Its energy is the first ionization energy.": "Los picos de más a la izquierda son electrones muy sujetos, cerca del núcleo. El pico de más a la derecha es el subnivel más externo. Su energía es la primera energía de ionización.",
  "The energy axis runs backward (high on the left) and is a log scale, so that 1s electrons at hundreds of MJ/mol and valence electrons below 1 MJ/mol fit on one graph.": "El eje de energía va al revés (alto a la izquierda) y es una escala logarítmica, para que los electrones 1s de cientos de MJ/mol y los de valencia de menos de 1 MJ/mol quepan en una sola gráfica.",
  "Binding energies are tabulated experimental values in MJ/mol for elements 1 to 20.": "Las energías de enlace son valores experimentales de tablas en MJ/mol para los elementos 1 a 20.",
- "Moving across a period, every peak shifts left: more protons pull harder on every subshell.": "Al avanzar en un periodo, cada pico se mueve a la izquierda: más protones atraen con más fuerza cada subnivel.",
  "Real spectra have peak widths, splitting and background that are not shown. Real peak heights also depend on how easily each subshell absorbs the light, so they are only roughly proportional to electron count.": "Los espectros reales tienen anchos de pico, desdoblamientos y fondo que no se muestran. Las alturas reales de los picos también dependen de qué tan fácil absorbe la luz cada subnivel, así que solo son más o menos proporcionales al número de electrones.",
  "Only elements 1 to 20 are included, so there are no d subshells.": "Solo se incluyen los elementos 1 a 20, así que no hay subniveles d.",
  "Look at neon. Which peak is the 1s? How do you know from the height and position?": "Mira el neón. ¿Cuál pico es el 1s? ¿Cómo lo sabes por la altura y la posición?",
@@ -88,5 +87,15 @@
  "argon": "argón",
  "potassium": "potasio",
  "calcium": "calcio",
- "@ctx (i+1)+'proton'+(i?|s": "es"
+ "@ctx (i+1)+'proton'+(i?|s": "es",
+ "Moving across a period, the peaks shift left: more protons pull harder on every subshell. Oxygen and sulfur are the exceptions: their outermost peak sits a little to the right of the one for nitrogen or phosphorus, because two electrons share one p orbital and repel.": "Al avanzar en un periodo, los picos se mueven a la izquierda: más protones atraen con más fuerza cada subnivel. El oxígeno y el azufre son las excepciones: su pico más externo queda un poco a la derecha del pico del nitrógeno o del fósforo, porque dos electrones comparten un orbital p y se repelen.",
+ "The shared peaks of ": "Los picos en común de ",
+ " sit farther left (": " están más a la izquierda (",
+ " protons against ": " protones contra ",
+ "), except ": "), excepto ",
+ " against ": " contra ",
+ " MJ/mol.": " MJ/mol.",
+ "In ": "En ",
+ " two electrons share one ": " dos electrones comparten un orbital ",
+ " orbital and repel each other, so one of them is easier to remove.": " y se repelen, así que uno de ellos es más fácil de quitar."
 }

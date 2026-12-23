@@ -39,7 +39,7 @@
     tagline: 'Bleach fades a blue dye. Time the fading to find the rate law.',
     tryFirst: [{ label: 'Add dye and collect', press: 'Add dye and Collect' }],
     autoplay: false,
-    dt: 1 / 60, resetKeepsControls: true,
+    dt: 1 / 60, runAgain: true,
     clock: function (sim) { var st = sim.state; return st.live ? 'Collecting: ' + Math.round(st.live.t) + ' s' : 'Not collecting'; },
     controls: [
       { id: 'bleach', type: 'select', label: 'Bleach in the beaker (50.0 mL)', value: '0.60', options: [{ value: '0.60', label: '0.60% bleach (0.081 M NaOCl)' }, { value: '0.30', label: '0.30% bleach (0.040 M): 25.0 mL diluted to 50.0 mL' }] },
